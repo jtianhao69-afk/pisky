@@ -573,6 +573,8 @@
   }
   .nick-input:focus{border-color:var(--gold)}
   .nick-err{min-height:18px;margin-top:6px;font-size:12.5px;font-weight:800;color:#F2B6BC}
+  .nick-err.info{color:#99e2d6}
+  .nick-card button:disabled,.nick-input:disabled{opacity:.55}
   .nick-btns{display:flex;flex-direction:column;gap:8px;margin-top:8px}
   .nick-btns .btn-primary{min-height:52px;font-size:19px}
   .lb-card .lb{margin-top:12px}
@@ -878,8 +880,8 @@
 
   <div class="nick-layer" id="nickLayer" role="dialog" aria-label="设置昵称">
     <form class="nick-card" id="nickForm">
-      <h2>先报个名字</h2>
-      <p>成绩会带着昵称上排行榜，<br>让别人知道是谁逃得最久。</p>
+      <h2 id="nickTitle">先报个名字</h2>
+      <p id="nickHint">成绩会带着昵称上排行榜，<br>让别人知道是谁逃得最久。</p>
       <input class="nick-input" id="nickInput" type="text" maxlength="12" autocomplete="off"
              placeholder="1–12 个字" aria-label="昵称，1到12个字">
       <div class="nick-err" id="nickErr" aria-live="polite"></div>
@@ -1048,13 +1050,98 @@
      highest score. Enforced twice — a run that does not beat the
      name's existing best is not inserted at all, and rows already
      stored (older duplicates) are deduped by nickname on read.
-     (Restored in the V4.4 merge: GPT's base predated this fix.) */
+     (Restored in the V4.4 merge: GPT's base predated this fix.)
+     Renaming inherits the old name's ranking under the new name,
+     but only the part this device can prove is its own (see
+     provenBest): typing someone else's name and renaming must
+     not steal their ranking. Proven rows move to the new name
+     (PATCH, capped at the proven score); if the backend refuses
+     updates, the proven best is copied under the new name
+     instead, the old name is hidden on this device, and the
+     move is retried on later visits until it lands. A rename
+     that cannot reach the network is queued the same way. The
+     shared default name 无名旅人 is never patched at all, since
+     many players share it; renaming away from it copies only
+     this device's own proven best. */
   var LB_URL = 'https://btuoncqwtnxeebaoakoh.supabase.co/rest/v1/scores';
   var LB_KEY = 'sb_publishable_E2HLdb3GAfRNRfstT-2vtw_afKuoxZK';
   var NICK_KEY = 'past-self-nickname';
+  var MIG_KEY = 'past-self-nick-migration';
+  var OWN_KEY = 'past-self-own-best';
   var nickname = '';
   try{ nickname = localStorage.getItem(NICK_KEY) || ''; }catch(e){}
   function currentNick(){ return nickname || '无名旅人'; }
+  /* This device's own best settled run, kept even when the run was
+     not inserted (it did not beat the name's board best): it is
+     what a rename away from the shared default name inherits. */
+  var ownBest = null;
+  try{
+    var ownRaw = JSON.parse(localStorage.getItem(OWN_KEY) || 'null');
+    if (ownRaw && typeof ownRaw.nickname === 'string' && ownRaw.nickname &&
+        isFinite(ownRaw.score) && isFinite(ownRaw.survival))
+      ownBest = {nickname: ownRaw.nickname, score: Number(ownRaw.score) || 0,
+                 survival: Number(ownRaw.survival) || 0};
+  }catch(e){}
+  function setOwnBest(entry){
+    ownBest = entry;
+    try{ localStorage.setItem(OWN_KEY, JSON.stringify(entry)); }catch(e){}
+  }
+  function noteOwnRun(me){
+    if (!ownBest || ownBest.nickname !== me.nickname ||
+        me.score > ownBest.score ||
+        (me.score === ownBest.score && me.survival > ownBest.survival))
+      setOwnBest({nickname: me.nickname, score: me.score,
+                  survival: me.survival});
+  }
+  /* Rename bookkeeping: pending = transfers that still owe the
+     board a move/copy; aliases = old names whose best already
+     sits under the new name but whose old rows may still exist
+     server-side (update refused), so this device hides them. */
+  var migState = {pending: [], aliases: []};
+  try{
+    var migRaw = JSON.parse(localStorage.getItem(MIG_KEY) || 'null');
+    if (migRaw && Array.isArray(migRaw.pending))
+      migState.pending = migRaw.pending.filter(function(p){
+        return p && typeof p.from === 'string' && p.from;
+      });
+    if (migRaw && Array.isArray(migRaw.aliases))
+      migState.aliases = migRaw.aliases.filter(function(a){
+        return a && typeof a.from === 'string' && a.from &&
+               isFinite(a.score) && isFinite(a.survival);
+      });
+  }catch(e){}
+  function saveMigState(){
+    try{ localStorage.setItem(MIG_KEY, JSON.stringify(migState)); }catch(e){}
+  }
+  function addPending(entry){
+    migState.pending = migState.pending.filter(function(p){
+      return p.from !== entry.from;
+    });
+    migState.pending.push(entry);
+    saveMigState();
+  }
+  function removePending(from){
+    var before = migState.pending.length;
+    migState.pending = migState.pending.filter(function(p){
+      return p.from !== from;
+    });
+    if (migState.pending.length !== before) saveMigState();
+  }
+  function addAlias(from, own, exact){
+    migState.aliases = migState.aliases.filter(function(a){
+      return a.from !== from;
+    });
+    migState.aliases.push({from: from, score: own.score,
+                           survival: own.survival, exact: !!exact});
+    saveMigState();
+  }
+  function removeAlias(from){
+    var before = migState.aliases.length;
+    migState.aliases = migState.aliases.filter(function(a){
+      return a.from !== from;
+    });
+    if (migState.aliases.length !== before) saveMigState();
+  }
   function updateNickLabels(){
     var el = document.getElementById('nickVal');
     if (el) el.textContent = currentNick();
@@ -1081,6 +1168,25 @@
   function lbHeaders(){
     return {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY};
   }
+  /* A renamed player's old name must not hold a second seat: when
+     its best already sits under the new name but the old rows
+     could not be moved server-side, hide them here. Exact aliases
+     (from the shared default name) hide only the one inherited
+     row; plain aliases hide the old name up to the inherited
+     score, so a later player reusing that name and beating it
+     still shows. The current name itself is never hidden. */
+  function aliasHides(name, row){
+    if (name === currentNick()) return false;
+    for (var i = 0; i < migState.aliases.length; i++){
+      var a = migState.aliases[i];
+      if (a.from !== name) continue;
+      if (a.exact)
+        return (Number(row.score) || 0) === a.score &&
+               Math.abs((Number(row.survival) || 0) - a.survival) < 0.05;
+      return (Number(row.score) || 0) <= a.score;
+    }
+    return false;
+  }
   /* Same nickname = same player: keep only that name's highest score
      (longer survival breaks a score tie), then take the top ten.
      Key is prefixed so a nickname like "__proto__" cannot collide
@@ -1095,6 +1201,7 @@
     var seen = {}, out = [];
     for (var i = 0; i < sorted.length && out.length < 10; i++){
       var name = String(sorted[i].nickname || '无名旅人').trim() || '无名旅人';
+      if (aliasHides(name, sorted[i])) continue;
       var key = 'n:' + name;
       if (seen[key]) continue;
       seen[key] = true;
@@ -1120,6 +1227,212 @@
       .then(function(rows){
         return (Array.isArray(rows) && rows.length) ? rows[0] : null;
       });
+  }
+  function insertRow(nick, score, survival){
+    return lbFetch(LB_URL, {method: 'POST',
+      headers: {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
+                'Content-Type': 'application/json',
+                Prefer: 'return=minimal'},
+      body: JSON.stringify({nickname: nick, score: score,
+                            survival: survival})});
+  }
+  /* Move stored rows from the old name to the new name. Resolves
+     with how many rows actually moved: 0 means the backend
+     refused the update (no update policy), so the caller falls
+     back to copying the best. maxScore caps the move at the
+     inherited score when retrying an old alias, so rows a later
+     player earned under the reused old name are never taken. */
+  function patchRename(from, to, maxScore){
+    var url = LB_URL + '?nickname=eq.' + encodeURIComponent(from);
+    if (maxScore !== null && maxScore !== undefined)
+      url += '&score=lte.' + encodeURIComponent(maxScore);
+    return lbFetch(url, {method: 'PATCH',
+      headers: {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
+                'Content-Type': 'application/json',
+                Prefer: 'return=representation'},
+      body: JSON.stringify({nickname: to})})
+      .then(function(res){ return res.json(); })
+      .then(function(rows){ return Array.isArray(rows) ? rows.length : 0; });
+  }
+  function fetchRowByScore(nick, score){
+    return lbFetch(LB_URL + '?select=nickname,score,survival' +
+                   '&nickname=eq.' + encodeURIComponent(nick) +
+                   '&score=eq.' + encodeURIComponent(score) +
+                   '&order=survival.desc&limit=1', {
+      headers: lbHeaders()
+    }).then(function(res){ return res.json(); })
+      .then(function(rows){
+        return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+      });
+  }
+  /* The best under the old name that this device can prove is
+     its own: the own-best run recorded when it settled, or —
+     for scores earned before that record existed — a stored row
+     matching this device's local best score exactly. The old
+     name's board best alone proves nothing: anyone can type
+     another player's name, and renaming must not take their
+     ranking. No proof, no inheritance. */
+  function provenBest(from){
+    var local = (ownBest && ownBest.nickname === from)
+      ? {score: ownBest.score, survival: ownBest.survival} : null;
+    if (!(bestScore > 0) || (local && local.score >= bestScore))
+      return Promise.resolve(local);
+    return fetchRowByScore(from, bestScore).then(function(row){
+      if (!row) return local;
+      var matched = {score: Number(row.score) || 0,
+                     survival: Number(row.survival) || 0};
+      if (!local || matched.score > local.score ||
+          (matched.score === local.score &&
+           matched.survival > local.survival))
+        return matched;
+      return local;
+    }, function(err){
+      if (local) return local;
+      throw err;
+    });
+  }
+  /* Put the inherited best under the new name when the rows
+     themselves cannot move. If the new name already holds an
+     equal or better score, nothing is inserted; either way the
+     old name is aliased away on this device. */
+  function copyInherited(from, to, own, exact, skipAlias){
+    return fetchMyBest(to)
+      .then(function(dest){ return dest; }, function(){ return null; })
+      .then(function(dest){
+        if (dest && (Number(dest.score) || 0) >= own.score){
+          if (!skipAlias) addAlias(from, own, exact);
+          return {score: own.score, copied: false};
+        }
+        return insertRow(to, own.score, own.survival).then(function(){
+          if (!skipAlias) addAlias(from, own, exact);
+          return {score: own.score, copied: true};
+        });
+      });
+  }
+  /* Carry this device's own-best record across the rename, raised
+     to the inherited score when that is higher. */
+  function finalizeRename(from, to, inherited){
+    var best = null;
+    if (ownBest && (ownBest.nickname === from || ownBest.nickname === to))
+      best = {score: ownBest.score, survival: ownBest.survival};
+    if (inherited && (!best || inherited.score > best.score ||
+        (inherited.score === best.score &&
+         inherited.survival > best.survival)))
+      best = inherited;
+    if (best)
+      setOwnBest({nickname: to, score: best.score,
+                  survival: best.survival});
+  }
+  /* Transfer one old name's ranking to the new name. Resolves
+     {score} with the inherited best, {score: null} when there
+     was nothing to inherit, or {score: null, unproven: true}
+     when the old name holds a ranking this device cannot prove
+     is its own (left untouched). Rejects only when the transfer
+     could not reach the board; the attempt is queued as pending
+     first, so a later visit retries it. */
+  function migrateOne(from, to){
+    if (!from || !to || from === to)
+      return Promise.resolve({score: null});
+    var known = null; /* proven best, once known, for the queue */
+    var work = Promise.all([fetchMyBest(from), provenBest(from)])
+      .then(function(res){
+        var board = res[0], own = res[1];
+        if (!own) return {score: null, unproven: !!board};
+        known = own;
+        if (from === '无名旅人')
+          return copyInherited(from, to, own, true);
+        if (!board)
+          /* The proven run never landed on the board; put it
+             under the new name. No old rows, nothing to alias. */
+          return copyInherited(from, to, own, false, true);
+        /* Move only rows up to the proven score: anything above
+           it under the old name is not this device's to take. */
+        return patchRename(from, to, own.score).then(function(moved){
+          if (moved > 0){
+            removeAlias(from);
+            /* The proven best itself may not be a stored row
+               (its submission never landed); make sure the new
+               name holds it. */
+            return copyInherited(from, to, own, false, true)
+              .then(function(){ return {score: own.score, moved: true}; });
+          }
+          return copyInherited(from, to, own, false);
+        }, function(){
+          return copyInherited(from, to, own, false);
+        });
+      });
+    return work.then(function(result){
+      removePending(from);
+      finalizeRename(from, to,
+                     result && result.score !== null && known ? known : null);
+      return result;
+    }, function(err){
+      var entry = {from: from, exact: from === '无名旅人'};
+      if (known){ entry.score = known.score; entry.survival = known.survival; }
+      addPending(entry);
+      throw err;
+    });
+  }
+  /* Retry a queued transfer. When the inherited best is already
+     known, the move stays capped at that score; otherwise the
+     whole transfer runs again against the current name. */
+  function migratePending(entry, to){
+    if (entry.from === to){ removePending(entry.from); return Promise.resolve(); }
+    if (!isFinite(entry.score))
+      return migrateOne(entry.from, to).then(function(){}, function(){});
+    var own = {score: Number(entry.score) || 0,
+               survival: Number(entry.survival) || 0};
+    var work = entry.exact
+      ? copyInherited(entry.from, to, own, true)
+      : patchRename(entry.from, to, own.score).then(function(moved){
+          if (moved > 0){ removeAlias(entry.from); return {score: own.score}; }
+          return copyInherited(entry.from, to, own, false);
+        }, function(){
+          return copyInherited(entry.from, to, own, false);
+        });
+    return work.then(function(){
+      removePending(entry.from);
+      finalizeRename(entry.from, to, own);
+    }, function(){ /* stays queued for the next visit */ });
+  }
+  /* One retry per session for aliases whose old rows may still be
+     movable (e.g. an update policy was added since): move what
+     is left, or drop the alias when the old name is gone or has
+     been reused past the inherited score. */
+  function retryAlias(alias, to){
+    return fetchMyBest(alias.from).then(function(best){
+      if (!best || (Number(best.score) || 0) > alias.score){
+        removeAlias(alias.from);
+        return null;
+      }
+      return patchRename(alias.from, to, alias.score)
+        .then(function(moved){
+          if (moved > 0) removeAlias(alias.from);
+        }, function(){});
+    }, function(){});
+  }
+  var migInFlight = null, aliasRetryDone = false;
+  /* Settle every queued rename transfer before the board is read
+     or a new score is submitted, so both see the new name. Never
+     rejects: a failed transfer stays queued and the game goes on. */
+  function ensureMigrations(){
+    if (migInFlight) return migInFlight;
+    var to = currentNick(), jobs = [];
+    migState.pending.slice().forEach(function(entry){
+      jobs.push(migratePending(entry, to));
+    });
+    if (!aliasRetryDone){
+      aliasRetryDone = true;
+      migState.aliases.slice().forEach(function(alias){
+        if (!alias.exact && alias.from !== to)
+          jobs.push(retryAlias(alias, to));
+      });
+    }
+    if (!jobs.length) return Promise.resolve();
+    migInFlight = Promise.all(jobs).then(function(){
+      migInFlight = null;
+    }, function(){ migInFlight = null; });
+    return migInFlight;
   }
   function lbStatus(container, msg){
     container.textContent = '';
@@ -1199,21 +1512,21 @@
               survival: Math.round(r.survival * 10) / 10};
     posterLbState = {status: 'loading', rows: null, me: me};
     renderPosterLb();
-    var headers = {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
-                   'Content-Type': 'application/json', Prefer: 'return=minimal'};
+    noteOwnRun(me);
     function insertScore(){
       me.isBest = true; me.bestScore = me.score;
       /* send only the table's columns, not the local bookkeeping */
-      return lbFetch(LB_URL, {method: 'POST', headers: headers,
-        body: JSON.stringify({nickname: me.nickname, score: me.score,
-                              survival: me.survival})});
+      return insertRow(me.nickname, me.score, me.survival);
     }
     /* Same nickname keeps only its highest score: check the name's
        existing best first and skip the insert when this run does
        not beat it, so no new duplicate row is ever created. If the
        check itself fails, still try to insert — the read-side
-       dedupe keeps the board correct either way. */
-    fetchMyBest(me.nickname)
+       dedupe keeps the board correct either way. A queued rename
+       transfer settles first, so the check sees the inherited
+       best under the new name. */
+    ensureMigrations()
+      .then(function(){ return fetchMyBest(me.nickname); })
       .then(function(best){
         if (best && me.score <= (Number(best.score) || 0)){
           me.isBest = false;
@@ -1234,15 +1547,42 @@
         renderPosterLb();
       });
   }
-  /* nickname entry: first visit prompts, menu can rename anytime */
+  /* nickname entry: first visit prompts, menu can rename anytime.
+     Renaming inherits the old name's ranking under the new name
+     (see migrateOne); the dialog stays up while the transfer
+     runs so the player sees the ranking land on the new name. */
   var nickLayer = document.getElementById('nickLayer');
   var nickInput = document.getElementById('nickInput');
   var nickErr = document.getElementById('nickErr');
   var nickSkipBtn = document.getElementById('nickSkipBtn');
+  var nickSaveBtn = document.getElementById('nickSaveBtn');
+  var nickTitle = document.getElementById('nickTitle');
+  var nickHint = document.getElementById('nickHint');
+  var nickMigrating = false;
+  function nickStatus(msg, info){
+    nickErr.textContent = msg;
+    nickErr.className = 'nick-err' + (info ? ' info' : '');
+  }
   function openNickLayer(){
     nickInput.value = nickname === '无名旅人' ? '' : nickname;
-    nickErr.textContent = '';
+    nickStatus('', false);
+    nickInput.disabled = false;
+    nickSaveBtn.disabled = false;
+    nickSkipBtn.disabled = false;
     nickSkipBtn.textContent = nickname ? '取消' : '跳过';
+    if (!nickname){
+      nickTitle.textContent = '先报个名字';
+      nickHint.innerHTML = '成绩会带着昵称上排行榜，<br>让别人知道是谁逃得最久。';
+      nickSaveBtn.textContent = '就用这个';
+    }else if (nickname === '无名旅人'){
+      nickTitle.textContent = '报个名字';
+      nickHint.innerHTML = '你以「无名旅人」打出的最高分和排名，<br>会转到新名字下。';
+      nickSaveBtn.textContent = '就用这个';
+    }else{
+      nickTitle.textContent = '换个名字';
+      nickHint.innerHTML = '原名字的最高分和排名会转到新名字下，<br>榜上只显示新名字。';
+      nickSaveBtn.textContent = '改名并继承排名';
+    }
     if(!foyer.hidden)foyer.setAttribute('inert','');
     nickLayer.classList.add('show');
     setTimeout(function(){ if(!nickLayer.classList.contains('show'))return;try{ nickInput.focus({preventScroll:true}); }catch(e){} }, 60);
@@ -1253,14 +1593,49 @@
   }
   document.getElementById('nickForm').addEventListener('submit', function(e){
     e.preventDefault();
+    if (nickMigrating) return;
     var name = nickInput.value.replace(/[\u0000-\u001f\u007f]/g, '').trim();
     var len = Array.from(name).length;
-    if (len < 1){ nickErr.textContent = '先写个昵称，或点跳过'; return; }
-    if (len > 12){ nickErr.textContent = '昵称最多 12 个字'; return; }
+    if (len < 1){ nickStatus('先写个昵称，或点跳过', false); return; }
+    if (len > 12){ nickStatus('昵称最多 12 个字', false); return; }
+    var old = nickname;
+    if (name === old){ closeNickLayer(); return; }
     setNickname(name);
-    closeNickLayer();
+    if (!old){ closeNickLayer(); return; }
+    /* Renaming back to a name that was aliased away makes it the
+       current name again; it must no longer be hidden. */
+    removeAlias(name);
+    nickMigrating = true;
+    nickInput.disabled = true;
+    nickSaveBtn.disabled = true;
+    nickSkipBtn.disabled = true;
+    nickStatus('正在把「' + old + '」的排名转到「' + name + '」…', true);
+    migrateOne(old, name).then(function(result){
+      nickMigrating = false;
+      if (result && result.unproven){
+        nickStatus('已改名为「' + name + '」，但这台设备上没有「' + old +
+                   '」的成绩记录，原排名未转移。', false);
+        nickSkipBtn.textContent = '知道了';
+        nickSkipBtn.disabled = false;
+        return;
+      }
+      nickStatus(result && result.score !== null
+        ? '已改名为「' + name + '」，最高分 ' + result.score +
+          ' 分和排名已转到新名字下。'
+        : '已改名为「' + name + '」。', true);
+      setTimeout(function(){
+        if (nickLayer.classList.contains('show')) closeNickLayer();
+      }, 1200);
+    }, function(){
+      nickMigrating = false;
+      nickStatus('已改名为「' + name +
+                 '」，但排名转移没连上，下次打开游戏会自动重试。', false);
+      nickSkipBtn.textContent = '知道了';
+      nickSkipBtn.disabled = false;
+    });
   });
   nickSkipBtn.addEventListener('click', function(){
+    if (nickMigrating) return;
     if (!nickname) setNickname('无名旅人');
     closeNickLayer();
   });
@@ -1284,7 +1659,8 @@
     lbLayer.classList.add('show');
     document.getElementById('lbCloseBtn').focus({preventScroll:true});
     lbStatus(list, '加载中…');
-    fetchTop()
+    ensureMigrations()
+      .then(function(){ return fetchTop(); })
       .then(function(rows){ if(token===openCloudBoard44.token)renderLb(list, rows, null); })
       .catch(function(){ if(token===openCloudBoard44.token)lbStatus(list, '排行榜暂时连不上'); });
   }
@@ -1295,6 +1671,9 @@
   lbLayer.addEventListener('pointerdown', function(e){
     if (e.target === this) closeCloud44();
   });
+  /* A rename transfer queued by an earlier visit (offline, or the
+     backend refused the move) retries once the game opens. */
+  ensureMigrations();
 
   var S = null;
   var boardW = 320, boardH = 411, dpr = 1;
@@ -5897,8 +6276,21 @@
   document.getElementById('roleBack').addEventListener('click',closeRole44);
   wardrobe.addEventListener('click',function(e){if(e.target===wardrobe)closeRole44();});
   document.getElementById('resultHome').addEventListener('click',returnHome44);
-  document.getElementById('backToHall').addEventListener('click',function(){
-    if(S.phase==='playing'&&!window.confirm('返回主菜单将结束本局，确定返回？'))return;
+  var backToHallBtn=document.getElementById('backToHall');
+  var backArmedUntil=0;
+  backToHallBtn.addEventListener('click',function(){
+    /* In-page two-step confirm: native dialogs do not work in
+       the sandboxed frame. First tap arms, second tap returns. */
+    if(S.phase==='playing'&&Date.now()>backArmedUntil){
+      backArmedUntil=Date.now()+3000;
+      backToHallBtn.textContent='结束本局并返回？再点一次确认';
+      setTimeout(function(){
+        if(Date.now()>backArmedUntil)backToHallBtn.textContent='返回主菜单';
+      },3100);
+      return;
+    }
+    backArmedUntil=0;
+    backToHallBtn.textContent='返回主菜单';
     returnHome44();
   });
   document.getElementById('runDetails').addEventListener('toggle',function(){
