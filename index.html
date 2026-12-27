@@ -534,6 +534,50 @@
   .poster .stat{background:#23334e;border-color:#354a68}
   .btn-primary{border-radius:13px;background:linear-gradient(155deg,#ffe19a,#efbb65);border-color:#725036;box-shadow:inset 0 1px 0 #ffebbe,0 3px 0 #704c35;animation:none}
 
+  /* ===== 昵称排行榜 ===== */
+  .lb{margin-top:12px;text-align:left;background:#1c2b48;border:2px solid #354a68;border-radius:10px;padding:10px 12px 8px}
+  .lb-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+  .lb-title{font-size:13px;font-weight:900;letter-spacing:.18em;color:var(--gold)}
+  .lb-me{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-row{display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:13.5px;font-weight:700;color:#DCE6EF;border-radius:6px}
+  .lb-row .rank{flex:none;width:24px;text-align:center;font-weight:900;color:var(--lav);font-variant-numeric:tabular-nums}
+  .lb-row:nth-child(1) .rank{color:var(--gold)}
+  .lb-row .nick{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb-row .lscore{flex:none;font-weight:900;color:var(--snow);font-variant-numeric:tabular-nums}
+  .lb-row .lsurv{flex:none;width:58px;text-align:right;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+  .lb-row.me{background:rgba(242,202,112,.18);color:#ffe3a2}
+  .lb-row.me .lscore{color:#ffe3a2}
+  .lb-status{padding:8px 2px;font-size:13px;font-weight:700;color:var(--muted);text-align:center}
+  .lb-note{padding:6px 2px 2px;font-size:12.5px;font-weight:800;color:#9ADCD6;text-align:center}
+  .nick-layer,.lb-layer{
+    position:absolute;inset:0;z-index:60;display:none;
+    align-items:center;justify-content:center;
+    background:rgba(11,17,32,.82);
+    padding:calc(var(--pad-top) + 10px) 16px calc(var(--pad-bottom) + 10px);
+  }
+  .lb-layer{z-index:55}
+  .nick-layer.show,.lb-layer.show{display:flex}
+  .nick-card,.lb-card{
+    width:min(100%,360px);max-height:100%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
+    border-radius:16px;padding:20px 18px 16px;text-align:center;color:var(--snow);
+    border:2px solid #4b6382;background:linear-gradient(155deg,#2a3b5b,#192741 55%,#14213b);
+    box-shadow:0 8px 26px rgba(7,15,35,.55);
+  }
+  .nick-card h2,.lb-card h2{margin:0;font-size:20px;font-weight:900;letter-spacing:.06em;text-shadow:0 1px 1px #101b36}
+  .nick-card p{margin:8px 0 0;font-size:13.5px;font-weight:700;line-height:1.6;color:var(--muted)}
+  .nick-input{
+    width:100%;margin-top:14px;padding:12px 14px;border-radius:10px;
+    border:2px solid #405472;background:#101a30;color:var(--snow);
+    font-size:16px;font-weight:800;text-align:center;outline:none;
+    user-select:text;-webkit-user-select:text;
+  }
+  .nick-input:focus{border-color:var(--gold)}
+  .nick-err{min-height:18px;margin-top:6px;font-size:12.5px;font-weight:800;color:#F2B6BC}
+  .nick-btns{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .nick-btns .btn-primary{min-height:52px;font-size:19px}
+  .lb-card .lb{margin-top:12px}
+  .lb-card .btn-secondary{width:100%;margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -599,6 +643,8 @@
     <button class="menu-item" id="soundBtn" type="button" role="menuitem">音效<span class="val" id="soundVal">开</span></button>
     <button class="menu-item" id="restartBtn" type="button" role="menuitem">重新开始</button>
     <button class="menu-item" id="challengeMenuBtn" type="button" role="menuitem">挑战上一局<span class="sub" id="challengeSub">完成一局后解锁</span></button>
+    <button class="menu-item" id="lbMenuBtn" type="button" role="menuitem">排行榜<span class="sub">前十名</span></button>
+    <button class="menu-item" id="nickMenuBtn" type="button" role="menuitem">我的昵称<span class="val" id="nickVal">无名旅人</span></button>
     <div class="menu-sep"></div>
     <div class="menu-item" id="bestBox" hidden>最佳成绩<span class="val"><b id="bestVal">0</b> 分 · <b id="bestTimeVal">0.0</b> 秒</span></div>
     <div class="menu-help">
@@ -640,6 +686,10 @@
       <div class="cause" id="posterCause">死因：被2.5秒前的自己抓住了</div>
       <div class="incentive" id="posterIncentive"></div>
       <div class="core-sub">每走一步，都在制造未来的敌人。</div>
+      <div class="lb" id="posterLb">
+        <div class="lb-head"><span class="lb-title">排行榜 · 前十</span><span class="lb-me" id="posterLbNick"></span></div>
+        <div id="posterLbList"><div class="lb-status">成绩提交中…</div></div>
+      </div>
     </article>
     <div class="poster-btns">
       <button class="btn-primary" id="againBtn" type="button">再逃一次<small>立刻开始新的一局</small></button>
@@ -655,6 +705,28 @@
     <div class="share-tip">长按图片保存海报</div>
     <img id="shareImg" alt="成绩海报：生存秒数、称号与总分">
     <button class="btn-secondary" id="shareCloseBtn" type="button">关闭</button>
+  </div>
+
+  <div class="lb-layer" id="lbLayer" role="dialog" aria-label="排行榜">
+    <div class="lb-card">
+      <h2>排行榜 · 前十</h2>
+      <div class="lb"><div id="menuLbList"><div class="lb-status">加载中…</div></div></div>
+      <button class="btn-secondary" id="lbCloseBtn" type="button">关闭</button>
+    </div>
+  </div>
+
+  <div class="nick-layer" id="nickLayer" role="dialog" aria-label="设置昵称">
+    <form class="nick-card" id="nickForm">
+      <h2>先报个名字</h2>
+      <p>成绩会带着昵称上排行榜，<br>让别人知道是谁逃得最久。</p>
+      <input class="nick-input" id="nickInput" type="text" maxlength="12" autocomplete="off"
+             placeholder="1–12 个字" aria-label="昵称，1到12个字">
+      <div class="nick-err" id="nickErr" aria-live="polite"></div>
+      <div class="nick-btns">
+        <button class="btn-primary" id="nickSaveBtn" type="submit">就用这个</button>
+        <button class="btn-secondary" id="nickSkipBtn" type="button">跳过</button>
+      </div>
+    </form>
   </div>
 </main>
 
@@ -805,6 +877,165 @@
     if (bestTimeVal) bestTimeVal.textContent = bestTime.toFixed(1);
   }
   refreshBestBox();
+
+  /* ===== 昵称排行榜 (Supabase REST) =====
+     Nickname lives in localStorage; scores go to public.scores
+     (anyone read/insert via RLS, publishable anon key). Only a real
+     settled run submits, exactly once (r.submitted). Network failure
+     never blocks the game: the board just says it cannot connect. */
+  var LB_URL = 'https://btuoncqwtnxeebaoakoh.supabase.co/rest/v1/scores';
+  var LB_KEY = 'sb_publishable_E2HLdb3GAfRNRfstT-2vtw_afKuoxZK';
+  var NICK_KEY = 'past-self-nickname';
+  var nickname = '';
+  try{ nickname = localStorage.getItem(NICK_KEY) || ''; }catch(e){}
+  function currentNick(){ return nickname || '无名旅人'; }
+  function updateNickLabels(){
+    var el = document.getElementById('nickVal');
+    if (el) el.textContent = currentNick();
+  }
+  function setNickname(n){
+    nickname = n;
+    try{ localStorage.setItem(NICK_KEY, n); }catch(e){}
+    updateNickLabels();
+  }
+  updateNickLabels();
+  function lbFetch(url, opts){
+    opts = opts || {};
+    if (window.AbortController){
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 6000);
+    }
+    return fetch(url, opts).then(function(res){
+      if (!res.ok) throw new Error('lb ' + res.status);
+      return res;
+    });
+  }
+  function fetchTop(){
+    return lbFetch(LB_URL + '?select=nickname,score,survival&order=score.desc&limit=10', {
+      headers: {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY}
+    }).then(function(res){ return res.json(); });
+  }
+  function lbStatus(container, msg){
+    container.textContent = '';
+    var d = document.createElement('div');
+    d.className = 'lb-status'; d.textContent = msg;
+    container.appendChild(d);
+  }
+  /* rows built with textContent only: nicknames are other people's input */
+  function renderLb(container, rows, me){
+    container.textContent = '';
+    if (!rows || !rows.length){
+      lbStatus(container, '还没有成绩，来做第一个。');
+      return;
+    }
+    var highlighted = false;
+    rows.forEach(function(row, i){
+      var div = document.createElement('div');
+      div.className = 'lb-row';
+      if (me && !highlighted && row.nickname === me.nickname &&
+          Number(row.score) === me.score &&
+          Math.abs(Number(row.survival) - me.survival) < 0.051){
+        div.classList.add('me'); highlighted = true;
+      }
+      var rank = document.createElement('span');
+      rank.className = 'rank'; rank.textContent = String(i + 1);
+      var nick = document.createElement('span');
+      nick.className = 'nick'; nick.textContent = String(row.nickname || '无名旅人');
+      var sc = document.createElement('span');
+      sc.className = 'lscore'; sc.textContent = String(Number(row.score) || 0) + ' 分';
+      var sv = document.createElement('span');
+      sv.className = 'lsurv';
+      sv.textContent = (Number(row.survival) || 0).toFixed(1) + ' 秒';
+      div.appendChild(rank); div.appendChild(nick);
+      div.appendChild(sc); div.appendChild(sv);
+      container.appendChild(div);
+    });
+    if (me && !highlighted){
+      var note = document.createElement('div');
+      note.className = 'lb-note';
+      note.textContent = '你这局 ' + me.score + ' 分，还没进前十，再逃一次！';
+      container.appendChild(note);
+    }
+  }
+  var posterLbState = {status: 'idle', rows: null, me: null};
+  function renderPosterLb(){
+    var list = document.getElementById('posterLbList');
+    var nickEl = document.getElementById('posterLbNick');
+    if (!list) return;
+    if (nickEl) nickEl.textContent = '我是「' + currentNick() + '」';
+    if (posterLbState.status === 'ok')
+      renderLb(list, posterLbState.rows, posterLbState.me);
+    else if (posterLbState.status === 'err')
+      lbStatus(list, '排行榜暂时连不上');
+    else
+      lbStatus(list, '成绩提交中…');
+  }
+  function submitScore(r){
+    if (!r || r.submitted) return;
+    r.submitted = true;
+    var me = {nickname: currentNick(), score: r.score,
+              survival: Math.round(r.survival * 10) / 10};
+    posterLbState = {status: 'loading', rows: null, me: me};
+    renderPosterLb();
+    var headers = {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
+                   'Content-Type': 'application/json', Prefer: 'return=minimal'};
+    lbFetch(LB_URL, {method: 'POST', headers: headers, body: JSON.stringify(me)})
+      .then(function(){ return fetchTop(); })
+      .then(function(rows){
+        posterLbState = {status: 'ok', rows: rows, me: me};
+        renderPosterLb();
+      })
+      .catch(function(){
+        posterLbState = {status: 'err', rows: null, me: me};
+        renderPosterLb();
+      });
+  }
+  /* nickname entry: first visit prompts, menu can rename anytime */
+  var nickLayer = document.getElementById('nickLayer');
+  var nickInput = document.getElementById('nickInput');
+  var nickErr = document.getElementById('nickErr');
+  var nickSkipBtn = document.getElementById('nickSkipBtn');
+  function openNickLayer(){
+    nickInput.value = nickname === '无名旅人' ? '' : nickname;
+    nickErr.textContent = '';
+    nickSkipBtn.textContent = nickname ? '取消' : '跳过';
+    nickLayer.classList.add('show');
+    setTimeout(function(){ try{ nickInput.focus({preventScroll:true}); }catch(e){} }, 60);
+  }
+  function closeNickLayer(){ nickLayer.classList.remove('show'); }
+  document.getElementById('nickForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = nickInput.value.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+    var len = Array.from(name).length;
+    if (len < 1){ nickErr.textContent = '先写个昵称，或点跳过'; return; }
+    if (len > 12){ nickErr.textContent = '昵称最多 12 个字'; return; }
+    setNickname(name);
+    closeNickLayer();
+  });
+  nickSkipBtn.addEventListener('click', function(){
+    if (!nickname) setNickname('无名旅人');
+    closeNickLayer();
+  });
+  document.getElementById('nickMenuBtn').addEventListener('click', function(){
+    openNickLayer();
+  });
+  /* menu leaderboard */
+  var lbLayer = document.getElementById('lbLayer');
+  document.getElementById('lbMenuBtn').addEventListener('click', function(){
+    var list = document.getElementById('menuLbList');
+    lbLayer.classList.add('show');
+    lbStatus(list, '加载中…');
+    fetchTop()
+      .then(function(rows){ renderLb(list, rows, null); })
+      .catch(function(){ lbStatus(list, '排行榜暂时连不上'); });
+  });
+  document.getElementById('lbCloseBtn').addEventListener('click', function(){
+    lbLayer.classList.remove('show');
+  });
+  lbLayer.addEventListener('pointerdown', function(e){
+    if (e.target === this) lbLayer.classList.remove('show');
+  });
 
   var S = null;
   var boardW = 320, boardH = 411, dpr = 1;
@@ -2371,6 +2602,7 @@
       bestTime: bestTime, prevSurvival: r.prevSurvival});
     refreshBestBox();
     saveStore();
+    submitScore(r);
     sfx.die(); vibrate(220);
     shake = REDUCED ? 0 : 6;
     doFlash('red');
@@ -2424,6 +2656,7 @@
     sm.textContent = ''; sm.classList.remove('err');
     drawPosterChars();
     drawTraj();
+    renderPosterLb();
     overlay.classList.add('show');
     var btn = document.getElementById('againBtn');
     try{ btn.focus({preventScroll:true}); }catch(e){}
@@ -4228,6 +4461,11 @@
     a:'left', d:'right', w:'up', s:'down', A:'left', D:'right', W:'up', S:'down'
   };
   window.addEventListener('keydown', function(e){
+    if (nickLayer.classList.contains('show')) return; /* typing a nickname */
+    if (lbLayer.classList.contains('show')){
+      if (e.key === 'Escape') lbLayer.classList.remove('show');
+      return;
+    }
     if (menuOpen){
       if (e.key === 'Escape') closeMenu();
       return;
@@ -4265,7 +4503,7 @@
      （canvas touch-action:none + 34px 阈值）；方向键是主操作。 */
   document.addEventListener('touchmove', function(e){
     if (e.target && e.target.closest &&
-        e.target.closest('.poster, .menu-drawer')) return;
+        e.target.closest('.poster, .menu-drawer, .nick-card, .lb-card')) return;
     e.preventDefault();
   }, {passive:false});
   document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
@@ -5337,6 +5575,7 @@
   reset('normal');
   fitViewport();
   frame(performance.now()); /* synchronous first paint; frame() re-arms rAF */
+  if (!nickname) openNickLayer(); /* first visit: pick a leaderboard name */
 })();
 </script>
 </body>
