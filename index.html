@@ -811,12 +811,12 @@
       <div class="help-title">玩法说明</div>
       <b>无尽模式</b>：不限时、不缩圈。过去的你会一个接一个加入，全部以原速复刻你的路线：<b>一号2.5秒后出发（延迟2.5秒）、二号12秒（延迟4.2秒）、三号26秒（延迟6.3秒）、四号45秒（延迟8.9秒）、五号70秒（延迟11.6秒）</b>，最多五个。出生前1秒，出生格有红环和编号牌预警；出生后0.5秒是虚影。70秒后整组延迟才缓慢缩短，一号最短压到1.5秒。<br>
       <b>石像</b>只有一号幽灵会蜕下，7/18/24/27秒先出现四座，之后周期新生，<b>碰到就死</b>；同屏上限随时间从4座涨到10座。蜕下前0.8秒它脚下有红色收缩环。每座石像活36–40秒后会风化：提前1.5秒出现冰裂纹预告，风化完成前仍碰不得。会把棋盘封死、或新造深死胡同的石像不会生成。<br>
-      <b>全程只有一颗光果，统一 +20</b>，第一颗就在前方不远处，之后总刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；超时没吃到它会迁移到新的远端。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
+      <b>全程只有一颗光果，统一 +20</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后，光果改在全棋盘随机散布</b>，不再偏向边缘和对角，绕着边边跑刷不到分。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
       <b>计分</b>：生存秒数×10＋光果×20。逃过30秒只是里程碑，游戏继续——你能逃过多少个过去的自己？方向键、棋盘滑动、键盘方向键或 WASD 都能移动。
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
         <span class="item"><span class="ghost-dot"></span>过去的你 · 最多5个</span>
-        <span class="item"><span class="dot"></span>光果 +20 · 总在远处</span>
+        <span class="item"><span class="dot"></span>光果 +20 · 五分身后全场随机</span>
         <span class="item"><span class="statue-dot"></span>石像碰到就死 · 会风化 · 最多10座</span>
       </div>
     </div>
@@ -2616,7 +2616,17 @@
      risk-bean share rises 20% -> 35% -> 50% by weight. A standing
      bean turned doomed by a new statue or a joining clone migrates
      early; the player voluntarily walking a dangerous route does
-     not trigger that (revalidation is event-triggered only). */
+     not trigger that (revalidation is event-triggered only).
+     Endgame scatter: once all five past selves have joined, no new
+     pursuer will ever arrive, so the far + opposite-quadrant pull
+     that parks the bean on the rim would let a perimeter loop farm
+     it forever. From then on the same fairness layers, distance
+     floor, risk share and spacetime proof still apply, but the
+     pick scatters over the whole board: no opposite-quadrant tier,
+     distance preference capped (very far damped), outer-ring cells
+     weighted down (not banned) and inner rings up, plus a per-spawn
+     random jitter on every weight. Edge beans still happen, just
+     not as the default the loop can plan around. */
   var BEAN_VALUE = 20;
   var PLAYER_SPEED = 5; /* effective cells/s with turns, for margins */
   var EVAC_MARGIN_MIN = 0.4;
@@ -2627,6 +2637,10 @@
   }
   function beanTTL(){ return beanStageAt(S.elapsed).ttl; }
   function beanMinDist(){ return beanStageAt(S ? S.elapsed : 0).minDist; }
+  /* all five past selves in: bean picks scatter (see bean header) */
+  function beanScatterMode(){
+    return !!S && spawnedCloneCount() >= CLONE_PLAN.length;
+  }
   function nearestCloneDelay(){
     var best = Infinity;
     (S.past || []).forEach(function(c){
@@ -2898,6 +2912,7 @@
   }
   function pickBeanCell(excludeKey){
     var stage = beanStageAt(S.elapsed);
+    var scatter = beanScatterMode();
     var cands = evaluateBeanCandidates(excludeKey);
     if (!cands.length) return null;
     var wantCls = Math.random() < stage.riskP ? 'risk' : 'safe';
@@ -2906,13 +2921,16 @@
     function addTier(need, oppOnly, cls){
       tiers.push({need:need, oppOnly:oppOnly, cls:cls});
     }
-    addTier(stage.minDist, true, wantCls);
+    /* scatter mode drops the opposite-quadrant tier entirely:
+       the bean may land on any side, so a fixed loop direction
+       stops being a plan */
+    if (!scatter) addTier(stage.minDist, true, wantCls);
     addTier(stage.minDist, false, wantCls);
     for (var need = stage.minDist - 1; need >= 2; need--)
       addTier(need, false, wantCls);
     /* other class only after distance degradation: verified-risk
        when safe was wanted, safe fallback when risk was wanted */
-    addTier(stage.minDist, true, otherCls);
+    if (!scatter) addTier(stage.minDist, true, otherCls);
     addTier(stage.minDist, false, otherCls);
     for (var need2 = stage.minDist - 1; need2 >= 2; need2--)
       addTier(need2, false, otherCls);
@@ -2925,10 +2943,23 @@
           (!tier.oppOnly || c.opposite);
       });
       if (!pool.length) continue;
-      /* weighted sampling order: farther and opposite preferred */
+      /* weighted sampling order: farther and opposite preferred;
+         in scatter mode the distance pull is capped, the outer
+         ring is damped (inner rings boosted) and every weight
+         gets a fresh random jitter, so the rim stops winning */
       pool.forEach(function(c){
-        var w = 1 + Math.max(0, c.manhattan - tier.need) * 1.5 +
-          (c.opposite ? 3 : 0) + (c.cls === 'risk' ? c.depth * 0.5 : 0);
+        var w;
+        if (scatter){
+          var ring = Math.min(c.x, c.y, COLS - 1 - c.x, ROWS - 1 - c.y);
+          w = (1 + Math.min(Math.max(c.manhattan - tier.need, 0), 3) * 0.35) *
+            [0.35, 0.9, 1.2, 1.35][Math.min(ring, 3)] *
+            (0.7 + Math.random() * 0.7);
+          if (c.manhattan > 9) w *= 0.55; /* far corner/rim runs */
+          if (c.cls === 'risk') w *= 1 + c.depth * 0.15;
+        } else {
+          w = 1 + Math.max(0, c.manhattan - tier.need) * 1.5 +
+            (c.opposite ? 3 : 0) + (c.cls === 'risk' ? c.depth * 0.5 : 0);
+        }
         c._roll = Math.pow(Math.random(), 1 / w);
       });
       pool.sort(function(a, b){ return b._roll - a._roll; });
@@ -5424,6 +5455,7 @@
         beanSafeSpawns: S.beanSafeSpawns || 0,
         beanRiskSpawns: S.beanRiskSpawns || 0,
         beanMinDist: beanMinDist(),
+        beanScatter: beanScatterMode(),
         beanTTL: beanTTL(),
         beanRiskP: beanStageAt(S.elapsed).riskP,
         nearestCloneDelay: +nearestCloneDelay().toFixed(3),
@@ -5956,6 +5988,43 @@
       out.migrationDefersAfterMajor = !checkBeanMigration();
       S.lastMajorAt = -9;
       out.migrationResumes = checkBeanMigration();
+
+      /* --- endgame scatter: all five in, the bean stops living
+         on the rim. Player parked on the west edge, clones parked
+         centre; 400 spawns must mostly land off the outer ring,
+         often outside the opposite quadrant, never closer than
+         the stage floor and never deferred. --- */
+      var histScatter = [{t:0, x:5, y:5}, {t:200, x:5, y:5}];
+      fakeState(histScatter, {x:0, y:4});
+      S.elapsed = 100;
+      S.past.forEach(function(c, ci){
+        c.active = ci < 4; c.spawned = ci < 4;
+        c.x = 5; c.y = 5; c.rx = 5; c.ry = 5;
+        c.replayTime = S.elapsed - cloneDelay(c, S.elapsed);
+        c.graceUntil = 0;
+      });
+      out.beanScatterOffAt4 = !beanScatterMode();
+      S.past[4].active = true; S.past[4].spawned = true;
+      out.beanScatterOnAt5 = beanScatterMode();
+      var scatterEdge = 0, scatterNonOpp = 0, scatterNull = 0;
+      var scatterTooClose = 0, scatterN = 400;
+      for (var si = 0; si < scatterN; si++){
+        spawnBeans();
+        var sb = S.beans[0];
+        if (!sb){ scatterNull++; continue; }
+        if (sb.x === 0 || sb.y === 0 ||
+            sb.x === COLS - 1 || sb.y === ROWS - 1) scatterEdge++;
+        if (!(sb.x > 3.5 && sb.y < 3.5)) scatterNonOpp++;
+        if (Math.abs(sb.x - 0) + Math.abs(sb.y - 4) <
+            beanStageAt(S.elapsed).minDist) scatterTooClose++;
+      }
+      out.beanScatter400 = {edge:scatterEdge, nonOpposite:scatterNonOpp,
+        nulls:scatterNull, tooClose:scatterTooClose};
+      out.beanScatterOk = out.beanScatterOffAt4 &&
+        out.beanScatterOnAt5 && scatterNull === 0 &&
+        scatterTooClose === 0 &&
+        scatterEdge < scatterN * 0.45 &&
+        scatterNonOpp > scatterN * 0.35;
 
       /* --- score / milestone / titles / causes --- */
       fakeState(farRoute(40), {x:0, y:0});
