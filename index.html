@@ -882,7 +882,11 @@
      Nickname lives in localStorage; scores go to public.scores
      (anyone read/insert via RLS, publishable anon key). Only a real
      settled run submits, exactly once (r.submitted). Network failure
-     never blocks the game: the board just says it cannot connect. */
+     never blocks the game: the board just says it cannot connect.
+     One row per nickname on the board: the same name keeps only its
+     highest score. Enforced twice — a run that does not beat the
+     name's existing best is not inserted at all, and rows already
+     stored (older duplicates) are deduped by nickname on read. */
   var LB_URL = 'https://btuoncqwtnxeebaoakoh.supabase.co/rest/v1/scores';
   var LB_KEY = 'sb_publishable_E2HLdb3GAfRNRfstT-2vtw_afKuoxZK';
   var NICK_KEY = 'past-self-nickname';
@@ -911,10 +915,48 @@
       return res;
     });
   }
+  function lbHeaders(){
+    return {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY};
+  }
+  /* Same nickname = same player: keep only that name's highest score
+     (longer survival breaks a score tie), then take the top ten.
+     Key is prefixed so a nickname like "__proto__" cannot collide
+     with Object.prototype. */
+  function dedupeLb(rows){
+    if (!Array.isArray(rows)) return [];
+    var sorted = rows.slice().sort(function(a, b){
+      var d = (Number(b.score) || 0) - (Number(a.score) || 0);
+      if (d) return d;
+      return (Number(b.survival) || 0) - (Number(a.survival) || 0);
+    });
+    var seen = {}, out = [];
+    for (var i = 0; i < sorted.length && out.length < 10; i++){
+      var name = String(sorted[i].nickname || '无名旅人').trim() || '无名旅人';
+      var key = 'n:' + name;
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push(sorted[i]);
+    }
+    return out;
+  }
   function fetchTop(){
-    return lbFetch(LB_URL + '?select=nickname,score,survival&order=score.desc&limit=10', {
-      headers: {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY}
-    }).then(function(res){ return res.json(); });
+    /* Fetch well past ten rows: duplicates of one name must not
+       crowd other players out of the top ten after deduping. */
+    return lbFetch(LB_URL + '?select=nickname,score,survival' +
+                   '&order=score.desc,survival.desc&limit=1000', {
+      headers: lbHeaders()
+    }).then(function(res){ return res.json(); })
+      .then(function(rows){ return dedupeLb(rows); });
+  }
+  function fetchMyBest(nick){
+    return lbFetch(LB_URL + '?select=nickname,score,survival&nickname=eq.' +
+                   encodeURIComponent(nick) +
+                   '&order=score.desc,survival.desc&limit=1', {
+      headers: lbHeaders()
+    }).then(function(res){ return res.json(); })
+      .then(function(rows){
+        return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+      });
   }
   function lbStatus(container, msg){
     container.textContent = '';
@@ -933,9 +975,11 @@
     rows.forEach(function(row, i){
       var div = document.createElement('div');
       div.className = 'lb-row';
-      if (me && !highlighted && row.nickname === me.nickname &&
-          Number(row.score) === me.score &&
-          Math.abs(Number(row.survival) - me.survival) < 0.051){
+      /* The board holds one row per nickname — that name's best —
+         so the row carrying my name is mine whether this run set
+         it or an earlier, better run did. */
+      if (me && !highlighted &&
+          String(row.nickname || '无名旅人').trim() === me.nickname){
         div.classList.add('me'); highlighted = true;
       }
       var rank = document.createElement('span');
@@ -951,7 +995,18 @@
       div.appendChild(sc); div.appendChild(sv);
       container.appendChild(div);
     });
-    if (me && !highlighted){
+    if (me && me.isBest === false && me.bestScore > me.score){
+      /* This run did not beat the name's best: the board keeps the
+         old highest score, and says so instead of looking wrong. */
+      var keepNote = document.createElement('div');
+      keepNote.className = 'lb-note';
+      keepNote.textContent = highlighted
+        ? '你这局 ' + me.score + ' 分，没超过你的最高 ' + me.bestScore +
+          ' 分，榜上保留最高分。'
+        : '你这局 ' + me.score + ' 分，最高 ' + me.bestScore +
+          ' 分，还没进前十，再逃一次！';
+      container.appendChild(keepNote);
+    } else if (me && !highlighted){
       var note = document.createElement('div');
       note.className = 'lb-note';
       note.textContent = '你这局 ' + me.score + ' 分，还没进前十，再逃一次！';
@@ -980,7 +1035,27 @@
     renderPosterLb();
     var headers = {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
                    'Content-Type': 'application/json', Prefer: 'return=minimal'};
-    lbFetch(LB_URL, {method: 'POST', headers: headers, body: JSON.stringify(me)})
+    function insertScore(){
+      me.isBest = true; me.bestScore = me.score;
+      /* send only the table's columns, not the local bookkeeping */
+      return lbFetch(LB_URL, {method: 'POST', headers: headers,
+        body: JSON.stringify({nickname: me.nickname, score: me.score,
+                              survival: me.survival})});
+    }
+    /* Same nickname keeps only its highest score: check the name's
+       existing best first and skip the insert when this run does
+       not beat it, so no new duplicate row is ever created. If the
+       check itself fails, still try to insert — the read-side
+       dedupe keeps the board correct either way. */
+    fetchMyBest(me.nickname)
+      .then(function(best){
+        if (best && me.score <= (Number(best.score) || 0)){
+          me.isBest = false;
+          me.bestScore = Number(best.score) || 0;
+          return null;
+        }
+        return insertScore();
+      }, function(){ return insertScore(); })
       .then(function(){ return fetchTop(); })
       .then(function(rows){
         posterLbState = {status: 'ok', rows: rows, me: me};
