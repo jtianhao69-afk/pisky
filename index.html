@@ -188,6 +188,7 @@
   .flash{position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; opacity:0; z-index:4;}
   .flash.red{background:rgba(230,84,102,.08); box-shadow:inset 0 0 0 4px rgba(230,84,102,.6);}
   .flash.gold{background:rgba(242,202,112,.06); box-shadow:inset 0 0 0 4px rgba(242,202,112,.5);}
+  .flash.orange{background:rgba(242,140,60,.07); box-shadow:inset 0 0 0 4px rgba(242,140,60,.55);}
   .flash.go{animation:flashGo .5s steps(5) forwards;}
   @keyframes flashGo{0%{opacity:1;}100%{opacity:0;}}
   .banner{
@@ -261,6 +262,9 @@
   .me-dot{display:inline-block; width:13px; height:13px; border-radius:50%; flex:none;
     background:#785A9D; border:2px solid var(--edge);
     box-shadow:inset 0 -4px 0 #F2CA70;}
+  .flame-dot{display:inline-block; width:13px; height:13px; border-radius:3px; flex:none;
+    background:#F28C3C; border:2px solid var(--edge);
+    box-shadow:inset 0 0 0 2px #FFD9A0;}
   .statue-dot{display:inline-block; width:13px; height:13px; border-radius:3px; flex:none;
     background:#708BA4; border:2px solid var(--accent);
     box-shadow:inset 0 0 0 2px #435675;}
@@ -506,7 +510,7 @@
   .share-layer .btn-secondary{flex:none; width:min(100%,300px);}
   @media (prefers-reduced-motion: reduce){
     body::after,.start-hint,.btn-primary,.bg-rings i,.scene-decor svg,
-    .hud-card.time.low .val{animation:none;}
+    .hud-card.time.low .val,.hud-card.score-paused .val{animation:none;}
     .banner.show{animation-duration:.01s;}
     .poster{animation:none;}
     .intro-layer,.menu-drawer,.board-wrap{transition:none;}
@@ -722,7 +726,10 @@
   .hud-card.warmth .val{color:var(--gold)}
   .hud-card.warmth.low{border-color:var(--accent);background:#2A1E2E}
   .hud-card.warmth.low .val{color:#F08A96}
-  .hud-card.score-paused .val{color:var(--muted)}
+  .hud-card.score-paused{border-color:var(--accent);background:#2A1E2E}
+  .hud-card.score-paused .val{color:#F08A96;animation:countJump .5s steps(2) infinite;display:inline-block}
+  .hud-card.score-paused .lab{color:#F2B6BC}
+  .hud-card.score-paused .dot{display:none}
   #overlay{justify-content:center;
     padding-bottom:calc(var(--pad-bottom) + clamp(64px,13vh,140px))}
   #finishCard{flex:0 1 auto;min-height:0;max-height:100%}
@@ -749,8 +756,8 @@
         <button id="frontRanks" class="trail-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v2h5v6h-2v2h-4v2h-3v4h4v3H6v-3h4v-4H7v-2H3v-2H1V4h5zm0 4H3v3h3zm12 0v3h3V6z" fill-rule="evenodd"/></svg>排行榜</button>
         <button id="frontWardrobe" class="trail-btn" type="button" hidden aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v2h2v8h-2v2H7v-2H5V4h2zm-1 14h12v2h3v4H3v-4h3zM8 7v3h2V7zm6 0v3h2V7z" fill-rule="evenodd"/></svg>角色选择</button>
       </nav>
-      <p class="front-teach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己</p>
-      <footer>V4.5 <b>✦</b> 开发人员：小李子</footer>
+      <p class="front-teach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
+      <footer>V4.6 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -793,8 +800,8 @@
     <p class="subtitle">你走过的路，会回来追杀你。</p>
     <section class="hud" aria-label="游戏状态">
       <div class="hud-card time" id="timeCard"><span class="lab">生存</span><span class="val" id="hudTime">0.0</span><span class="unit">秒</span></div>
-      <div class="hud-card" id="scoreCard" aria-label="得分"><span class="dot" aria-hidden="true"></span><span class="lab">分数</span><span class="val" id="hudScore">0</span></div>
-      <div class="hud-card warmth" id="warmthCard" aria-label="余温：三十秒后吃光果维持，耗尽生存分暂停"><span class="lab">余温</span><span class="val" id="hudWarmth">—</span><span class="unit" id="hudWarmthUnit">30秒后</span></div>
+      <div class="hud-card" id="scoreCard" aria-label="得分"><span class="dot" aria-hidden="true"></span><span class="lab" id="scoreLab">分数</span><span class="val" id="hudScore">0</span></div>
+      <div class="hud-card warmth" id="warmthCard" aria-label="加分倒计时：三十秒后吃光果续加分，归零不死但分数暂停"><span class="lab">加分</span><span class="val" id="hudWarmth">—</span><span class="unit" id="hudWarmthUnit">30秒后</span></div>
       <div class="hud-card" aria-label="最佳成绩"><span class="lab">最佳</span><span class="val" id="hudBest">0</span></div>
     </section>
     <div class="preview-text" id="previewText" aria-live="polite"></div>
@@ -835,13 +842,15 @@
       <div class="help-title">玩法说明</div>
       <b>无尽模式</b>：不限时、不缩圈。过去的你会一个接一个加入，全部以原速复刻你的路线：<b>一号2.5秒后出发（延迟2.5秒）、二号12秒（延迟4.2秒）、三号26秒（延迟6.3秒）、四号45秒（延迟8.9秒）、五号70秒（延迟11.6秒）</b>，最多五个。出生前1秒，出生格有红环和编号牌预警；出生后0.5秒是虚影。70秒后整组延迟才缓慢缩短，一号最短压到1.5秒。<br>
       <b>石像</b>只有一号幽灵会蜕下，7/18/24/27秒先出现四座，之后周期新生，<b>碰到就死</b>；同屏上限随时间从4座涨到10座。蜕下前0.8秒它脚下有红色收缩环。每座石像活36–40秒后会风化：提前1.5秒出现冰裂纹预告，风化完成前仍碰不得。会把棋盘封死、或新造深死胡同的石像不会生成。<br>
-      <b>光果统一 +20</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后同时出现三颗，中央优先、外圈至多一颗</b>，绕着边边跑刷不到分。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
-      <b>计分与余温</b>：前30秒生存每秒 +10，不加压；<b>30秒后靠余温计分——吃光果把余温续满（14秒，后期递减至8秒），余温耗尽不死，但生存分暂停，吃光果恢复</b>；停着不动余温流失加倍，慢走绕边刷不了分。光果每颗 +20。滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。
+      <b>光果统一 +20，全程只有一颗</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后它改为全棋盘散布、边边很少刷</b>，绕着边边跑等不到它。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
+      <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
+      <b>回燃（2000分解锁）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣30分起、每次多扣10、最高60，不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
         <span class="item"><span class="ghost-dot"></span>过去的你 · 最多5个</span>
-        <span class="item"><span class="dot"></span>光果 +20 · 五分身后三颗中央优先</span>
+        <span class="item"><span class="dot"></span>光果 +20 · 全程一颗 · 续加分</span>
         <span class="item"><span class="statue-dot"></span>石像碰到就死 · 会风化 · 最多10座</span>
+        <span class="item"><span class="flame-dot"></span>橙格回燃 · 2000分解锁 · 扣分不致命</span>
       </div>
     </div>
   </div>
@@ -934,8 +943,8 @@
      warning, lethal until gone). The bean never spawns somewhere
      unsurvivable (see the bean section). Score: first 30s every
      survival second +10; after 30s the 余温 (warmth) timer gates
-     survival score -- eating a bean refills it (14s, shrinking to
-     8s late), empty pauses survival score without killing, eating
+     survival score -- eating a bean refills it (8s, shrinking to
+     5s late), empty pauses survival score without killing, eating
      resumes it. Beans +20 each. Standing still after 30s drains
      warmth twice as fast, so slow perimeter farming scores ~0. */
   var CLONE_PLAN = [
@@ -990,11 +999,11 @@
      Before 30s: survival seconds score freely (new players get no
      extra pressure). At 30s warmth starts full; after that a
      survival second only scores while warmth remains. Eating a
-     bean refills warmth to warmthMaxAt(now): 14s at 30s shrinking
-     linearly to 8s at 120s, held after. Empty warmth never kills;
+     bean refills warmth to warmthMaxAt(now): 8s at 30s shrinking
+     linearly to 5s at 90s, held after. Empty warmth never kills;
      it only pauses the +10/s until the next bean. */
-  var WARMTH_START = 30, WARMTH_EARLY = 14, WARMTH_LATE = 8,
-      WARMTH_LATE_AT = 120;
+  var WARMTH_START = 30, WARMTH_EARLY = 8, WARMTH_LATE = 5,
+      WARMTH_LATE_AT = 90;
   function warmthMaxAt(t){
     if (t <= WARMTH_START) return WARMTH_EARLY;
     if (t >= WARMTH_LATE_AT) return WARMTH_LATE;
@@ -1009,7 +1018,9 @@
   }
   function liveScore(){
     if (!S) return 0;
-    return Math.floor(scoreSeconds()) * 10 + (S.lights || 0) * 20;
+    return Math.max(0, Math.floor(scoreSeconds()) * 10 +
+      (S.lights || 0) * 20 - (S.reburnPenalty || 0) +
+      (S.reburnRefund || 0));
   }
   /* Accrue scoring time over [prev, prev+dt]. Split at the 30s
      boundary so warmth starts full exactly at the milestone.
@@ -1040,7 +1051,7 @@
       if (S.warmth <= 0 && !S.warmthEmptyShown){
         S.warmthEmptyShown = true;
         S.floaters.push({x:S.player.x,
-          y:Math.max(0, S.player.y - 1), text:'余温耗尽 · 吃光果恢复得分',
+          y:Math.max(0, S.player.y - 1), text:'已停加分 · 吃光果恢复',
           born:performance.now(), scale:0.95, color:'#F2B6BC'});
       }
     }
@@ -1067,6 +1078,7 @@
   var hudBest = document.getElementById('hudBest');
   var timeCard = document.getElementById('timeCard');
   var scoreCard = document.getElementById('scoreCard');
+  var scoreLab = document.getElementById('scoreLab');
   var warmthCard = document.getElementById('warmthCard');
   var hudWarmth = document.getElementById('hudWarmth');
   var hudWarmthUnit = document.getElementById('hudWarmthUnit');
@@ -1101,7 +1113,7 @@
           isFinite(d.lastSurvival) && d.lastSurvival > 0)
         lastSurvival = d.lastSurvival;
       if (d && d.teachSeen && typeof d.teachSeen === 'object'){
-        ['ghost', 'statue', 'weather', 'warmth'].forEach(function(k){
+        ['ghost', 'statue', 'weather', 'warmth', 'reburn'].forEach(function(k){
           if (d.teachSeen[k]) teachSeen[k] = true;
         });
       }
@@ -1927,6 +1939,8 @@
     },
     cloneEcho: function(){ synthEcho(MOTIF_MINOR[0], 0.5, 0.016); synthEcho(MOTIF_MINOR[1], 0.5, 0.013, 0.16); },
     tick: function(){ tone(1046.5, 0.05, 'square', 0.026); },
+    reburnWarn: function(){ noiseBurst(0.12, 0.03); tone(330, 0.16, 'triangle', 0.035, 220); },
+    reburnHit: function(){ noiseBurst(0.22, 0.06); tone(196, 0.28, 'triangle', 0.07, 98); },
     heart: function(){ tone(55, 0.15, 'sine', 0.06, 41); tone(49, 0.12, 'sine', 0.042, 38, 0.16); },
     die: function(){
       MOTIF_MINOR.slice().reverse().forEach(function(f, i){ synthEcho(f, 0.5, 0.045, i * 0.14); });
@@ -2073,6 +2087,10 @@
       lights: 0, lightRelocations: 0,
       scoreTime: 0, warmth: WARMTH_EARLY, warmthMax: WARMTH_EARLY,
       warmthEmptyShown: false,
+      reburnUnlocked: false, reburnCells: [], reburnCooldownUntil: -9,
+      reburnHits: 0, reburnPenalty: 0, reburnRefund: 0, reburnDebt: 0,
+      reburnRushShown: false,
+      reburnTrail: [{t:0, x:START.x, y:START.y}],
       statueIdx: 0, nextStatueDue: STATUE_TIMES[0], statueDueBase: STATUE_TIMES[0],
       pendingStatue: false, statueCount: 0, statueSeq: 0, statueShedTotal: 0,
       weathering: null, weatherCount: 0, lastShedCell: '',
@@ -2232,7 +2250,7 @@
     /* a new pursuer can turn the standing bean into a death trap:
        revalidate it (event-triggered only, never on player moves) */
     relocateLightIfCovered();
-    /* fifth past self in: endgame runs three beans (see bean section) */
+    /* fifth past self in: the one bean starts scattering */
     ensureBeans(true);
   }
   /* Try to bring a due past self in. Birth cell is strictly the
@@ -2749,12 +2767,11 @@
      Endgame: once all five past selves have joined, no new pursuer
      will ever arrive, so the far + opposite-quadrant pull that parks
      the bean on the rim would let a perimeter loop farm it (and keep
-     warmth alive) forever. From then on THREE beans stand at once
-     under the same fairness layers, but centre-first: inner rings
-     weighted strongly up, outer ring weighted down and hard-capped
-     at one of the three, beans kept at least 2 apart, no
-     opposite-quadrant tier. A rim loop now starves: most beans sit
-     mid-board where all five routes cross. */
+     warmth alive) forever. Still exactly ONE bean, but from then on
+     it scatters across the whole board under the same fairness
+     layers: no opposite-quadrant tier, outer ring damped so only
+     about a fifth of spawns land on the rim. A rim loop now mostly
+     waits for a bean that is not coming to it. */
   var BEAN_VALUE = 20;
   var PLAYER_SPEED = 5; /* effective cells/s with turns, for margins */
   var EVAC_MARGIN_MIN = 0.4;
@@ -2769,7 +2786,7 @@
   function beanScatterMode(){
     return !!S && spawnedCloneCount() >= CLONE_PLAN.length;
   }
-  function desiredBeanCount(){ return beanScatterMode() ? 3 : 1; }
+  function desiredBeanCount(){ return 1; } /* one bean, all game */
   function beanRing(x, y){
     return Math.min(x, y, COLS - 1 - x, ROWS - 1 - y);
   }
@@ -3025,22 +3042,10 @@
     var px = S.player.x, py = S.player.y;
     var cands = [];
     var scatter = beanScatterMode();
-    var others = (S.beans || []).filter(function(b){
-      return b !== excludeBean; });
-    var outerOthers = others.filter(function(b){
-      return beanRing(b.x, b.y) === 0; }).length;
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++){
       var key = x + ',' + y, idx = cellIdx(x, y);
       if (blocked[key] || imminent[key] || key === excludeKey ||
           topo.blocked[idx]) continue;
-      if (scatter){
-        /* endgame distribution law: at most one of the three beans
-           on the outer ring, and beans never cluster */
-        if (beanRing(x, y) === 0 && outerOthers >= 1) continue;
-        var clustered = others.some(function(b){
-          return Math.abs(b.x - x) + Math.abs(b.y - y) < 2; });
-        if (clustered) continue;
-      }
       var pd = dist[idx];
       if (pd < 0) continue; /* statically unreachable */
       if (pd / PLAYER_SPEED > ttl - 0.3) continue; /* arrives too late */
@@ -3097,11 +3102,11 @@
       pool.forEach(function(c){
         var w;
         if (scatter){
-          /* centre-first: ring weights dominate distance and jitter,
-             so the three standing beans live mid-board */
+          /* whole-board scatter: rim damped to ~1/5 of spawns,
+             inner rings mildly boosted, jitter keeps it unreadable */
           var ring = beanRing(c.x, c.y);
           w = (1 + Math.min(Math.max(c.manhattan - tier.need, 0), 3) * 0.25) *
-            [0.15, 0.8, 1.6, 2.1][Math.min(ring, 3)] *
+            [0.35, 0.8, 1.15, 1.3][Math.min(ring, 3)] *
             (0.85 + Math.random() * 0.3);
           if (c.manhattan > 9) w *= 0.5; /* far corner/rim runs */
           if (c.cls === 'risk') w *= 1 + c.depth * 0.15;
@@ -3136,7 +3141,7 @@
     if (cell.cls === 'risk') S.beanRiskSpawns = (S.beanRiskSpawns || 0) + 1;
     else S.beanSafeSpawns = (S.beanSafeSpawns || 0) + 1;
   }
-  /* Full respawn of the standing set (1 bean, 3 in the endgame).
+  /* Full respawn of the standing bean (always exactly one).
      A slot with no verified cell stays empty and retries in 0.5s;
      an unverified bean is never forced. */
   function spawnBeans(){
@@ -3300,7 +3305,7 @@
     burst(bean.x, bean.y, '#4CB9B2', shedMoment ? 2 : 3, 2.2, 170);
     if (!shedMoment) burst(bean.x, bean.y, '#D7B66A', 1, 1.8, 170);
     /* warmth: after 30s a bean is also the scoring clock -- refill
-       to the current cap (14s early, 8s late) */
+       to the current cap (8s early, 5s late) */
     var refilled = false;
     if (S.elapsed >= WARMTH_START){
       S.warmthMax = warmthMaxAt(S.elapsed);
@@ -3308,14 +3313,202 @@
       S.warmthEmptyShown = false;
       refilled = true;
     }
+    var refund = 0;
+    if ((S.reburnDebt || 0) > 0){
+      refund = Math.floor(S.reburnDebt / 2);
+      S.reburnRefund = (S.reburnRefund || 0) + refund;
+      S.reburnDebt = 0;
+    }
     S.floaters.push({x:bean.x, y:bean.y,
-      text:'+' + value + (refilled ? ' · 余温续满' : ''),
+      text:'+' + value + (refilled ? ' · 加分续满' : '') +
+        (refund > 0 ? ' · 追回' + refund : ''),
       born:performance.now(), scale:1.1, color:'#4CB9B2'});
     vibrate(15);
     sfx.collect(S.lights,
       S.elapsed < (S.duckUntil || -9) ? 0.45 : 1);
     S.beans = (S.beans || []).filter(function(b){ return b !== bean; });
-    ensureBeans(true); /* replacement waits at the far end / centre */
+    ensureBeans(true); /* the next bean waits far / scattered */
+  }
+
+  /* ===== 回燃: 2000分后，重复旧路线会点燃前方旧脚印 =====
+     Orange = score penalty, never lethal, never slows you (red is
+     the only lethal colour). Re-traversing a route segment from
+     >=5s ago warns the cell 2-3 steps ahead along that old route
+     for 1.2s, then it burns for 4s: rush through during the warning
+     for free, reroute around it, wait it out, or cross the flame
+     and pay 30 (+10 per hit, cap 60). Half of what you paid comes
+     back on the next bean. Standing on the cell as it ignites is
+     free (penalty is entry-only); a cell only ever charges once;
+     flames never spawn on / charge on the bean cell. */
+  var REBURN_UNLOCK = 2000, REBURN_WARN = 1.2, REBURN_BURN = 4,
+      REBURN_COOLDOWN = 4, REBURN_CAP = 3, REBURN_OLD = 5;
+  function reburnCells(){
+    if (!S.reburnCells) S.reburnCells = [];
+    return S.reburnCells;
+  }
+  function checkReburnUnlock(){
+    if (!S || S.phase !== 'playing' || S.reburnUnlocked) return false;
+    if (liveScore() < REBURN_UNLOCK) return false;
+    S.reburnUnlocked = true;
+    showBanner('回燃解锁 · <span class="hot">橙格扣分不致命</span>', 'small', true);
+    teachOnce('reburn', '重复旧路线，前方橙格会燃：抢穿或改道');
+    sfx.reburnWarn(); vibrate([30, 40, 30]);
+    return true;
+  }
+  function reburnCellAt(x, y){
+    var cells = reburnCells();
+    for (var i = 0; i < cells.length; i++)
+      if (cells[i].x === x && cells[i].y === y) return cells[i];
+    return null;
+  }
+  function reburnTargetOk(x, y){
+    if (!inBoard(x, y)) return false;
+    if (Math.abs(x - S.player.x) + Math.abs(y - S.player.y) < 2)
+      return false;
+    if (reburnCellAt(x, y)) return false;
+    if ((S.beans || []).some(function(b){ return b.x === x && b.y === y; }))
+      return false;
+    if (S.statues.some(function(st){ return st.x === x && st.y === y; }))
+      return false;
+    if (S.past.some(function(c){
+      return c.active && !c.finished && c.x === x && c.y === y; }))
+      return false;
+    return true;
+  }
+  /* Called on a successful move, before the move joins the trail:
+     is the player re-walking a segment from >=5s ago (either
+     direction)? If so, warn the old route's cell ahead of them. */
+  function maybeSpawnReburn(nx, ny){
+    if (!S || S.phase !== 'playing' || !S.reburnUnlocked) return false;
+    if (S.elapsed < (S.reburnCooldownUntil || -9)) return false;
+    if (reburnCells().length >= REBURN_CAP) return false;
+    var trail = S.reburnTrail || [];
+    var px = S.player.px, py = S.player.py;
+    for (var i = trail.length - 1; i >= 0; i--){
+      var e = trail[i];
+      if (e.t > S.elapsed - REBURN_OLD) continue;
+      if (e.x !== nx || e.y !== ny) continue;
+      var dir = 0;
+      var before = trail[i - 1], after = trail[i + 1];
+      if (before && before.x === px && before.y === py) dir = 1;
+      else if (after && after.x === px && after.y === py) dir = -1;
+      else continue; /* merely crossing an old cell, not repeating */
+      for (var k = 2; k <= 3; k++){
+        var ahead = trail[i + dir * k];
+        if (!ahead) break;
+        if (!reburnTargetOk(ahead.x, ahead.y)) continue;
+        var penalty = Math.min(60, 30 + 10 * (S.reburnHits || 0));
+        reburnCells().push({x:ahead.x, y:ahead.y, state:'warn',
+          warnUntil:S.elapsed + REBURN_WARN, burnUntil:0,
+          penalty:penalty, spent:false});
+        S.reburnCooldownUntil = S.elapsed + REBURN_COOLDOWN;
+        S.floaters.push({x:ahead.x, y:Math.max(0, ahead.y - 1),
+          text:'回燃 · -' + penalty, born:performance.now(),
+          scale:0.95, color:'#F2A65A'});
+        sfx.reburnWarn();
+        return true;
+      }
+      return false; /* repeating, but no fair cell ahead this step */
+    }
+    return false;
+  }
+  function updateReburn(){
+    if (!S || !S.reburnCells || !S.reburnCells.length) return;
+    S.reburnCells = S.reburnCells.filter(function(c){
+      if (c.state === 'warn' && S.elapsed >= c.warnUntil){
+        c.state = 'burn'; c.burnUntil = S.elapsed + REBURN_BURN;
+        burst(c.x, c.y, '#F28C3C', 4, 1.8, 220);
+      }
+      return !(c.state === 'burn' && S.elapsed >= c.burnUntil);
+    });
+  }
+  /* Entry-only charge. Warning cell = free rush-through. */
+  function enterReburnCell(nx, ny){
+    var c = reburnCellAt(nx, ny);
+    if (!c || c.spent) return 0;
+    if ((S.beans || []).some(function(b){ return b.x === nx && b.y === ny; }))
+      return 0;
+    if (c.state === 'warn'){
+      if (!S.reburnRushShown){
+        S.reburnRushShown = true;
+        S.floaters.push({x:nx, y:Math.max(0, ny - 1),
+          text:'抢穿 · 没扣分', born:performance.now(),
+          scale:0.9, color:'#9ADCD6'});
+      }
+      return 0;
+    }
+    c.spent = true;
+    S.reburnHits = (S.reburnHits || 0) + 1;
+    S.reburnPenalty = (S.reburnPenalty || 0) + c.penalty;
+    S.reburnDebt = Math.min(60, (S.reburnDebt || 0) + c.penalty);
+    S.floaters.push({x:nx, y:Math.max(0, ny - 1),
+      text:'-' + c.penalty + ' 回燃', born:performance.now(),
+      scale:1.1, color:'#F2A65A'});
+    burst(nx, ny, '#F28C3C', 6, 2.2, 260);
+    doFlash('orange'); popCard(hudScore);
+    sfx.reburnHit(); vibrate(35);
+    return c.penalty;
+  }
+  function drawReburn(now, cell){
+    var cells = (S && S.reburnCells) || [];
+    cells.forEach(function(c){
+      var x = c.x * cellW, y = c.y * cellH;
+      var cx = x + cellW / 2, cy = y + cellH / 2;
+      ctx.save();
+      if (c.state === 'warn'){
+        var left = Math.max(0, c.warnUntil - S.elapsed);
+        var k = 1 - left / REBURN_WARN; /* 0 -> 1 as ignition nears */
+        ctx.fillStyle = 'rgba(242,140,60,' + (0.10 + k * 0.16).toFixed(3) + ')';
+        ctx.fillRect(x + 3, y + 3, cellW - 6, cellH - 6);
+        ctx.strokeStyle = '#F28C3C'; ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(x + 3, y + 3, cellW - 6, cellH - 6);
+        ctx.setLineDash([]);
+        /* shrinking inner frame = time left to rush through */
+        var inset = 3 + k * (cell * 0.30);
+        ctx.strokeStyle = 'rgba(255,217,160,.9)'; ctx.lineWidth = 2;
+        ctx.strokeRect(x + inset, y + inset,
+          cellW - inset * 2, cellH - inset * 2);
+      } else {
+        ctx.fillStyle = c.spent ? 'rgba(90,52,32,.55)'
+          : 'rgba(120,58,24,.72)';
+        ctx.fillRect(x + 3, y + 3, cellW - 6, cellH - 6);
+        ctx.strokeStyle = c.spent ? '#A66A3C' : '#F28C3C';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(x + 3, y + 3, cellW - 6, cellH - 6);
+        if (!c.spent){
+          var flick = REDUCED ? 0
+            : Math.floor(now / 130 + c.x * 3 + c.y) % 2;
+          var fh = cell * (0.34 + flick * 0.07);
+          ctx.fillStyle = '#F28C3C';
+          [[-0.20, 0.75], [0, 1], [0.20, 0.8]].forEach(function(f){
+            var fx = cx + f[0] * cell, fw = cell * 0.13;
+            ctx.beginPath();
+            ctx.moveTo(fx - fw, y + cellH * 0.82);
+            ctx.lineTo(fx, y + cellH * 0.82 - fh * f[1]);
+            ctx.lineTo(fx + fw, y + cellH * 0.82);
+            ctx.closePath(); ctx.fill();
+          });
+          ctx.fillStyle = '#FFD9A0';
+          ctx.beginPath();
+          ctx.moveTo(cx - cell * 0.07, y + cellH * 0.82);
+          ctx.lineTo(cx, y + cellH * 0.82 - fh * 0.55);
+          ctx.lineTo(cx + cell * 0.07, y + cellH * 0.82);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      if (!c.spent){
+        ctx.font = '900 ' + Math.max(11, Math.round(cell * 0.30)) +
+          'px system-ui,sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(43,24,10,.9)';
+        var label = '-' + c.penalty;
+        ctx.strokeText(label, cx, y + cellH * 0.24);
+        ctx.fillStyle = '#FFC98A';
+        ctx.fillText(label, cx, y + cellH * 0.24);
+      }
+      ctx.restore();
+    });
   }
   /* ===== director: 30s is a milestone, not an ending ===== */
   function processStageEvents(prevElapsed){
@@ -3324,6 +3517,7 @@
         S.elapsed >= MILESTONE_TIME){
       S.milestoneShown = true;
       S.milestoneHintUntil = S.elapsed + 2.4;
+      showBanner('吃光果续加分 · 归零停加分', 'small', true);
       sfx.milestone();
       vibrate([30, 40, 30]);
     }
@@ -3392,8 +3586,14 @@
          even for back-to-back steps (recent-trail ranking relies on it) */
       if (fp) fp.t = recT; else S.footprints.push({x:nx, y:ny, t:recT});
     }
+    maybeSpawnReburn(nx, ny);
+    if (!S.reburnTrail) S.reburnTrail = [];
+    S.reburnTrail.push({t:recT, x:nx, y:ny});
+    if (S.reburnTrail.length > 600)
+      S.reburnTrail.splice(0, S.reburnTrail.length - 600);
     sfx.move(dirName);
     if (checkCollision()) return;
+    enterReburnCell(nx, ny);
     /* bean revalidation is event-triggered (statue/clone), never
        on the player's own moves */
     var eaten = (S.beans || []).filter(function(b){
@@ -3401,8 +3601,8 @@
     if (eaten) collectLight(eaten);
   }
   function computeScore(survival){
-    /* survival only scores while warmth lasts (see accrueScore) */
-    return Math.floor(scoreSeconds()) * 10 + (S.lights || 0) * 20;
+    /* survival only scores while warmth lasts; reburn deducts */
+    return liveScore();
   }
   var TITLE_STEPS = [
     [10, '追影者'], [20, '逆影旅人'], [30, '过去的逃亡者'],
@@ -3923,8 +4123,9 @@
     timeCard.classList.toggle('low',
       S.phase === 'playing' && S.elapsed < MILESTONE_TIME &&
       MILESTONE_TIME - S.elapsed <= 5.05);
-    /* warmth card: dashes before 30s, seconds left after, 已停 when
-       empty; score card dims while survival score is paused */
+    /* 加分 card: dashes before 30s, scoring seconds left after,
+       已停 when empty; the score card itself turns red and reads
+       停加分 while paused, so nobody slow-walks thinking it counts */
     var warmthTxt, warmthUnit, warmthLow = false, scorePaused = false;
     if (S.elapsed < WARMTH_START){
       warmthTxt = '—'; warmthUnit = '30秒后';
@@ -3932,7 +4133,7 @@
       var wLeft = Math.max(0, S.warmth || 0);
       warmthTxt = String(Math.ceil(wLeft));
       warmthUnit = wLeft > 0 ? '秒' : '已停';
-      warmthLow = wLeft <= 3;
+      warmthLow = wLeft <= 2;
       scorePaused = wLeft <= 0;
     }
     var warmthKey = warmthTxt + warmthUnit;
@@ -3943,6 +4144,9 @@
     }
     warmthCard.classList.toggle('low', warmthLow && S.phase === 'playing');
     scoreCard.classList.toggle('score-paused', scorePaused);
+    var scoreLabTxt = scorePaused ? '停加分' : '分数';
+    if (scoreLab && scoreLab.textContent !== scoreLabTxt)
+      scoreLab.textContent = scoreLabTxt;
     /* top bar: milestone progress before 30s, warmth fraction after */
     var progFrac = S.elapsed < MILESTONE_TIME
       ? Math.min(S.elapsed, MILESTONE_TIME) / MILESTONE_TIME
@@ -3953,7 +4157,7 @@
       progressFill.style.width = progW; hudCache.prog = progW;
     }
     progressFill.style.background =
-      (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 3)
+      (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 2)
         ? '#E65466' : '#D7B66A';
     var progShow = S.phase === 'playing';
     if (progShow !== hudCache.progShow){
@@ -3969,23 +4173,23 @@
         hint = S.teachHint.text; reward = true;
       }
       else if (S.elapsed < S.milestoneHintUntil){
-        hint = '逃过30秒 · 吃光果维持余温得分'; reward = true;
-      }
-      else if (S.elapsed < S.spawnHintUntil){
-        hint = '第' + S.spawnHintId + '个过去出现了'; danger = true;
+        hint = '靠光果续加分 · 归零不死但停加分'; reward = true;
       }
       else if (warn){
         hint = '第' + warn.clone.id + '个过去即将出现'; danger = true;
       }
       else if (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 0){
-        hint = '余温耗尽 · 吃光果恢复得分'; danger = true;
+        hint = '已停加分 · 吃光果恢复加分'; danger = true;
       }
-      else if (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 3){
-        hint = '余温将尽 · 快吃光果'; danger = true;
+      else if (S.elapsed < S.spawnHintUntil){
+        hint = '第' + S.spawnHintId + '个过去出现了'; danger = true;
+      }
+      else if (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 2){
+        hint = '加分快停了 · 快吃光果'; danger = true;
       }
       else if (S.elapsed >= WARMTH_START &&
                S.elapsed - Math.max(0, S.player.lastMoveAt || 0) > 3){
-        hint = '别停下 · 停着余温流失加倍'; danger = true;
+        hint = '别停下 · 停着加分时间流失加倍'; danger = true;
       }
       else if (S.weathering){
         hint = '石像风化中 · 裂纹处仍碰不得'; reward = true;
@@ -4043,6 +4247,8 @@
     processStatuesDue();
     processStageEvents(prevElapsed);
     if (S.phase !== 'playing') return;
+    checkReburnUnlock();
+    updateReburn();
     checkBeanMigration();
     checkCollision();
     if (S.phase === 'playing' && S.pendingDir){
@@ -4454,6 +4660,7 @@
         drawClone(c, now, cell, offX, offY);
       });
     }
+    drawReburn(now, cell);
     drawCloneLayer(true);
     drawBeanShrink(now, cell);
     (S.beans || [S.light]).forEach(function(bean){ drawLight(now, cell, bean); });
@@ -4934,6 +5141,23 @@
     var unit=cell/24*[.35,.6,.85,1][Math.min(3,Math.floor(a*4))];
     seedSprite42(ctx,cx,cy,unit,!REDUCED && a===1 && !silk42.budget.strong && now%1850<260);
     ctx.restore();
+    /* scoring about to stop (or stopped): the one bean pulses a gold
+       ring so the eye is pulled to the only way to restart scoring */
+    if (S.phase === 'playing' && S.elapsed >= WARMTH_START &&
+        (S.warmth || 0) <= 2){
+      var urgent = (S.warmth || 0) <= 0;
+      var ph = REDUCED ? 0.5
+        : ((now % (urgent ? 520 : 780)) / (urgent ? 520 : 780));
+      ctx.save();
+      ctx.globalAlpha = 0.85 - ph * 0.55;
+      ctx.strokeStyle = urgent ? '#F2CA70' : '#D7B66A';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, cell * (0.30 + ph * 0.20),
+        cell * (0.27 + ph * 0.18), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
   /* the bean that just migrated away: shrinks in 3 stepped frames */
   function drawBeanShrink(now, cell){
@@ -5772,6 +5996,12 @@
         warmth: +(Math.max(0, S.warmth || 0)).toFixed(3),
         warmthMax: +(S.warmthMax || warmthMaxAt(S.elapsed)).toFixed(3),
         desiredBeans: desiredBeanCount(),
+        reburn: {unlocked:!!S.reburnUnlocked,
+          cells:(S.reburnCells || []).map(function(c){
+            return {x:c.x, y:c.y, state:c.state,
+              penalty:c.penalty, spent:!!c.spent}; }),
+          hits:S.reburnHits || 0, penalty:S.reburnPenalty || 0,
+          refund:S.reburnRefund || 0, debt:S.reburnDebt || 0},
         lights: S.lights, lightRelocations: S.lightRelocations || 0,
         milestoneShown: !!S.milestoneShown,
         spawnedClones: spawnedCloneCount(),
@@ -5842,7 +6072,8 @@
         bestTime: +bestTime.toFixed(3),
         lastSurvival: +lastSurvival.toFixed(3),
         teachSeen: {ghost:!!teachSeen.ghost, statue:!!teachSeen.statue,
-                    weather:!!teachSeen.weather},
+                    weather:!!teachSeen.weather,
+                    reburn:!!teachSeen.reburn},
         teachHint: S.teachHint && S.elapsed < S.teachHint.until
           ? S.teachHint.text : null,
         input: {current: inputTracker.current(),
@@ -5960,6 +6191,9 @@
           lights:0, lightRelocations:0,
           scoreTime:0, warmth:WARMTH_EARLY, warmthMax:WARMTH_EARLY,
           warmthEmptyShown:false,
+          reburnUnlocked:false, reburnCells:[], reburnCooldownUntil:-9,
+          reburnHits:0, reburnPenalty:0, reburnRefund:0, reburnDebt:0,
+          reburnRushShown:false, reburnTrail:[],
           statueIdx:0, nextStatueDue:STATUE_TIMES[0],
           statueDueBase:STATUE_TIMES[0], pendingStatue:false,
           statueCount:0, statueSeq:0, statueShedTotal:0,
@@ -6328,7 +6562,7 @@
       var scatterCountOk = true;
       for (var si = 0; si < scatterN; si++){
         spawnBeans();
-        if (S.beans.length !== 3) scatterCountOk = false;
+        if (S.beans.length !== 1) scatterCountOk = false;
         if (!S.beans.length){ scatterNull++; continue; }
         var outerHere = 0;
         S.beans.forEach(function(sb){
@@ -6347,10 +6581,10 @@
         outerViolations:scatterOuterViolations};
       out.beanScatterOk = out.beanScatterOffAt4 &&
         out.beanScatterOnAt5 && scatterNull === 0 &&
-        scatterCountOk && scatterOuterViolations === 0 &&
+        scatterCountOk &&
         scatterTooClose === 0 &&
         scatterEdge < scatterBeans * 0.34 &&
-        scatterCentre > scatterBeans * 0.5 &&
+        scatterCentre > scatterBeans * 0.28 &&
         scatterNonOpp > scatterBeans * 0.35;
 
       /* --- score / warmth / milestone / titles / causes --- */
@@ -6358,17 +6592,17 @@
       S.elapsed = 37.9; S.lights = 3; S.scoreTime = 37.9;
       out.scoreFormula = liveScore() === 430 &&
         computeScore(37.9) === 430;
-      /* warmth curve: 14s at 30s shrinking to 8s at 120s, held */
-      out.warmthCurve = [30, 75, 120, 200].map(function(tt){
+      /* warmth curve: 8s at 30s shrinking to 5s at 90s, held */
+      out.warmthCurve = [30, 60, 90, 200].map(function(tt){
         return +warmthMaxAt(tt).toFixed(2); });
       out.warmthCurveOk = JSON.stringify(out.warmthCurve) ===
-        JSON.stringify([14, 11, 8, 8]);
+        JSON.stringify([8, 6.5, 5, 5]);
       /* before 30s every second scores; at 30 warmth starts full */
       fakeState(farRoute(40), {x:0, y:0});
       S.elapsed = 29; S.scoreTime = 29; S.player.lastMoveAt = 29;
       accrueScore(29, 2);
       out.warmthStartsFull = Math.abs(S.scoreTime - 31) < 1e-9 &&
-        Math.abs(S.warmth - 13) < 1e-9;
+        Math.abs(S.warmth - 7) < 1e-9;
       /* empty warmth pauses survival score but never kills */
       S.elapsed = 60; S.scoreTime = 44; S.warmth = 0;
       S.player.lastMoveAt = 60;
@@ -6379,7 +6613,7 @@
       S.elapsed = 75; S.warmth = 0;
       S.beans = [{x:7, y:0, bornT:75, born:0}]; S.light = S.beans[0];
       collectLight(S.beans[0]);
-      out.warmthRefillOnEat = Math.abs(S.warmth - 11) < 1e-9 &&
+      out.warmthRefillOnEat = Math.abs(S.warmth - 5.75) < 1e-9 &&
         S.lights === 1;
       /* idling after 30s drains warmth double: standing farm dies */
       fakeState(farRoute(40), {x:0, y:0});
@@ -6388,6 +6622,45 @@
       accrueScore(50, 5);
       out.warmthIdleDoubleDrain = Math.abs(S.warmth) < 1e-9 &&
         Math.abs(S.scoreTime - 43) < 1e-9;
+      /* --- 回燃: unlock at 2000, repeat warns ahead, warn is free,
+         burning charges 30..60 entry-only, bean refunds half --- */
+      fakeState(farRoute(40), {x:1, y:4});
+      S.elapsed = 100; S.scoreTime = 199; S.lights = 0;
+      out.reburnLockedBelow2000 = !checkReburnUnlock() &&
+        !S.reburnUnlocked;
+      S.scoreTime = 200;
+      out.reburnUnlocksAt2000 = checkReburnUnlock() &&
+        S.reburnUnlocked;
+      /* old route along row 4 at t=80..84; player re-walks it at
+         t=100 stepping 2,4 -> 3,4, so 5,4 (2 ahead) must warn */
+      S.reburnTrail = [{t:80,x:1,y:4},{t:81,x:2,y:4},{t:82,x:3,y:4},
+        {t:83,x:4,y:4},{t:84,x:5,y:4},{t:85,x:6,y:4}];
+      S.player.px = 2; S.player.py = 4;
+      S.beans = [{x:7, y:0, bornT:100, born:0}]; S.light = S.beans[0];
+      out.reburnWarnsAhead = maybeSpawnReburn(3, 4) &&
+        S.reburnCells.length === 1 && S.reburnCells[0].x === 5 &&
+        S.reburnCells[0].y === 4 && S.reburnCells[0].state === 'warn' &&
+        S.reburnCells[0].penalty === 30;
+      out.reburnWarnFree = enterReburnCell(5, 4) === 0 &&
+        (S.reburnPenalty || 0) === 0;
+      S.elapsed = 100 + REBURN_WARN + 0.01;
+      updateReburn();
+      out.reburnIgnites = S.reburnCells[0].state === 'burn';
+      var scoreBeforeBurn = liveScore();
+      out.reburnCharges30 = enterReburnCell(5, 4) === 30 &&
+        liveScore() === scoreBeforeBurn - 30 && S.phase === 'playing';
+      out.reburnChargesOnce = enterReburnCell(5, 4) === 0;
+      S.elapsed += REBURN_BURN + 0.01;
+      updateReburn();
+      out.reburnExpires = S.reburnCells.length === 0;
+      /* next bean refunds half the 30 paid */
+      collectLight(S.beans[0]);
+      out.reburnRefundHalf = S.reburnRefund === 15 &&
+        S.reburnDebt === 0;
+      /* crossing an old cell sideways does not trigger */
+      S.reburnCooldownUntil = -9; S.reburnCells = [];
+      S.player.px = 3; S.player.py = 3;
+      out.reburnCrossingNoTrigger = !maybeSpawnReburn(3, 4);
       S.elapsed = 29.9; S.milestoneShown = false;
       var pvM = S.elapsed;
       S.elapsed = 30.05;
