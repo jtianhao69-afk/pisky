@@ -757,7 +757,7 @@
         <button id="frontWardrobe" class="trail-btn" type="button" hidden aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v2h2v8h-2v2H7v-2H5V4h2zm-1 14h12v2h3v4H3v-4h3zM8 7v3h2V7zm6 0v3h2V7z" fill-rule="evenodd"/></svg>角色选择</button>
       </nav>
       <p class="front-teach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V4.6 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V4.7 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -844,13 +844,15 @@
       <b>石像</b>只有一号幽灵会蜕下，7/18/24/27秒先出现四座，之后周期新生，<b>碰到就死</b>；同屏上限随时间从4座涨到10座。蜕下前0.8秒它脚下有红色收缩环。每座石像活36–40秒后会风化：提前1.5秒出现冰裂纹预告，风化完成前仍碰不得。会把棋盘封死、或新造深死胡同的石像不会生成。<br>
       <b>光果统一 +20，全程只有一颗</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后它改为全棋盘散布、边边很少刷</b>，绕着边边跑等不到它。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
       <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
-      <b>回燃（2000分解锁）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣30分起、每次多扣10、最高60，不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。
+      <b>回燃（1500分解锁）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣30分起、每次多扣10、最高60，不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。
+      <b>技能球</b>：38秒后棋盘上会偶尔出现菱形技能球（同屏最多一颗，不拿不扣分），踩到自动发动——<b>雪铃</b>接下来两颗光果各 +10；<b>牵星</b>6秒内隔一格自动收一颗光果；<b>月镜</b>5秒内显示最近分身的下两步；<b>霜羽</b>（1500分后出现）9秒内穿一次燃烧回燃免扣；<b>藏冬</b>把加分倒计时至少保留4秒并冻结5秒。<br>
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
         <span class="item"><span class="ghost-dot"></span>过去的你 · 最多5个</span>
         <span class="item"><span class="dot"></span>光果 +20 · 全程一颗 · 续加分</span>
         <span class="item"><span class="statue-dot"></span>石像碰到就死 · 会风化 · 最多10座</span>
-        <span class="item"><span class="flame-dot"></span>橙格回燃 · 2000分解锁 · 扣分不致命</span>
+        <span class="item"><span class="flame-dot"></span>橙格回燃 · 1500分解锁 · 扣分不致命</span>
+        <span class="item">◆ 菱形技能球 · 38秒后出现 · 踩到自动发动</span>
       </div>
     </div>
   </div>
@@ -927,6 +929,535 @@
 </main>
 
 <script>
+/* ===== SnowPulse 1.0 (ChatGPT 交付, V4.7 植入) =====
+   Host ledger stays authoritative: V4.6 reburn penalties/refund,
+   「加分」 countdown and Supabase leaderboard are unchanged.
+   Only flame rendering (create), orb body/state (orb) and the
+   synthesized cue bank (sound) are used; director/relay/余温
+   scheduling from the guide are NOT adopted. */
+/* SnowPulse 1.0 · 把整个文件放在游戏 IIFE 前。无依赖。t = 局内毫秒。 */
+var SnowPulse = (function () {
+  'use strict';
+  const CFG = {
+    height:10, fps:8, warningSparks:1, sparks:2, split:6,
+    warnAlpha:0.75, alpha:0.98, fadeMs:640, splitMs:245, numberMs:570,
+    unlockMs:30000, firstDelayMs:5000, maxBurnMs:20000, leaveSteps:4,
+    // 本局峰值、预警毫秒、扣分、冷却毫秒、有效步数、格数
+    levels:[[1500,2000,10,18000,10,1],[2000,1700,20,16000,12,1],
+            [3000,1500,30,14000,12,1],[4000,1350,40,12000,14,2]],
+    shades:['#54384a','#693e50','#92504b','#dc7146','#f59a50','#ffce78','#ffe6a1'],
+    master:0.62, voices:12, comboMs:3200
+  };
+  function tier(peak) {
+    for(let n=CFG.levels.length-1;n>=0;--n) if(peak>=CFG.levels[n][0])return CFG.levels[n];
+    return null;
+  }
+  const min=Math.min,max=Math.max,round=Math.round,floor=Math.floor;
+  function clamp(a,l,h){return max(l,min(a,h));}
+  function hash(n){n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return (n^(n>>>16))>>>0;}
+  const ink=CFG.shades;
+  let atlas=null;
+  function warm(){
+    if(atlas)return;
+    const z=32, a=typeof document==='object'?document.createElement('canvas'):new OffscreenCanvas(512,32);
+    a.width=z*16;a.height=z;
+    const g=a.getContext('2d');
+    let shift=0;
+    function box(x,y,w,h,c){g.fillStyle=ink[c];g.fillRect(shift+x,y,w,h);}
+    function boot(x,y,mirror,kind){
+      const rim=kind===2?1:0, base=kind===0?2:kind===1?4:kind===3?1:3;
+      // 分开的鞋尖、鞋跟与鞋底横纹。两只脚一前一后。
+      box(x+1,y,5,1,rim);box(x,y+1,7,6,rim);box(x+1,y+7,5,1,rim);
+      box(x+1,y+1,5,5,base);box(x+2,y+6,3,1,base);
+      const t=x+(mirror?0:2);
+      box(t,y+9,5,3,rim);box(t+1,y+12,3,1,rim);box(t+1,y+9,3,2,base);
+      if(kind===3)return;
+      box(x+1,y+1,5,1,kind===0?3:5);
+      box(x+1,y+3,5,1,kind===0?4:6);
+      box(x+2,y+5,3,1,kind===0?3:5);
+      box(t+1,y+10,3,1,kind===0?3:5);
+      if(kind===0){box(x+1,y+1,5,1,4);box(x+1,y+2,1,4,4);box(x+5,y+2,1,4,4);box(x+2,y+2,3,4,1);box(x+2,y+6,3,1,4);}
+    }
+    function print(k){boot(7,14,false,k);boot(18,10,true,k);}
+    function tongue(cx,base,h,phase,lean){
+      h=clamp(h,4,11);
+      for(let i=0;i<h;i++){
+        const r=i/(h-1), dx=round(lean*r+Math.sin(phase*.7854+r*4)*r*1.9);
+        const w=i===0?2:round(3.7*(1-r)),x=cx+dx;
+        box(x-w-1,base-i,2*w+3,1,i<h*.35?2:3);
+        box(x-w,base-i,2*w+1,1,i<h*.62?4:5);
+        if(i<h*.56)box(x-(i<h*.28?1:0),base-i,i<h*.28?3:1,1,i<h*.32?6:5);
+      }
+    }
+    for(let k=0;k<16;k++){
+      shift=k*z;
+      if(k<4){print(k===0?0:1);continue;}
+      if(k===4){print(3);continue;}
+      if(k===5||k===6){print(2);box(8,16,5,3,4);box(19,12,5,3,4);continue;}
+      if(k===7){print(3);box(11,18,2,1,4);box(21,14,1,2,3);continue;}
+      let f=k-8;
+      print(2);
+      tongue(10,18,CFG.height-[1,0,1,3,2,1,2,2][f],f,-1);
+      tongue(21,14,CFG.height-[2,2,3,1,0,1,1,2][f],f+3,1);
+      if(f===1||f===5)box(15,18,1,2,5);
+      box(6,13+(f%3),2,3,3);box(6,12+(f%3),1,2,4);box(24,9+((f+1)%3),2,4,3);box(25,8+((f+1)%3),1,2,5);
+    }
+    atlas=a;
+  }
+  const digits=['111101101101111','010110010010111','111001111100111','111001111001111',
+    '101101111001001','111100111001111','111100111101111','111001001001001',
+    '111101111101111','111101111001111','000000111000000'];
+  function counter(g,txt,x,y,size){
+    const w=(4*txt.length-1)*size;
+    x=round(x-w/2);y=round(y);
+    g.fillStyle='#442c42';g.fillRect(x-size,y-size,w+size*2,7*size);
+    g.fillStyle='#ffce91';
+    for(let i=0;i<txt.length;i++){
+      const glyph=digits[i===0?10:txt.charCodeAt(i)-48];
+      for(let k=0;k<15;k++)if(glyph[k]==='1')g.fillRect(x+(i*4+k%3)*size,y+floor(k/3)*size,size,size);
+    }
+  }
+  function drawOne(g,a,i,t,cw,ch,quiet,ox,oy){
+    const x=i?a.x2:a.x,y=i?a.y2:a.y;
+    const w=min(cw,ch),u=w/32,X=ox+(x+.5)*cw-w/2,Y=oy+(y+.5)*ch-w/2;
+    const age=max(0,t-a.startedAt),seed=hash(a.seed+x*733+y*97);
+    let sprite,opacity=CFG.alpha,count=0;
+    const warn=a.state==='warn',burn=a.state==='burn';
+    if(warn){
+      const p=clamp(age/a.warnMs,0,1);
+      sprite=quiet?0:(p<.55?0:1);
+      opacity=quiet ? .87 : CFG.warnAlpha+(1-CFG.warnAlpha)*p;
+      if(!quiet&&p>.25)count=CFG.warningSparks;
+    }else if(burn){
+      sprite=quiet?5:8+((floor(age*CFG.fps/1000)+(seed&7))&7);
+      if(!quiet)count=i?min(CFG.sparks,1):CFG.sparks;
+    }else{
+      const p=clamp(age/CFG.fadeMs,0,1);
+      if(p>=1)return;
+      sprite=a.hit&&age<240&&!quiet?7:4;opacity=(1-p)*(a.hit ? .92 : .56);
+    }
+    const prior=g.globalAlpha;
+    g.globalAlpha=prior*opacity;
+    g.drawImage(atlas,sprite*32,0,32,32,round(X),round(Y),round(w),round(w));
+    if(warn&&!quiet){
+      // 点状短刻度，进度走满才点燃，始终不铺满格子。
+      const lit=floor(4*age/a.warnMs);
+      for(let j=0;j<4;j++){
+        g.fillStyle=j<lit?ink[4]:ink[1];
+        g.fillRect(round(X+(9+4*j)*u),round(Y+28*u),max(1,round(3*u)),max(1,round(1.5*u)));
+      }
+    }
+    for(let j=0;j<count;j++){
+      const s=hash(seed+13*j), f=(floor(age/84)+(s&7))&7;
+      const px=(j===0?9:22)+((s>>>8)%5)-2+(f>4?1:0);
+      const py=(warn?13:(j===0?11:9))-f;
+      const sz=max(1,round(u*(f<4?1.6:1)));
+      g.fillStyle=f<4?ink[4]:ink[5];g.fillRect(round(X+px*u),round(Y+py*u),sz,sz);
+    }
+    if(!quiet&&a.hit&&a.state==='fade'&&i===a.hitIndex&&age<CFG.splitMs){
+      const p=age/CFG.splitMs;
+      for(let j=0;j<CFG.split;j++){
+        const s=hash(seed+j*97), d=(j&1)?1:-1;
+        const px=16+d*(4+p*(6+s%5)),py=16+((s>>>5)%5)-p*(13+(s>>>10)%8)+13*p*p;
+        const sz=max(1,round(u*(1-p)*((j<2)?3:2)));
+        g.fillStyle=ink[3+(j%3)];g.fillRect(round(X+px*u),round(Y+py*u),sz,sz);
+      }
+    }
+    g.globalAlpha=prior;
+  }
+  function create(){
+    warm();
+    const a={state:'idle',startedAt:0,x:0,y:0,x2:-1,y2:-1,count:0,seed:0,
+      penalty:0,warnMs:0,burnMs:0,lifeSteps:0,steps:0,hit:false,hitIndex:0,
+      cost:0,spent:0,number:'',reason:'',serial:0};
+    function start(o){
+      if(a.state!=='idle')return false;
+      if(!Number.isInteger(o.x)||!Number.isInteger(o.y)||o.x<0||o.y<0||!Number.isFinite(o.startedAt))throw Error('需要非负整数格坐标与局内毫秒 startedAt');
+      const two=o.x2!=null||o.y2!=null;
+      if(two&&(!Number.isInteger(o.x2)||!Number.isInteger(o.y2)||o.x2<0||o.y2<0||Math.abs(o.x-o.x2)+Math.abs(o.y-o.y2)!==1))throw Error('第二格必须四邻接');
+      const L=tier(o.peak)||CFG.levels[0];
+      a.x=o.x;a.y=o.y;a.x2=two?o.x2:-1;a.y2=two?o.y2:-1;a.count=two?2:1;
+      a.warnMs=max(1,o.warnMs==null?L[1]:o.warnMs);
+      a.burnMs=max(1,o.burnMs==null?CFG.maxBurnMs:o.burnMs);
+      a.penalty=max(0,floor(o.penalty==null?L[2]:o.penalty));
+      a.lifeSteps=max(1,floor(o.lifeSteps==null?L[4]:o.lifeSteps));
+      a.seed=o.seed==null?hash(o.startedAt|0):o.seed|0;a.serial++;
+      a.startedAt=o.startedAt;a.steps=0;a.state='warn';a.reason='';a.hit=false;a.cost=0;a.number='';
+      return true;
+    }
+    function out(t,reason){
+      if(a.state!=='burn'&&a.state!=='warn')return false;
+      a.reason=reason||'cancel';a.state='fade';a.startedAt=t;return true;
+    }
+    function update(t){
+      if(a.state==='warn'&&t>=a.startedAt+a.warnMs){a.startedAt+=a.warnMs;a.state='burn';}
+      if(a.state==='burn'&&t>=a.startedAt+a.burnMs)out(a.startedAt+a.burnMs,'time');
+      if(a.state==='fade'&&t>=a.startedAt+CFG.fadeMs)a.state='idle';
+      return a.state;
+    }
+    function on(x,y){return (a.state==='warn'||a.state==='burn')&&((a.x===x&&a.y===y)||(a.count===2&&x===a.x2&&y===a.y2));}
+    // 只在成功且非致命的移动上调用一次。返回本次实际费用，spent 是整局累计值。
+    function enter(t,x,y,balance){
+      update(t);
+      if(on(x,y)){
+        if(a.state==='warn'){out(t,'early');return 0;}
+        a.hit=true;a.hitIndex=x===a.x&&y===a.y?0:1;
+        a.cost=min(a.penalty,max(0,floor(Number(balance)||0)));
+        a.spent+=a.cost;a.number='−'+a.cost;out(t,'hit');return a.cost;
+      }
+      if(a.state==='burn'&&++a.steps>=a.lifeSteps)out(t,'steps');
+      return 0;
+    }
+    function ground(g,t,cw,ch,quiet,ox,oy){
+      if(a.state==='idle'||t<a.startedAt)return;
+      g.save();g.imageSmoothingEnabled=false;
+      for(let i=0;i<a.count;i++)drawOne(g,a,i,t,cw,ch,!!quiet,ox||0,oy||0);
+      g.restore();
+    }
+    // 单独画飘字，默认作为地表的一部分，或传自定义 HUD 锚点。
+    function label(g,t,cw,ch,quiet,ox,oy,anchorX,anchorY){
+      const p=(t-a.startedAt)/CFG.numberMs;
+      if(quiet||a.state!=='fade'||!a.hit||!a.cost||p<0||p>=1)return;
+      const sz=clamp(round(min(cw,ch)/22),1,3);
+      const x=anchorX==null?(ox||0)+((a.hitIndex?a.x2:a.x)+.5)*cw:anchorX;
+      const y=anchorY==null?(oy||0)+(a.hitIndex?a.y2:a.y)*ch+sz*1.5:anchorY;
+      g.save();g.globalAlpha*=min(1,(1-p)*3.4);
+      counter(g,a.number,x,y+(1-p)*(1-p)*ch*.16,sz);g.restore();
+    }
+    return {a,start,update,enter,out,on,ground,label};
+  }
+  // 可选自动选址，固定为 8×8。外层 board 可直接传 V4.4 的 S，不改 S 的棋盘数据。
+  // 静态绕路筛选只用于排除地形单通道，绝不会把付费格加入碰撞表。
+  function director(fire,emit){
+    const h=new Uint8Array(81),route=new Uint8Array(64),fresh=new Uint8Array(64);
+    const block=new Uint8Array(64),busy=new Uint8Array(64),dist=new Int16Array(64),q=new Uint8Array(64);
+    let n=0,peak=0,ready=Infinity,unlocked=false,freshN=0;
+    const a=fire.a,idx=(x,y)=>y*8+x;
+    function mark(b){
+      block.fill(0);busy.fill(0);
+      const st=b.statues,cl=b.clones,bs=b.beans;
+      if(st)for(let i=0;i<st.length;i++){const s=st[i];block[idx(s.x,s.y)]=1;}
+      if(cl)for(let i=0;i<cl.length;i++){const c=cl[i];if(c.active&&!c.done)busy[idx(c.x,c.y)]=1;}
+      if(bs)for(let i=0;i<bs.length;i++)busy[idx(bs[i].x,bs[i].y)]=1;
+      if(b.birth)busy[idx(b.birth.x,b.birth.y)]=1;
+    }
+    function bypass(start,end,a0,b0){
+      if((a0===start)||(b0===start)||block[end]||end===start||a0===end||b0===end)return false;
+      let lo=0,hi=1;dist.fill(-1);dist[start]=0;q[0]=start;
+      while(lo<hi){
+        const v=q[lo++],x=v&7;
+        for(let d=0;d<4;d++){
+          if((d===0&&!x)||(d===1&&x===7))continue;
+          const w=v+(d===0?-1:d===1?1:d===2?-8:8);
+          if(w<0||w>63||w===a0||w===b0||block[w]||dist[w]>=0)continue;
+          if(dist[v]===0&&busy[w])continue;
+          if(w===end)return true;
+          dist[w]=dist[v]+1;q[hi++]=w;
+        }
+      }
+      return false;
+    }
+    function tick(t,points,b){
+      if(points>peak)peak=points;
+      if(!unlocked&&peak>=CFG.levels[0][0]&&t>=CFG.unlockMs){
+        unlocked=true;ready=t+CFG.firstDelayMs;
+      }
+      const old=a.state;
+      if(old==='warn'||old==='burn'){
+        const st=b.statues,bs=b.beans;
+        if(st)for(let i=0;i<st.length;i++)if(fire.on(st[i].x,st[i].y))fire.out(t,'statue');
+        if(bs)for(let i=0;i<bs.length;i++)if(fire.on(bs[i].x,bs[i].y))fire.out(t,'bean');
+        if(b.birth&&fire.on(b.birth.x,b.birth.y))fire.out(t,'birth');
+      }
+      fire.update(t);
+      if(old==='warn'&&a.state==='burn'&&emit)emit('ignite');
+    }
+    function match(){
+      if(n<24)return -1;
+      const begin=max(0,n-76),end=n-12;
+      let same=0,directed=0;
+      for(let i=end+1;i<=n;i++){
+        let count=0;
+        for(let j=begin+1;j<=end;j++){
+          if(h[j-1]===h[i-1]&&h[j]===h[i]){count=2;break;}
+          if(h[j]===h[i-1]&&h[j-1]===h[i])count=1;
+        }
+        if(count)++same;
+        if(count===2)++directed;
+      }
+      if(same<8||directed<6)return -1;
+      for(let j=end;j>=begin+4;j--){
+        let k=0;while(k<=4&&h[n-k]===h[j-k])++k;
+        if(k===5)return j;
+      }
+      return -1;
+    }
+    function step(t,px,py,x,y,points,b,major){
+      const prev=idx(px,py),at=idx(x,y);
+      if(Math.abs(px-x)+Math.abs(py-y)!==1)return 0;
+      if(!n||h[n]!==prev){n=0;h[0]=prev;}
+      if(n===80){h.copyWithin(0,1);n=79;}h[++n]=at;
+      tick(t,points,b);
+      const active=a.state==='burn'||a.state==='warn';
+      const fee=fire.enter(t,x,y,points);
+      if(active){
+        if(a.state==='fade'){
+          if(emit&&(a.hit||a.reason==='early'))emit(a.hit?'stepFire':'cancelFire');
+        }else if(route[at]){freshN=0;fresh.fill(0);}
+        else if(!fresh[at]){
+          fresh[at]=1;
+          if(++freshN>=CFG.leaveSteps){fire.out(t,'reroute');if(emit)emit('cancelFire');}
+        }
+        return fee;
+      }
+      if(!unlocked||t<ready||major||a.state!=='idle')return 0;
+      const j=match();if(j<0)return 0;
+      mark(b);
+      const L=tier(peak);
+      for(let len=L[5];len>=1;len--){
+        for(let d=4;d<=7;d++){
+          const v=h[j+d],u=len===2?h[j+d+1]:-1;
+          if(block[v]||busy[v]||Math.abs((v&7)-x)+Math.abs((v>>3)-y)<3)continue;
+          if(len===2&&(block[u]||busy[u]||Math.abs((u&7)-x)+Math.abs((u>>3)-y)<3))continue;
+          if(!bypass(at,h[j+d+len],v,u))continue;
+          const o={x:v&7,y:v>>3,startedAt:t,peak:peak,seed:hash(v+a.serial*71)};
+          if(len===2){o.x2=u&7;o.y2=u>>3;}
+          if(!fire.start(o))return 0;
+          route.fill(0);fresh.fill(0);freshN=0;
+          for(let k=j;k<=n;k++)route[h[k]]=1;
+          ready=t+L[3];
+          if(emit)emit('warnFire');
+          return 0;
+        }
+      }
+      ready=t+500;return 0;
+    }
+    return {tick,step,get peak(){return peak;},get readyAt(){return ready;}};
+  }
+
+  // 球体只提供展示、领取与剩余时间。宿主决定奖励、可达性和碰撞。
+  const ORBS=[
+    {id:'bell',name:'雪铃',color:'#b79aff',deep:'#614196',ms:6000,uses:2,tip:'6 秒内，接下来两颗光果各多 10 分',icon:['00100','01110','01110','11111','00100']},
+    {id:'star',name:'牵星',color:'#9fd8ff',deep:'#395ea5',ms:6000,uses:1,tip:'6 秒内，隔一格牵回一颗普通光果',icon:['00100','01110','11011','01110','00100']},
+    {id:'mirror',name:'月镜',color:'#dbcdff',deep:'#574f96',ms:5000,uses:1,tip:'5 秒内，看见最近分身已记录的下两步',icon:['01110','11000','11001','11011','01110']},
+    {id:'feather',name:'霜羽',color:'#bbf2e4',deep:'#35718c',ms:9000,uses:1,tip:'9 秒内，踏过下一组回燃免费',icon:['00011','00111','01110','01100','10000']},
+    {id:'hour',name:'藏冬',color:'#d7efab',deep:'#457969',ms:5000,uses:1,tip:'加分倒计时至少保留 4 秒，冻结 5 秒',icon:['11111','01010','00100','01010','11111']}
+  ];
+  let balls=null;
+  function bakeBalls(){
+    if(balls)return;
+    const a=typeof document==='object'?document.createElement('canvas'):new OffscreenCanvas(160,32);
+    a.width=160;a.height=32;const g=a.getContext('2d');
+    for(let i=0;i<ORBS.length;i++){
+      const o=ORBS[i],X=i*32;
+      function b(x,y,w,h,c){g.fillStyle=c;g.fillRect(X+x,y,w,h);}
+      for(let y=-11;y<=11;y++){
+        const v=11-Math.abs(y);
+        b(15-v,15+y,2*v+2,1,'#20274c');
+        if(v>0)b(16-v,15+y,2*v,1,o.color);
+        if(v>2)b(18-v,15+y,2*v-4,1,o.deep);
+      }
+      for(let y=0;y<5;y++)for(let x=0;x<5;x++)if(o.icon[y][x]==='1')b(11+x*2,11+y*2,2,2,'#fffaff');
+      b(12,8,3,2,'#ffffff');b(9,11,2,2,'#ffffff');b(22,20,2,1,o.color);
+    }
+    balls=a;
+  }
+  function orb(){
+    bakeBalls();
+    const o={state:'idle',kind:0,x:0,y:0,start:0,end:0,uses:0};
+    function spawn(kind,x,y,t,ttlMs){
+      if(o.state!=='idle'||!ORBS[kind])return false;
+      o.kind=kind;o.x=x;o.y=y;o.start=t;o.end=t+(ttlMs||8100);o.state='wait';return true;
+    }
+    function finish(t){if(o.state==='active'){o.state='end';o.start=t;o.end=t+240;o.uses=0;}}
+    function update(t){
+      if(t>=o.end){
+        if(o.state==='active')finish(o.end);
+        if(t>=o.end)o.state='idle';
+      }
+      return o.state;
+    }
+    function take(t,x,y){
+      if(update(t)!=='wait'||x!==o.x||y!==o.y||t<o.start+600)return null;
+      const d=ORBS[o.kind];o.uses=d.uses;o.start=t;o.end=t+d.ms;o.state='active';return d;
+    }
+    function use(t){
+      if(update(t)!=='active')return false;
+      if(--o.uses<=0)finish(t);
+      return true;
+    }
+    function draw(g,t,cw,ch,quiet,ox,oy){
+      if(o.state==='idle'||o.state==='end')return;
+      const cell=min(cw,ch),x=round((ox||0)+(o.x+.5)*cw),y=round((oy||0)+(o.y+.5)*ch);
+      const age=t-o.start,def=ORBS[o.kind];
+      g.save();g.imageSmoothingEnabled=false;
+      if(o.state==='wait'){
+        const lift=quiet?0:round(Math.sin(age*.005)*cell*.046);
+        g.globalAlpha*=age<600 ? .55 : 1;
+        g.fillStyle='#4b5478';g.fillRect(x-round(cell*.15),y+round(cell*.32),round(cell*.3),max(1,round(cell*.045)));
+        const d=round(cell*(age<600 ? .66 : .86));
+        g.drawImage(balls,32*o.kind,0,32,32,x-floor(d/2),y-floor(d/2)+lift,d,d);
+        if(!quiet)for(let k=0;k<2;k++){
+          const phase=floor(age/90)*.39+k*Math.PI;
+          g.fillStyle=k?'#fffaff':def.deep;
+          g.fillRect(round(x+Math.cos(phase)*cell*.39),round(y+Math.sin(phase)*cell*.18)+lift,max(2,round(cell*.065)),max(2,round(cell*.065)));
+        }
+      }else if(!quiet&&age>=0&&age<280){
+        const p=age/280;
+        g.globalAlpha*=1-p;
+        for(let i=0;i<8;i++){
+          const r=cell*(.13+.38*p),ang=i*Math.PI*.25;
+          g.fillStyle=i&1?def.deep:def.color;
+          g.fillRect(round(x+r*Math.cos(ang))-1,round(y+r*Math.sin(ang))-1,3,3);
+        }
+      }
+      g.restore();
+    }
+    function hud(g,t,x,y,side){
+      if(o.state!=='active'&&o.state!=='end')return;
+      const d=ORBS[o.kind];g.save();g.imageSmoothingEnabled=false;
+      if(o.state==='end')g.globalAlpha*=clamp((o.end-t)/240,0,1);
+      g.drawImage(balls,32*o.kind,0,32,32,x,y,side,side);
+      g.fillStyle=d.color;
+      g.fillRect(x,y+side,round(side*clamp((o.end-t)/d.ms,0,1)),2);g.restore();
+    }
+    return {o,spawn,take,update,use,finish,draw,hud};
+  }
+
+  // [中文名，触发条件，优先级 0..3，最短间隔 ms，声部...]
+  // 声部 = [波形, 起始Hz, 结束Hz, 包络总长ms, 峰值, 延迟ms, 起音ms]
+  // s 正弦 / t 三角 / n 带通噪声（频率为滤波中心）
+  const CUES={
+    open:['启程','首步或确认开始',1,600,['t',392,523,115,.088,0,4],['s',784,784,160,.049,60,4]],
+    move:['踏雪','成功移动，转向时用 turn 替代',0,96,['n',1850,620,46,.051,0,3],['s',192,122,43,.036,0,2]],
+    turn:['转身','首次切换方向',0,120,['n',920,2200,75,.063,0,5],['t',320,484,68,.037,0,3]],
+    bump:['碰壁','撞墙未位移',0,180,['t',135,76,79,.055,0,2]],
+    bean:['光果','收集，3.2 秒内递升，六档封顶',1,42,['s',659,659,162,.12,0,4],['t',1318,1318,126,.04,25,3]],
+    chain:['连吃','第 3 / 5 / 8 颗叠加一枚雪晶',1,220,['s',1568,2093,129,.046,0,4],['s',1976,1976,139,.036,54,6]],
+    drift:['迁移','光果换位',0,600,['s',1280,850,84,.033,0,6]],
+    near:['擦肩','相邻后安全脱离，未碰撞',1,2000,['n',620,2600,115,.088,0,13],['s',550,906,99,.049,33,4]],
+    heatLow:['余温将尽','跨过剩余 2 秒',1,1800,['t',465,392,99,.051,0,8]],
+    heatOut:['余温暂停','有温变无温',1,1200,['s',392,196,161,.063,0,9]],
+    heatBack:['续温','零余温后首颗光果',1,900,['s',440,660,168,.055,0,7]],
+    warnFire:['脚印回燃','一组预警一次',1,550,['n',740,1570,127,.077,0,12],['t',282,397,86,.04,0,6]],
+    ignite:['点燃','进入付费态',1,460,['n',1920,620,176,.108,0,6],['s',206,126,104,.056,0,4]],
+    stepFire:['踏火','整组结算一次',1,360,['n',2700,560,158,.106,0,2],['t',318,141,116,.085,0,3]],
+    cancelFire:['抢过 / 变线','免费解除',1,400,['s',740,1046,117,.062,0,4]],
+    refund:['追回','追回旧分时',1,400,['s',784,1175,143,.061,0,3],['s',1568,1568,142,.047,52,5]],
+    spawnWarn:['幽灵预警','出生倒数首次亮起',2,500,['t',290,246,110,.078,0,4],['t',290,246,105,.055,145,4]],
+    spawn:['幽灵凝聚','分身实际出现',2,320,['n',550,1440,185,.11,0,38],['t',294,147,263,.085,0,10]],
+    stoneWarn:['石像预警','红圈出现时',2,400,['n',1700,1120,61,.113,0,2],['t',212,190,90,.073,8,2]],
+    stone:['砸落','石像落地',2,370,['s',164,58,236,.175,0,3],['n',1780,480,125,.145,0,2],['t',236,105,110,.066,6,2]],
+    crack:['冰裂','风化开始',0,650,['n',3610,1640,91,.074,0,3],['s',1480,970,96,.037,26,2]],
+    thaw:['风化碎冰','石像移除',1,390,['n',2700,950,179,.083,0,6],['s',1175,784,146,.047,15,5]],
+    orbIn:['技能球出现','实体可拾取',0,800,['s',1046,1397,117,.042,0,7]],
+    bell:['雪铃','吃到技能球',1,290,['s',988,988,208,.093,0,4],['s',1976,1976,182,.049,35,3]],
+    star:['牵星','吃到技能球',1,290,['n',660,2870,149,.08,0,25],['s',494,1480,194,.084,0,6]],
+    mirror:['月镜','吃到技能球',1,290,['s',784,587,199,.078,0,8],['s',587,784,163,.059,68,5]],
+    feather:['霜羽','吃到技能球',1,290,['n',2970,1210,196,.105,0,12],['s',932,1397,202,.063,0,8]],
+    hour:['藏冬','吃到技能球',1,290,['t',349,523,214,.085,0,7],['s',1046,1046,181,.053,45,5]],
+    use:['技能生效','消耗一次技能，吃豆同帧省略',1,300,['s',1175,1568,104,.054,0,3]],
+    end:['技能结束','仅自然到期',0,700,['s',784,523,129,.039,0,7]],
+    pulse:['接力出发','双印开放',1,750,['t',440,660,95,.062,0,6],['s',880,880,141,.053,55,5]],
+    clear:['接力完成','完成两印',1,550,['t',659,988,143,.076,0,5],['s',1319,1319,225,.068,82,5]],
+    milestone:['里程碑','30 秒或 1500 分首次解锁',1,1400,['t',523,523,230,.073,0,5],['s',1046,1046,250,.064,72,5]],
+    die:['冻结','真实致命碰撞，覆盖其他声部',3,500,['t',392,116,343,.141,0,3],['s',122,50,436,.145,12,5],['n',1840,380,223,.117,0,4]],
+    result:['结算','结算卡片出现',1,700,['s',523,523,225,.068,0,9],['s',784,784,278,.059,65,7]],
+    best:['破纪录','替代普通结算音',1,700,['t',659,988,188,.081,0,6],['s',1319,1319,346,.064,92,4],['s',1976,1976,220,.043,138,5]]
+  };
+  const RISE=[659,740,831,988,1109,1319];
+  function sound(){
+    let ac=null,bus=null,filter=null,white=null,voices=[],muted=false,level=CFG.master;
+    let hold=0,top=-1,last=Object.create(null),chain=0,prev=-Infinity;
+    function remove(v){
+      const i=voices.indexOf(v);if(i>=0)voices.splice(i,1);
+      v.src.onended=null;v.src.disconnect();if(v.f)v.f.disconnect();v.g.disconnect();
+    }
+    function cut(v){
+      try{v.src.stop();}catch(e){}
+      remove(v);
+    }
+    function reset(keepChain){
+      while(voices.length)cut(voices[voices.length-1]);
+      last=Object.create(null);if(!keepChain){prev=-Infinity;chain=0;}hold=0;top=-1;
+    }
+    function volume(value){
+      if(Number.isFinite(value))level=clamp(value,0,1);
+      if(bus){bus.gain.cancelScheduledValues(ac.currentTime);bus.gain.setTargetAtTime(muted?0:level,ac.currentTime,.009);}
+      return level;
+    }
+    function mute(s){muted=!!s;if(muted)reset(true);volume(level);}
+    function unlock(shared){
+      if(muted)return false;
+      try{
+        if(!ac||ac.state==='closed'){
+          reset(true);
+          const AC=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);
+          if(!shared&&!AC)return false;
+          ac=shared||new AC();
+          bus=ac.createGain();bus.gain.value=level;
+          filter=ac.createDynamicsCompressor();
+          filter.threshold.value=-13;filter.knee.value=10;filter.ratio.value=5;
+          filter.attack.value=.003;filter.release.value=.12;
+          bus.connect(filter);filter.connect(ac.destination);
+          white=ac.createBuffer(1,Math.ceil(ac.sampleRate*.5),ac.sampleRate);
+          const w=white.getChannelData(0);
+          for(let i=0;i<w.length;i++)w[i]=hash(i+8723)/2147483648-1;
+        }
+        if(ac.state!=='running'&&ac.resume){
+          const p=ac.resume();if(p&&p.catch)p.catch(function(){});
+        }
+        return true;
+      }catch(e){ac=null;bus=null;return false;}
+    }
+    function voice(spec,prio,pitch,vol){
+      if(voices.length>=CFG.voices){
+        let pick=0;
+        for(let i=1;i<voices.length;i++)if(voices[i].prio<voices[pick].prio)pick=i;
+        if(voices[pick].prio>prio)return;
+        cut(voices[pick]);
+      }
+      const t=ac.currentTime+spec[5]*.001,d=spec[3]*.001,noise=spec[0]==='n';
+      const src=noise?ac.createBufferSource():ac.createOscillator(),g=ac.createGain();
+      let f=null;
+      if(noise){
+        src.buffer=white;f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=.72;
+        src.connect(f);f.connect(g);
+      }else{src.type=spec[0]==='t'?'triangle':'sine';src.connect(g);}
+      const freq=noise?f.frequency:src.frequency;
+      freq.setValueAtTime(spec[1]*pitch,t);freq.exponentialRampToValueAtTime(spec[2]*pitch,t+d);
+      g.gain.setValueAtTime(.00001,t);
+      g.gain.linearRampToValueAtTime(max(.00002,spec[4]*vol),t+spec[6]*.001);
+      g.gain.exponentialRampToValueAtTime(.00001,t+d);
+      g.connect(bus);
+      const v={src:src,f:f,g:g,prio:prio};voices.push(v);
+      src.onended=function(){remove(v);};src.start(t);src.stop(t+d+.008);
+    }
+    function play(id,vol,pitch){
+      const e=CUES[id];
+      if(!e||muted||!ac||!bus||ac.state==='closed'||level===0)return false;
+      const t=ac.currentTime,p=e[2];
+      if(last[id]!=null&&t-last[id]<e[3]/1000)return false;
+      if(t<hold&&p<top)return false;
+      if(p>=2){
+        for(let i=voices.length-1;i>=0;i--)if(p===3||voices[i].prio<p)cut(voices[i]);
+        top=p;hold=t+(p===3 ? .48 : .21);
+      }
+      last[id]=t;
+      try{for(let j=4;j<e.length;j++)voice(e[j],p,pitch||1,clamp(vol==null?1:vol,0,1));}
+      catch(err){return false;}
+      return true;
+    }
+    function eat(t,vol){
+      chain=t>=prev&&t-prev<=CFG.comboMs?chain+1:1;prev=t;
+      play('bean',vol,RISE[min(5,chain-1)]/659);
+      if(chain===3||chain===5||chain===8)play('chain',vol);
+      return chain;
+    }
+    return {unlock,mute,volume,play,eat,reset,get active(){return voices.length;},get context(){return ac;}};
+  }
+  return {CFG,ORBS,CUES,tier,warm,create,director,orb,sound};
+})();
 (function(){
   "use strict";
   var COLS = 8, ROWS = 8, MOVE_CD = 0.13;
@@ -1019,8 +1550,8 @@
   function liveScore(){
     if (!S) return 0;
     return Math.max(0, Math.floor(scoreSeconds()) * 10 +
-      (S.lights || 0) * 20 - (S.reburnPenalty || 0) +
-      (S.reburnRefund || 0));
+      (S.lights || 0) * 20 + (S.skillBonus || 0) -
+      (S.reburnPenalty || 0) + (S.reburnRefund || 0));
   }
   /* Accrue scoring time over [prev, prev+dt]. Split at the 30s
      boundary so warmth starts full exactly at the milestone.
@@ -1043,13 +1574,22 @@
       if (S.warmth === undefined){
         S.warmthMax = warmthMaxAt(t); S.warmth = S.warmthMax;
       }
+      /* 藏冬: scoring continues, countdown frozen (no idle drain) */
+      if (S.pulseFreezeUntil && t < S.pulseFreezeUntil){
+        var frozen = Math.min(left, S.pulseFreezeUntil - t);
+        S.scoreTime += frozen; t += frozen; left -= frozen;
+      }
       var idleFor = t - Math.max(0, S.player.lastMoveAt || 0);
       var rate = idleFor > 3 ? 2 : 1;
+      var warmthBefore = S.warmth;
       var scored = Math.min(left, S.warmth / rate);
       S.scoreTime += scored;
       S.warmth = Math.max(0, S.warmth - scored * rate);
+      if (warmthBefore > 2 && S.warmth <= 2 && S.warmth > 0)
+        pulseCue('heatLow');
       if (S.warmth <= 0 && !S.warmthEmptyShown){
         S.warmthEmptyShown = true;
+        pulseCue('heatOut');
         S.floaters.push({x:S.player.x,
           y:Math.max(0, S.player.y - 1), text:'已停加分 · 吃光果恢复',
           born:performance.now(), scale:0.95, color:'#F2B6BC'});
@@ -1800,6 +2340,8 @@
   var posterTimer = null, bannerTimer = null, winTimer = null;
   var deathLockUntil = 0, deathLockTimer = null, nickPromptTimer = null;
   var soundOn = true, audioCtx = null;
+  var pulseAudio = SnowPulse.sound();
+  function pulseCue(id){ if (soundOn) pulseAudio.play(id); }
   var holdTimer = null, holdInterval = null;
   var menuOpen = false;
   var pauseReasons = {}, resumeUntil = 0;
@@ -1851,6 +2393,8 @@
         audioCtx = new AC();
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      pulseAudio.mute(!soundOn);
+      pulseAudio.unlock(audioCtx); /* shared ctx, no second listener */
       startWind();
     }catch(e){ /* audio unavailable: game continues silently */ }
   }
@@ -1909,12 +2453,10 @@
     },
     bump: function(){ tone(98, 0.1, 'triangle', 0.05, 73); },
     collect: function(combo, duck){
-      var i = Math.min(combo - 1, PENTA.length - 1);
-      var g = duck || 1; /* ducked under statue / spawn warnings */
-      /* 5 pitch variants cycle so repeated pickups never sound identical */
-      var variant = [2, 4, 3, 5, 2][(combo - 1) % 5];
-      piano(PENTA[i], 0.22, 0.07 * g);
-      piano(PENTA[Math.min(i + variant, PENTA.length - 1)], 0.26, 0.055 * g, 0.07);
+      /* SnowPulse eat: 3.2s chain rises 659->1319Hz, capped;
+         replaces the old pickup tone (never both) */
+      if (soundOn)
+        pulseAudio.eat((S ? S.elapsed : 0) * 1000, duck || 1);
     },
     milestone: function(){
       /* short warm chord: the 30s gate opening */
@@ -1939,8 +2481,8 @@
     },
     cloneEcho: function(){ synthEcho(MOTIF_MINOR[0], 0.5, 0.016); synthEcho(MOTIF_MINOR[1], 0.5, 0.013, 0.16); },
     tick: function(){ tone(1046.5, 0.05, 'square', 0.026); },
-    reburnWarn: function(){ noiseBurst(0.12, 0.03); tone(330, 0.16, 'triangle', 0.035, 220); },
-    reburnHit: function(){ noiseBurst(0.22, 0.06); tone(196, 0.28, 'triangle', 0.07, 98); },
+    reburnWarn: function(){ pulseCue('warnFire'); },
+    reburnHit: function(){ pulseCue('stepFire'); },
     heart: function(){ tone(55, 0.15, 'sine', 0.06, 41); tone(49, 0.12, 'sine', 0.042, 38, 0.16); },
     die: function(){
       MOTIF_MINOR.slice().reverse().forEach(function(f, i){ synthEcho(f, 0.5, 0.045, i * 0.14); });
@@ -2091,6 +2633,7 @@
       reburnHits: 0, reburnPenalty: 0, reburnRefund: 0, reburnDebt: 0,
       reburnRushShown: false,
       reburnTrail: [{t:0, x:START.x, y:START.y}],
+      skillBonus: 0, pulse: null, pulseFreezeUntil: 0,
       statueIdx: 0, nextStatueDue: STATUE_TIMES[0], statueDueBase: STATUE_TIMES[0],
       pendingStatue: false, statueCount: 0, statueSeq: 0, statueShedTotal: 0,
       weathering: null, weatherCount: 0, lastShedCell: '',
@@ -2117,6 +2660,8 @@
     S.ghost = S.past[0];
     S.clones = S.past.slice();
     S.beans = [S.light];
+    initPulse();
+    pulseAudio.reset(); /* clear eat chain per run */
     S.previewGhost = makeClone({id:1, special:false, spawnT:-9, duration:999, active:true,
       initX:PREVIEW_PATH[0].x, initY:PREVIEW_PATH[0].y, events:[], graceUntil:0});
     S.previewGhost.preview = true; S.previewGhost.faceX = 1;
@@ -3291,7 +3836,11 @@
   }
   function collectLight(bean){
     bean = bean || S.light;
-    var value = BEAN_VALUE;
+    /* 雪铃: next two beans +10 each (one use per bean) */
+    var bonus = 0;
+    if (pulseActive(0)){ bonus = 10; pulseUse(); }
+    var value = BEAN_VALUE + bonus;
+    if (bonus) S.skillBonus = (S.skillBonus || 0) + bonus;
     S.lights++;
     S.beanScore = (S.beanScore || 0) + value;
     var ACHIEVE = {3:'光果收藏家', 6:'光果猎手', 9:'光果大师'};
@@ -3307,6 +3856,7 @@
     /* warmth: after 30s a bean is also the scoring clock -- refill
        to the current cap (8s early, 5s late) */
     var refilled = false;
+    var wasEmpty = S.elapsed >= WARMTH_START && (S.warmth || 0) <= 0;
     if (S.elapsed >= WARMTH_START){
       S.warmthMax = warmthMaxAt(S.elapsed);
       S.warmth = S.warmthMax;
@@ -3319,8 +3869,12 @@
       S.reburnRefund = (S.reburnRefund || 0) + refund;
       S.reburnDebt = 0;
     }
+    if (wasEmpty) pulseCue('heatBack');
+    if (refund > 0) pulseCue('refund');
+    if (!REDUCED && S.fx) addRing(bean.x, bean.y, '#4CB9B2', 0.54, 166, 1.8);
     S.floaters.push({x:bean.x, y:bean.y,
-      text:'+' + value + (refilled ? ' · 加分续满' : '') +
+      text:'+' + value + (bonus ? ' · 雪铃' : '') +
+        (refilled ? ' · 加分续满' : '') +
         (refund > 0 ? ' · 追回' + refund : ''),
       born:performance.now(), scale:1.1, color:'#4CB9B2'});
     vibrate(15);
@@ -3330,7 +3884,7 @@
     ensureBeans(true); /* the next bean waits far / scattered */
   }
 
-  /* ===== 回燃: 2000分后，重复旧路线会点燃前方旧脚印 =====
+  /* ===== 回燃: 1500分后，重复旧路线会点燃前方旧脚印 =====
      Orange = score penalty, never lethal, never slows you (red is
      the only lethal colour). Re-traversing a route segment from
      >=5s ago warns the cell 2-3 steps ahead along that old route
@@ -3340,7 +3894,7 @@
      back on the next bean. Standing on the cell as it ignites is
      free (penalty is entry-only); a cell only ever charges once;
      flames never spawn on / charge on the bean cell. */
-  var REBURN_UNLOCK = 2000, REBURN_WARN = 1.2, REBURN_BURN = 4,
+  var REBURN_UNLOCK = 1500, REBURN_WARN = 1.2, REBURN_BURN = 4,
       REBURN_COOLDOWN = 4, REBURN_CAP = 3, REBURN_OLD = 5;
   function reburnCells(){
     if (!S.reburnCells) S.reburnCells = [];
@@ -3352,7 +3906,7 @@
     S.reburnUnlocked = true;
     showBanner('回燃解锁 · <span class="hot">橙格扣分不致命</span>', 'small', true);
     teachOnce('reburn', '重复旧路线，前方橙格会燃：抢穿或改道');
-    sfx.reburnWarn(); vibrate([30, 40, 30]);
+    pulseCue('milestone'); vibrate([30, 40, 30]);
     return true;
   }
   function reburnCellAt(x, y){
@@ -3398,9 +3952,11 @@
         if (!ahead) break;
         if (!reburnTargetOk(ahead.x, ahead.y)) continue;
         var penalty = Math.min(60, 30 + 10 * (S.reburnHits || 0));
-        reburnCells().push({x:ahead.x, y:ahead.y, state:'warn',
+        var cell = {x:ahead.x, y:ahead.y, state:'warn',
           warnUntil:S.elapsed + REBURN_WARN, burnUntil:0,
-          penalty:penalty, spent:false});
+          penalty:penalty, spent:false, fx:null};
+        reburnCells().push(cell);
+        attachReburnFx(cell);
         S.reburnCooldownUntil = S.elapsed + REBURN_COOLDOWN;
         S.floaters.push({x:ahead.x, y:Math.max(0, ahead.y - 1),
           text:'回燃 · -' + penalty, born:performance.now(),
@@ -3412,14 +3968,38 @@
     }
     return false;
   }
+  /* SnowPulse flame renderer per host cell (visual only: the host
+     ledger above stays authoritative, fx.spent is never read) */
+  function attachReburnFx(c){
+    if (c.fx || typeof SnowPulse === 'undefined') return c.fx;
+    try{
+      var f = SnowPulse.create();
+      var startAt = c.state === 'burn'
+        ? (c.burnUntil - REBURN_BURN - REBURN_WARN) * 1000
+        : (c.warnUntil - REBURN_WARN) * 1000;
+      f.start({x:c.x, y:c.y, startedAt:Math.round(startAt), peak:1500,
+        penalty:c.penalty, warnMs:REBURN_WARN * 1000,
+        burnMs:REBURN_BURN * 1000,
+        seed:(c.x * 31 + c.y * 17 + c.penalty) | 0});
+      f.update(S.elapsed * 1000);
+      if (c.spent) f.out(S.elapsed * 1000, 'hit');
+      c.fx = f;
+    }catch(e){ c.fx = null; }
+    return c.fx;
+  }
   function updateReburn(){
     if (!S || !S.reburnCells || !S.reburnCells.length) return;
     S.reburnCells = S.reburnCells.filter(function(c){
       if (c.state === 'warn' && S.elapsed >= c.warnUntil){
         c.state = 'burn'; c.burnUntil = S.elapsed + REBURN_BURN;
         burst(c.x, c.y, '#F28C3C', 4, 1.8, 220);
+        pulseCue('ignite');
       }
-      return !(c.state === 'burn' && S.elapsed >= c.burnUntil);
+      if (c.fx) c.fx.update(S.elapsed * 1000);
+      var expired = c.state === 'burn' && S.elapsed >= c.burnUntil;
+      if (expired && !c.spent)
+        burst(c.x, c.y, '#A6BFD0', 3, 1.4, 240); /* steam/ash */
+      return !expired;
     });
   }
   /* Entry-only charge. Warning cell = free rush-through. */
@@ -3434,10 +4014,24 @@
         S.floaters.push({x:nx, y:Math.max(0, ny - 1),
           text:'抢穿 · 没扣分', born:performance.now(),
           scale:0.9, color:'#9ADCD6'});
+        pulseCue('cancelFire');
       }
+      return 0; /* warning rush never consumes 霜羽 */
+    }
+    /* 霜羽: one burning crossing free, flame stamped out */
+    if (pulseActive(3)){
+      c.spent = true;
+      pulseUse();
+      if (c.fx) c.fx.out(S.elapsed * 1000, 'feather');
+      S.floaters.push({x:nx, y:Math.max(0, ny - 1),
+        text:'霜羽 · 免扣分', born:performance.now(),
+        scale:1.0, color:'#BBF2E4'});
+      burst(nx, ny, '#BBF2E4', 5, 2.0, 260);
+      pulseCue('use'); vibrate(20);
       return 0;
     }
     c.spent = true;
+    if (c.fx) c.fx.enter(S.elapsed * 1000, nx, ny, 9999); /* fade only */
     S.reburnHits = (S.reburnHits || 0) + 1;
     S.reburnPenalty = (S.reburnPenalty || 0) + c.penalty;
     S.reburnDebt = Math.min(60, (S.reburnDebt || 0) + c.penalty);
@@ -3446,14 +4040,23 @@
       scale:1.1, color:'#F2A65A'});
     burst(nx, ny, '#F28C3C', 6, 2.2, 260);
     doFlash('orange'); popCard(hudScore);
+    if (!REDUCED) shake = Math.max(shake, 2); /* short, judgement-safe */
     sfx.reburnHit(); vibrate(35);
     return c.penalty;
   }
   function drawReburn(now, cell){
     var cells = (S && S.reburnCells) || [];
+    var quietFx = REDUCED || (S.particles || []).length > 20;
     cells.forEach(function(c){
       var x = c.x * cellW, y = c.y * cellH;
       var cx = x + cellW / 2, cy = y + cellH / 2;
+      /* procedural embers/smoke -> double flame -> steam/ash;
+         drawn under frame+label, under statues/bean/clones/player */
+      attachReburnFx(c);
+      if (c.fx){
+        c.fx.update(S.elapsed * 1000);
+        c.fx.ground(ctx, S.elapsed * 1000, cellW, cellH, quietFx);
+      }
       ctx.save();
       if (c.state === 'warn'){
         var left = Math.max(0, c.warnUntil - S.elapsed);
@@ -3476,26 +4079,6 @@
         ctx.strokeStyle = c.spent ? '#A66A3C' : '#F28C3C';
         ctx.lineWidth = 2.5;
         ctx.strokeRect(x + 3, y + 3, cellW - 6, cellH - 6);
-        if (!c.spent){
-          var flick = REDUCED ? 0
-            : Math.floor(now / 130 + c.x * 3 + c.y) % 2;
-          var fh = cell * (0.34 + flick * 0.07);
-          ctx.fillStyle = '#F28C3C';
-          [[-0.20, 0.75], [0, 1], [0.20, 0.8]].forEach(function(f){
-            var fx = cx + f[0] * cell, fw = cell * 0.13;
-            ctx.beginPath();
-            ctx.moveTo(fx - fw, y + cellH * 0.82);
-            ctx.lineTo(fx, y + cellH * 0.82 - fh * f[1]);
-            ctx.lineTo(fx + fw, y + cellH * 0.82);
-            ctx.closePath(); ctx.fill();
-          });
-          ctx.fillStyle = '#FFD9A0';
-          ctx.beginPath();
-          ctx.moveTo(cx - cell * 0.07, y + cellH * 0.82);
-          ctx.lineTo(cx, y + cellH * 0.82 - fh * 0.55);
-          ctx.lineTo(cx + cell * 0.07, y + cellH * 0.82);
-          ctx.closePath(); ctx.fill();
-        }
       }
       if (!c.spent){
         ctx.font = '900 ' + Math.max(11, Math.round(cell * 0.30)) +
@@ -3509,6 +4092,204 @@
       }
       ctx.restore();
     });
+  }
+
+  /* ===== 技能球 (SnowPulse orb, V4.7) =====
+     Five orbs, auto-cast on pickup, at most one on board.
+     First ~38s fixed 雪铃; then a deterministic 20-cycle
+     (pre-1500: 雪铃35/牵星25/月镜25/霜羽0/藏冬15;
+      post-1500: 25/20/20/20/15), attempt every ~22s
+     (~18s after 1500 peak). No relay （极光接力） this round.
+     Skills never touch clone/statue collision or spawn,
+     and never write player history. */
+  var PULSE_BAG_PRE = [0,1,2,0,4,1,0,2,1,0,4,2,0,1,2,0,4,1,2,0];
+  var PULSE_BAG_POST = [0,1,2,3,4,0,2,1,3,4,0,1,2,3,4,0,2,1,3,0];
+  var PULSE_TIPS = ['接下来两颗光果各 +10', '6秒内隔一格自动收光果',
+    '5秒内显示最近分身下两步', '9秒内穿一次回燃免扣',
+    '加分倒计时至少保留4秒并冻结5秒'];
+  function initPulse(){
+    if (!S) return null;
+    S.pulse = {orb:SnowPulse.orb(), next:38, seq:0, ready:false,
+      peak:0, info:'', infoUntil:-9, collected:0, spawned:0,
+      suppressEnd:false};
+    if (S.skillBonus === undefined) S.skillBonus = 0;
+    if (S.pulseFreezeUntil === undefined) S.pulseFreezeUntil = 0;
+    return S.pulse;
+  }
+  function ensurePulse(){
+    if (!S) return null;
+    if (!S.pulse) initPulse();
+    return S.pulse;
+  }
+  function pulseActive(kind){
+    if (!S || !S.pulse) return false;
+    var o = S.pulse.orb.o;
+    return o.state === 'active' && o.kind === kind && o.uses > 0 &&
+      S.elapsed * 1000 < o.end;
+  }
+  function pulseUse(){
+    var p = ensurePulse(); if (!p) return false;
+    if (p.orb.o.uses <= 1) p.suppressEnd = true; /* not natural expiry */
+    return p.orb.use(S.elapsed * 1000);
+  }
+  function pulseNote(text, dur){
+    var p = ensurePulse(); if (!p) return;
+    p.info = text; p.infoUntil = S.elapsed + (dur || 1.8);
+    hudCache.hint = '';
+  }
+  function findOrb(){
+    var p = ensurePulse(), t = S.elapsed, o = p.orb.o;
+    if (t < 38 || t < p.next || o.state !== 'idle') return false;
+    if (t - (S.lastMajorAt === undefined ? -9 : S.lastMajorAt) < 1 ||
+        nextMajorIn() < 1.35 || nextSpawnWarning() ||
+        statueWarnActive()) return false; /* retry next tick */
+    var recent = {};
+    var hist = S.history || [];
+    for (var i = Math.max(0, hist.length - 16); i < hist.length; i++)
+      recent[hist[i].x + ',' + hist[i].y] = 1;
+    var first = p.seq === 0;
+    var pool = evaluateBeanCandidates('').filter(function(c){
+      return c.cls === 'safe' &&
+        c.pathDist >= (first ? 3 : 4) && c.pathDist <= (first ? 5 : 8) &&
+        !reburnCellAt(c.x, c.y) &&
+        !(S.beans || []).some(function(b){ return b.x === c.x && b.y === c.y; }) &&
+        !(S.statues || []).some(function(st){ return st.x === c.x && st.y === c.y; }) &&
+        !(S.past || []).some(function(cl){
+          return cl.active && !cl.finished && cl.x === c.x && cl.y === c.y; });
+    });
+    pool.sort(function(a, b){
+      function rating(c){
+        return (recent[c.x + ',' + c.y] ? 10 : 0) +
+          ((c.x === 0 || c.x === COLS - 1 || c.y === 0 || c.y === ROWS - 1) ? 4 : 0) +
+          Math.abs(c.pathDist - 5);
+      }
+      return rating(a) - rating(b);
+    });
+    var pick = null;
+    for (var j = 0; j < Math.min(4, pool.length); j++)
+      if (spacetimeOk(pool[j].x, pool[j].y, pool[j].pathDist)){
+        pick = pool[j]; break;
+      }
+    if (!pick){ p.next = t + 1; return false; }
+    var post = p.peak >= 1500 || S.reburnUnlocked;
+    var kind = first ? 0
+      : (post ? PULSE_BAG_POST : PULSE_BAG_PRE)[p.seq % 20];
+    if (kind === 3 && !post) kind = 0; /* 霜羽 only after 1500 */
+    if (!p.orb.spawn(kind, pick.x, pick.y, t * 1000, 8100)) return false;
+    p.next = t + (post ? 18 : 22);
+    p.seq++; p.spawned++; p.ready = false;
+    return true;
+  }
+  function takePulse(){
+    var p = ensurePulse(); if (!p) return null;
+    var t = S.elapsed, o = p.orb.o;
+    var def = p.orb.take(t * 1000, S.player.x, S.player.y);
+    if (!def) return null;
+    p.collected++;
+    pulseCue(def.id); /* bell/star/mirror/feather/hour */
+    if (o.kind === 4){ /* 藏冬 */
+      S.warmth = Math.max(S.warmth || 0, 4);
+      S.warmthMax = Math.max(S.warmthMax || 0, S.warmth);
+      S.warmthEmptyShown = false;
+      S.pulseFreezeUntil = t + 5;
+    }
+    S.floaters.push({x:S.player.x, y:Math.max(0, S.player.y - 1),
+      text:def.name + ' · ' + PULSE_TIPS[o.kind],
+      born:performance.now(), scale:1.0, color:def.color});
+    burst(S.player.x, S.player.y, def.color, REDUCED ? 2 : 5, 2.0, 260);
+    if (!REDUCED && S.fx)
+      addRing(S.player.x, S.player.y, def.color, 0.51, 280, 2);
+    pulseNote(def.name + ' · ' + PULSE_TIPS[o.kind], 1.8);
+    vibrate(20);
+    return def;
+  }
+  function tryStarRemote(){
+    if (!pulseActive(1)) return false;
+    var bean = (S.beans || []).filter(function(b){
+      return Math.abs(S.player.x - b.x) + Math.abs(S.player.y - b.y) === 1 &&
+        !(S.past || []).some(function(c){
+          return c.active && !c.finished && c.x === b.x && c.y === b.y; }) &&
+        !(S.statues || []).some(function(st){ return st.x === b.x && st.y === b.y; });
+    })[0];
+    if (!bean) return false;
+    pulseUse();
+    S.floaters.push({x:bean.x, y:Math.max(0, bean.y - 1),
+      text:'牵星遥收', born:performance.now(), scale:0.95, color:'#9FD8FF'});
+    pulseCue('use');
+    collectLight(bean); /* settles as a bean, not a player move */
+    return true;
+  }
+  function updatePulse(){
+    if (!S || S.phase !== 'playing') return;
+    var p = ensurePulse(), t = S.elapsed, T = t * 1000, o = p.orb.o;
+    var score = liveScore();
+    if (score > p.peak) p.peak = score;
+    var was = o.state;
+    p.orb.update(T);
+    if (was === 'active' && o.state === 'end'){
+      if (!p.suppressEnd) pulseCue('end');
+      p.suppressEnd = false;
+    }
+    if (o.state === 'wait'){
+      var gw = nextSpawnWarning();
+      var blocked =
+        (S.past || []).some(function(c){
+          return c.active && !c.finished && c.x === o.x && c.y === o.y; }) ||
+        (S.statues || []).some(function(st){ return st.x === o.x && st.y === o.y; }) ||
+        (S.beans || []).some(function(b){ return b.x === o.x && b.y === o.y; }) ||
+        !!reburnCellAt(o.x, o.y) ||
+        (gw && gw.x === o.x && gw.y === o.y);
+      if (blocked){
+        o.state = 'idle'; p.ready = false;
+        p.next = t + 1.5; p.seq = Math.max(0, p.seq - 1);
+      } else if (!p.ready && T >= o.start + 600){
+        p.ready = true;
+        pulseCue('orbIn');
+        if (!REDUCED && S.fx)
+          addRing(o.x, o.y, SnowPulse.ORBS[o.kind].color, 0.51, 280, 2);
+      }
+    }
+    if (o.state === 'wait' && p.ready) takePulse(); /* stood on it */
+    findOrb();
+  }
+  function pulseHintText(){
+    if (!S || !S.pulse || S.phase !== 'playing') return '';
+    var p = S.pulse, o = p.orb.o, t = S.elapsed;
+    if (t < p.infoUntil) return p.info;
+    if (o.state === 'wait' && p.ready)
+      return SnowPulse.ORBS[o.kind].name + ' · ' + PULSE_TIPS[o.kind] +
+        ' · ' + Math.max(1, Math.ceil((o.end - t * 1000) / 1000)) + '秒';
+    if (o.state === 'active')
+      return SnowPulse.ORBS[o.kind].name + '生效中 · ' +
+        Math.max(1, Math.ceil((o.end - t * 1000) / 1000)) + '秒' +
+        (o.kind === 0 ? ' · 还剩' + o.uses + '颗' : '');
+    return '';
+  }
+  function drawPulse(cell){
+    if (!S || !S.pulse || S.phase !== 'playing') return;
+    var p = S.pulse, o = p.orb.o, T = S.elapsed * 1000;
+    var quiet = REDUCED || (S.particles || []).length > 20 ||
+      !!nextSpawnWarning() || statueWarnActive();
+    p.orb.draw(ctx, T, cellW, cellH, quiet);
+    if (o.state !== 'active' || o.kind !== 2) return; /* 月镜 */
+    var best = null, bestD = 99;
+    (S.past || []).forEach(function(c){
+      if (!c.active || c.finished || c.done) return;
+      var d = Math.abs(c.x - S.player.x) + Math.abs(c.y - S.player.y);
+      if (d < bestD){ bestD = d; best = c; }
+    });
+    if (!best) return;
+    var h = cloneSource(best) || [], n = 0;
+    ctx.save();
+    for (var i = 0; i < h.length && n < 2; i++){
+      var v = h[i];
+      if (v.t <= best.replayTime) continue;
+      if (v.t > best.replayTime + 1.05) break;
+      ctx.fillStyle = n === 0 ? '#503C80' : '#7863AE';
+      ctx.fillRect((v.x + 0.5) * cellW - 4, (v.y + 0.73) * cellH, 8, 3);
+      n++;
+    }
+    ctx.restore();
   }
   /* ===== director: 30s is a milestone, not an ending ===== */
   function processStageEvents(prevElapsed){
@@ -3599,6 +4380,8 @@
     var eaten = (S.beans || []).filter(function(b){
       return b.x === nx && b.y === ny; })[0];
     if (eaten) collectLight(eaten);
+    takePulse();
+    if (!eaten) tryStarRemote();
   }
   function computeScore(survival){
     /* survival only scores while warmth lasts; reburn deducts */
@@ -3648,7 +4431,7 @@
       won: false, killer: killer || null, kind: kind || null,
       survival: survival, lights: S.lights,
       clones: spawnedCloneCount(), statues: S.statues.length,
-      beanScore: (S.lights || 0) * 20,
+      beanScore: S.beanScore || (S.lights || 0) * 20,
       scoreTime: scoreSeconds(),
       warmthLeft: Math.max(0, S.warmth || 0),
       score: score, mode: S.mode, achieve: S.achieve || '',       newRecord: score > bestScore && bestScore > 0,
@@ -4147,8 +4930,16 @@
     var scoreLabTxt = scorePaused ? '停加分' : '分数';
     if (scoreLab && scoreLab.textContent !== scoreLabTxt)
       scoreLab.textContent = scoreLabTxt;
-    /* top bar: milestone progress before 30s, warmth fraction after */
-    var progFrac = S.elapsed < MILESTONE_TIME
+    /* top bar: milestone / warmth; while a skill is active it
+       shows the skill's remaining time in the skill colour
+       (the numeric 加分 card stays visible throughout) */
+    var pulseO = S.pulse ? S.pulse.orb.o : null;
+    var pulseBar = pulseO && pulseO.state === 'active' &&
+      S.phase === 'playing';
+    var progFrac = pulseBar
+      ? Math.max(0, Math.min(1, (pulseO.end - S.elapsed * 1000) /
+          SnowPulse.ORBS[pulseO.kind].ms))
+      : S.elapsed < MILESTONE_TIME
       ? Math.min(S.elapsed, MILESTONE_TIME) / MILESTONE_TIME
       : Math.max(0, Math.min(1, (S.warmth || 0) /
           (S.warmthMax || warmthMaxAt(S.elapsed))));
@@ -4156,8 +4947,9 @@
     if (progW !== hudCache.prog){
       progressFill.style.width = progW; hudCache.prog = progW;
     }
-    progressFill.style.background =
-      (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 2)
+    progressFill.style.background = pulseBar
+      ? SnowPulse.ORBS[pulseO.kind].color
+      : (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 2)
         ? '#E65466' : '#D7B66A';
     var progShow = S.phase === 'playing';
     if (progShow !== hudCache.progShow){
@@ -4196,6 +4988,9 @@
       }
       else if (statueWarnActive()){
         hint = '一号要蜕下石像了，小心那一格'; danger = true;
+      }
+      else if (pulseHintText()){
+        hint = pulseHintText(); reward = true;
       }
       else if (spawned === 0){
         hint = '滑动或方向键移动 · 收集光果';
@@ -4249,6 +5044,7 @@
     if (S.phase !== 'playing') return;
     checkReburnUnlock();
     updateReburn();
+    updatePulse();
     checkBeanMigration();
     checkCollision();
     if (S.phase === 'playing' && S.pendingDir){
@@ -4661,6 +5457,7 @@
       });
     }
     drawReburn(now, cell);
+    drawPulse(cell);
     drawCloneLayer(true);
     drawBeanShrink(now, cell);
     (S.beans || [S.light]).forEach(function(bean){ drawLight(now, cell, bean); });
@@ -5707,6 +6504,7 @@
 
   document.getElementById('soundBtn').addEventListener('click', function(){
     soundOn = !soundOn;
+    pulseAudio.mute(!soundOn);
     if (!soundOn && windGain){ try{ windGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1); }catch(e){} }
     document.getElementById('soundVal').textContent = soundOn ? '开' : '关';
     if (soundOn){ unlockAudio(); tone(880, 0.1, 'sine', 0.07); }
@@ -5979,7 +6777,7 @@
                   pocketDepth:b.pocketDepth || 0,
                   margin:+(b.margin === undefined ? 2.5
                     : b.margin).toFixed(3)}; }),
-        beanScore: (S.lights || 0) * 20,
+        beanScore: S.beanScore || (S.lights || 0) * 20,
         beanMigrations: S.beanMigrations || 0,
         beanDoomedMigrations: S.beanDoomedMigrations || 0,
         beanSafeSpawns: S.beanSafeSpawns || 0,
@@ -5996,6 +6794,14 @@
         warmth: +(Math.max(0, S.warmth || 0)).toFixed(3),
         warmthMax: +(S.warmthMax || warmthMaxAt(S.elapsed)).toFixed(3),
         desiredBeans: desiredBeanCount(),
+        skillBonus: S.skillBonus || 0,
+        pulse: S.pulse ? {state:S.pulse.orb.o.state,
+          kind:S.pulse.orb.o.kind, x:S.pulse.orb.o.x, y:S.pulse.orb.o.y,
+          uses:S.pulse.orb.o.uses, seq:S.pulse.seq, next:S.pulse.next,
+          peak:S.pulse.peak, collected:S.pulse.collected,
+          spawned:S.pulse.spawned,
+          freezeLeft:+Math.max(0, (S.pulseFreezeUntil || 0) -
+            S.elapsed).toFixed(3)} : null,
         reburn: {unlocked:!!S.reburnUnlocked,
           cells:(S.reburnCells || []).map(function(c){
             return {x:c.x, y:c.y, state:c.state,
@@ -6194,11 +7000,13 @@
           reburnUnlocked:false, reburnCells:[], reburnCooldownUntil:-9,
           reburnHits:0, reburnPenalty:0, reburnRefund:0, reburnDebt:0,
           reburnRushShown:false, reburnTrail:[],
+          skillBonus:0, pulse:null, pulseFreezeUntil:0,
           statueIdx:0, nextStatueDue:STATUE_TIMES[0],
           statueDueBase:STATUE_TIMES[0], pendingStatue:false,
           statueCount:0, statueSeq:0, statueShedTotal:0,
           weathering:null, weatherCount:0, lastShedCell:'',
           particles:[], fx:[], floaters:[], result:null};
+        initPulse();
         return past;
       }
       function stepTo(t){
@@ -6622,14 +7430,15 @@
       accrueScore(50, 5);
       out.warmthIdleDoubleDrain = Math.abs(S.warmth) < 1e-9 &&
         Math.abs(S.scoreTime - 43) < 1e-9;
-      /* --- 回燃: unlock at 2000, repeat warns ahead, warn is free,
-         burning charges 30..60 entry-only, bean refunds half --- */
+      /* --- 回燃: unlock at 1500 (V4.7), repeat warns ahead, warn
+         is free, burning charges 30..60 entry-only, bean refunds
+         half --- */
       fakeState(farRoute(40), {x:1, y:4});
-      S.elapsed = 100; S.scoreTime = 199; S.lights = 0;
-      out.reburnLockedBelow2000 = !checkReburnUnlock() &&
+      S.elapsed = 100; S.scoreTime = 149; S.lights = 0;
+      out.reburnLockedBelow1500 = !checkReburnUnlock() &&
         !S.reburnUnlocked;
-      S.scoreTime = 200;
-      out.reburnUnlocksAt2000 = checkReburnUnlock() &&
+      S.scoreTime = 150;
+      out.reburnUnlocksAt1500 = checkReburnUnlock() &&
         S.reburnUnlocked;
       /* old route along row 4 at t=80..84; player re-walks it at
          t=100 stepping 2,4 -> 3,4, so 5,4 (2 ahead) must warn */
@@ -6661,6 +7470,67 @@
       S.reburnCooldownUntil = -9; S.reburnCells = [];
       S.player.px = 3; S.player.py = 3;
       out.reburnCrossingNoTrigger = !maybeSpawnReburn(3, 4);
+      /* --- 技能球 V4.7: 雪铃 +10x2, 藏冬 freeze, 霜羽 free crossing,
+         牵星 remote, feather gated pre-1500 --- */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.elapsed = 40; S.scoreTime = 40; S.warmth = 2; S.warmthMax = 8;
+      S.player.lastMoveAt = 40;
+      S.pulse.orb.spawn(0, 3, 4, 39300, 8100); /* 雪铃, preview done */
+      out.pulseBellTake = !!takePulse() && pulseActive(0) &&
+        S.pulse.orb.o.uses === 2;
+      S.beans = [{x:7, y:0, bornT:40, born:0}]; S.light = S.beans[0];
+      collectLight(S.beans[0]);
+      out.pulseBellBonus1 = S.skillBonus === 10 && S.beanScore === 30 &&
+        S.pulse.orb.o.uses === 1;
+      S.beans = [{x:7, y:0, bornT:40, born:0}]; S.light = S.beans[0];
+      collectLight(S.beans[0]);
+      out.pulseBellBonus2 = S.skillBonus === 20 && S.beanScore === 60 &&
+        !pulseActive(0);
+      S.beans = [{x:7, y:0, bornT:40, born:0}]; S.light = S.beans[0];
+      collectLight(S.beans[0]);
+      out.pulseBellExhausted = S.skillBonus === 20 && S.beanScore === 80;
+      /* 藏冬: warmth floor 4 + 5s freeze, scoring continues */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.elapsed = 50; S.scoreTime = 45; S.warmth = 1; S.warmthMax = 7;
+      S.player.lastMoveAt = 50;
+      S.pulse.orb.spawn(4, 3, 4, 49300, 8100);
+      out.pulseHourTake = !!takePulse() && S.warmth === 4 &&
+        Math.abs(S.pulseFreezeUntil - 55) < 1e-9;
+      accrueScore(50, 3);
+      out.pulseHourFreeze = Math.abs(S.scoreTime - 48) < 1e-9 &&
+        S.warmth === 4;
+      S.player.lastMoveAt = 53; /* keep idle double-drain out */
+      accrueScore(53, 4); /* 2s frozen + 2s drain */
+      out.pulseHourThaw = Math.abs(S.scoreTime - 52) < 1e-9 &&
+        Math.abs(S.warmth - 2) < 1e-9;
+      /* 霜羽: burning crossing free, warn crossing keeps the feather */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.elapsed = 80; S.scoreTime = 160; S.reburnUnlocked = true;
+      S.reburnCells = [{x:4, y:4, state:'warn', warnUntil:81.2,
+        burnUntil:0, penalty:30, spent:false, fx:null}];
+      S.pulse.orb.spawn(3, 3, 4, 79300, 8100);
+      takePulse();
+      out.pulseFeatherWarnFree = enterReburnCell(4, 4) === 0 &&
+        pulseActive(3);
+      S.reburnCells[0].state = 'burn'; S.reburnCells[0].burnUntil = 84;
+      var scorePreFeather = liveScore();
+      out.pulseFeatherBurnFree = enterReburnCell(4, 4) === 0 &&
+        liveScore() === scorePreFeather && !pulseActive(3) &&
+        S.reburnCells[0].spent === true;
+      /* 牵星: adjacent bean remote-collected, history untouched */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.elapsed = 45; S.scoreTime = 45; S.warmth = 5; S.warmthMax = 8;
+      S.beans = [{x:4, y:4, bornT:45, born:0}]; S.light = S.beans[0];
+      var histLenPreStar = S.history.length;
+      S.pulse.orb.spawn(1, 3, 4, 44300, 8100);
+      takePulse();
+      out.pulseStarRemote = tryStarRemote() && S.lights === 1 &&
+        S.history.length === histLenPreStar && !pulseActive(1);
+      /* bags: feather absent pre-1500, present post; first is 雪铃 */
+      out.pulseBagFeatherGated =
+        PULSE_BAG_PRE.indexOf(3) === -1 &&
+        PULSE_BAG_POST.filter(function(k){ return k === 3; }).length === 4 &&
+        PULSE_BAG_PRE.length === 20 && PULSE_BAG_POST.length === 20;
       S.elapsed = 29.9; S.milestoneShown = false;
       var pvM = S.elapsed;
       S.elapsed = 30.05;
