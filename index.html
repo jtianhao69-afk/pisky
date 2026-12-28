@@ -760,6 +760,63 @@
     .mode-btn .mode-desc{font-size:11.5px}
     #modeBack{min-height:38px}
   }
+  /* V4.9: 初次点击超能模式弹出技能球介绍窗，看过一次不再弹。 */
+  #superIntro{display:grid;place-items:center;position:absolute;inset:0;z-index:9;
+    background:rgba(9,15,38,.78);
+    padding:max(14px,env(safe-area-inset-top,0px)) 14px
+      max(14px,env(safe-area-inset-bottom,0px))}
+  #superIntro[hidden]{display:none}
+  .intro-card{width:min(100%,368px);max-height:100%;overflow-y:auto;
+    touch-action:pan-y;overscroll-behavior:contain;
+    padding:18px 18px 16px;text-align:left;color:#eff0ff;
+    background:linear-gradient(160deg,#262b57,#171a3d 58%,#12142f);
+    border:2px solid #767eab;border-radius:14px;
+    box-shadow:0 10px 30px rgba(5,8,24,.6),inset 0 2px 0 rgba(239,240,255,.14);
+    animation:introIn .28s steps(6)}
+  @keyframes introIn{from{opacity:0;transform:translateY(12px) scale(.97)}}
+  .intro-card h2{margin:0;text-align:center;font-size:21px;font-weight:900;
+    letter-spacing:.14em;text-indent:.14em;color:#ffedbe;
+    text-shadow:0 2px 2px #0b1025}
+  .intro-sub{margin:7px 0 4px;text-align:center;font-size:13px;font-weight:700;
+    line-height:1.55;color:#c6cbf0}
+  .intro-list{margin:8px 0 0;padding:0;list-style:none}
+  .intro-list li{display:flex;align-items:center;gap:12px;padding:8px 2px}
+  .intro-list li+li{border-top:1px solid rgba(150,151,201,.22)}
+  .orb-ico{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center}
+  .orb-ico::before{content:"";position:absolute;inset:6px;transform:rotate(45deg);
+    border-radius:7px;border:2px solid #20274c;
+    background:linear-gradient(140deg,var(--c) 30%,var(--d));
+    box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),0 3px 0 rgba(11,16,37,.55)}
+  .orb-ico svg{position:relative;width:21px;height:21px;fill:#fffaff;
+    shape-rendering:crispEdges;filter:drop-shadow(1px 1px 0 rgba(11,16,37,.5))}
+  .intro-list .orb-name{flex:none;width:44px;font-size:16.5px;font-weight:900;
+    letter-spacing:.06em;color:var(--c);text-shadow:0 1px 1px #0b1025}
+  .intro-list .orb-desc{flex:1;min-width:0;font-size:14px;font-weight:700;
+    line-height:1.5;color:#e6e8fb;text-wrap:balance}
+  /* V4.9: 双模式排行榜页签 */
+  .lb-tabs{display:flex;gap:8px;margin:12px 0 4px}
+  .lb-tab{flex:1;min-height:42px;border-radius:9px;padding:6px 10px;
+    border:2px solid #405472;background:#24314e;color:#c6cbf0;
+    font-size:15px;font-weight:900;letter-spacing:.08em}
+  .lb-tab[aria-selected="true"]{background:linear-gradient(155deg,#ffe19a,#efbb65);
+    border-color:#725036;color:#3a2e12}
+  .lb-tab:active{transform:translateY(2px)}
+  .intro-note{margin:10px 0 0;padding:9px 12px;border-radius:9px;text-align:center;
+    background:rgba(242,140,60,.14);border:1px solid rgba(242,140,60,.45);
+    font-size:13px;font-weight:800;line-height:1.5;color:#ffd9a0}
+  .intro-btns{display:grid;gap:9px;margin-top:14px}
+  #introStart{width:100%}
+  #introBack{width:100%;min-height:44px;font-size:15px}
+  @media(max-height:640px){
+    .intro-card{padding:14px 15px 12px}
+    .intro-card h2{font-size:19px}
+    .intro-list li{padding:5px 2px}
+    .orb-ico{width:38px;height:38px}
+    .intro-list .orb-desc{font-size:13px}
+    .intro-note{margin-top:7px;padding:7px 10px;font-size:12.5px}
+    .intro-btns{margin-top:10px;gap:7px}
+  }
+  @media(prefers-reduced-motion:reduce){.intro-card{animation:none}}
 </style>
 </head>
 <body>
@@ -780,16 +837,16 @@
         <p class="mode-title">选择模式</p>
         <button id="modeClassic" class="trail-btn mode-btn classic" type="button">
           <span class="mode-name">怀旧模式</span>
-          <span class="mode-desc">经典雪夜 · 没有技能球 · 没有回燃火焰<br>只靠走位躲开过去的自己</span>
+          <span class="mode-desc">经典雪夜 · 没有技能球 · 没有回燃火焰<br>只靠走位躲开过去的自己 · 独立怀旧榜</span>
         </button>
         <button id="modeSuper" class="trail-btn mode-btn super" type="button">
           <span class="mode-name">超能模式</span>
-          <span class="mode-desc">开局就有技能球 + 回燃火焰，不用等解锁<br>特效音效拉满，爽感优先</span>
+          <span class="mode-desc">开局就有技能球 + 回燃火焰，不用等解锁<br>特效音效拉满，爽感优先 · 独立超能榜</span>
         </button>
         <button id="modeBack" class="trail-btn" type="button">返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V4.8 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V4.9 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -799,6 +856,44 @@
       <div><canvas id="roleArt" width="180" height="160" aria-hidden="true"></canvas>
         <h2 id="roleTitle">角色选择</h2><p>待开发</p>
         <button type="button" class="trail-btn" id="roleBack">返回菜单</button>
+      </div>
+    </div>
+    <div id="superIntro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="intro-card">
+        <h2 id="introTitle">超能模式 · 技能球</h2>
+        <p class="intro-sub">棋盘上会出现菱形技能球，踩到自动发动<br>开局约 9 秒第一颗，之后约每 18 秒一颗 · 不拿不扣分</p>
+        <ul class="intro-list">
+          <li style="--c:#b79aff;--d:#614196">
+            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M2 0h1v1H2zM1 1h3v1H1zM1 2h3v1H1zM0 3h5v1H0zM2 4h1v1H2z"/></svg></span>
+            <span class="orb-name">雪铃</span>
+            <span class="orb-desc">接下来两颗光果，每颗多 <b>+10 分</b></span>
+          </li>
+          <li style="--c:#9fd8ff;--d:#395ea5">
+            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M2 0h1v1H2zM1 1h3v1H1zM0 2h2v1H0zM3 2h2v1H3zM1 3h3v1H1zM2 4h1v1H2z"/></svg></span>
+            <span class="orb-name">牵星</span>
+            <span class="orb-desc"><b>6 秒</b>内，隔一格也能牵回一颗光果</span>
+          </li>
+          <li style="--c:#dbcdff;--d:#574f96">
+            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M1 0h3v1H1zM0 1h2v1H0zM0 2h2v1H0zM4 2h1v1H4zM0 3h2v1H0zM3 3h2v1H3zM1 4h3v1H1z"/></svg></span>
+            <span class="orb-name">月镜</span>
+            <span class="orb-desc"><b>5 秒</b>内，看见最近分身的下两步</span>
+          </li>
+          <li style="--c:#bbf2e4;--d:#35718c">
+            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M3 0h2v1H3zM2 1h3v1H2zM1 2h3v1H1zM1 3h2v1H1zM0 4h1v1H0z"/></svg></span>
+            <span class="orb-name">霜羽</span>
+            <span class="orb-desc"><b>9 秒</b>内，穿过一次燃烧回燃免扣分</span>
+          </li>
+          <li style="--c:#d7efab;--d:#457969">
+            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M0 0h5v1H0zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3zM0 4h5v1H0z"/></svg></span>
+            <span class="orb-name">藏冬</span>
+            <span class="orb-desc">加分倒计时<b>冻结 5 秒</b>，至少保留 4 秒</span>
+          </li>
+        </ul>
+        <p class="intro-note">橙色回燃格：踩进燃烧的格子会扣分，但不致命</p>
+        <div class="intro-btns">
+          <button type="button" class="trail-btn launch" id="introStart">知道了，开始超能模式</button>
+          <button type="button" class="trail-btn" id="introBack">返回选模式</button>
+        </div>
       </div>
     </div>
   </section>
@@ -903,7 +998,7 @@
         <div id="posterCause"></div>
       </div>
       <div class="lb" id="posterLb">
-        <div class="lb-head"><span class="lb-title">雪夜荣誉榜 <em>TOP 10</em></span><span class="lb-me" id="posterLbNick"></span></div>
+        <div class="lb-head"><span class="lb-title" id="posterLbTitle">雪夜荣誉榜 <em>TOP 10</em></span><span class="lb-me" id="posterLbNick"></span></div>
         <div id="posterLbList" aria-live="polite"><div class="lb-status">成绩提交中…</div></div>
       </div>
       <details id="runDetails">
@@ -942,7 +1037,11 @@
 
   <div class="lb-layer" id="lbLayer" role="dialog" aria-label="排行榜">
     <div class="lb-card">
-      <h2>雪夜荣誉榜 · 前十</h2>
+      <h2 id="lbLayerTitle">雪夜荣誉榜 · 前十</h2>
+      <div class="lb-tabs" role="tablist" aria-label="排行榜模式">
+        <button class="lb-tab" id="lbTabClassic" type="button" role="tab" aria-selected="false">怀旧榜</button>
+        <button class="lb-tab" id="lbTabSuper" type="button" role="tab" aria-selected="true">超能榜</button>
+      </div>
       <div class="lb"><div id="menuLbList"><div class="lb-status">加载中…</div></div></div>
       <button class="btn-secondary" id="lbCloseBtn" type="button">关闭</button>
     </div>
@@ -1688,7 +1787,7 @@ var SnowPulse = (function () {
           isFinite(d.lastSurvival) && d.lastSurvival > 0)
         lastSurvival = d.lastSurvival;
       if (d && d.teachSeen && typeof d.teachSeen === 'object'){
-        ['ghost', 'statue', 'weather', 'warmth', 'reburn'].forEach(function(k){
+        ['ghost', 'statue', 'weather', 'warmth', 'reburn', 'superIntro'].forEach(function(k){
           if (d.teachSeen[k]) teachSeen[k] = true;
         });
       }
@@ -1716,6 +1815,17 @@ var SnowPulse = (function () {
   refreshBestBox();
 
   /* ===== 昵称排行榜 (Supabase REST) =====
+     V4.9 双榜: scores.game_mode 区分怀旧('classic', 含加字段前
+     的旧行, 旧成绩全归怀旧榜)与超能('super', 新榜)。字段名不用
+     mode(与 Postgres 聚合函数同名, PostgREST 解析会报错)。后端
+     需在 Supabase SQL Editor 执行一次:
+       alter table public.scores
+         add column if not exists game_mode text not null
+         default 'classic'
+         check (game_mode in ('classic','super'));
+     字段未加时 PostgREST 回 400: 怀旧榜自动退回无过滤查询照常
+     显示, 超能榜显示「即将开启」且超能成绩暂不提交(不混进怀旧
+     榜), 字段加上后自动分开, 无需再改前端。
      Nickname lives in localStorage; scores go to public.scores
      (anyone read/insert via RLS, publishable anon key). Only a real
      settled run submits, exactly once (r.submitted). Network failure
@@ -1745,27 +1855,45 @@ var SnowPulse = (function () {
   var nickname = '';
   try{ nickname = localStorage.getItem(NICK_KEY) || ''; }catch(e){}
   function currentNick(){ return nickname || '无名旅人'; }
-  /* This device's own best settled run, kept even when the run was
-     not inserted (it did not beat the name's board best): it is
-     what a rename away from the shared default name inherits. */
-  var ownBest = null;
+  /* Board mode: anything not 'super' is the classic board, which
+     also owns every row written before the mode column existed. */
+  function lbMode(m){ return m === 'super' ? 'super' : 'classic'; }
+  function lbModeLabel(m){ return lbMode(m) === 'super' ? '超能' : '怀旧'; }
+  function modeFilter(m){
+    return lbMode(m) === 'super' ? '&game_mode=eq.super'
+                                 : '&or=(game_mode.eq.classic,game_mode.is.null)';
+  }
+  /* 400 from PostgREST here means game_mode is not added yet */
+  function isSchemaErr(e){ return !!(e && /lb 400/.test(e.message || '')); }
+  /* This device's own best settled run per board, kept even when
+     the run was not inserted (it did not beat the name's board
+     best): it is what a rename away from the shared default name
+     inherits. The pre-V4.9 single record belongs to classic. */
+  var ownBest = {classic: null, super: null};
+  function validOwn(o){
+    return (o && typeof o.nickname === 'string' && o.nickname &&
+            isFinite(o.score) && isFinite(o.survival))
+      ? {nickname: o.nickname, score: Number(o.score) || 0,
+         survival: Number(o.survival) || 0} : null;
+  }
   try{
     var ownRaw = JSON.parse(localStorage.getItem(OWN_KEY) || 'null');
-    if (ownRaw && typeof ownRaw.nickname === 'string' && ownRaw.nickname &&
-        isFinite(ownRaw.score) && isFinite(ownRaw.survival))
-      ownBest = {nickname: ownRaw.nickname, score: Number(ownRaw.score) || 0,
-                 survival: Number(ownRaw.survival) || 0};
+    if (ownRaw && (ownRaw.classic || ownRaw.super)){
+      ownBest.classic = validOwn(ownRaw.classic);
+      ownBest.super = validOwn(ownRaw.super);
+    } else if (ownRaw) ownBest.classic = validOwn(ownRaw);
   }catch(e){}
-  function setOwnBest(entry){
-    ownBest = entry;
-    try{ localStorage.setItem(OWN_KEY, JSON.stringify(entry)); }catch(e){}
+  function setOwnBest(mode, entry){
+    ownBest[lbMode(mode)] = entry;
+    try{ localStorage.setItem(OWN_KEY, JSON.stringify(ownBest)); }catch(e){}
   }
   function noteOwnRun(me){
-    if (!ownBest || ownBest.nickname !== me.nickname ||
-        me.score > ownBest.score ||
-        (me.score === ownBest.score && me.survival > ownBest.survival))
-      setOwnBest({nickname: me.nickname, score: me.score,
-                  survival: me.survival});
+    var cur = ownBest[lbMode(me.mode)];
+    if (!cur || cur.nickname !== me.nickname ||
+        me.score > cur.score ||
+        (me.score === cur.score && me.survival > cur.survival))
+      setOwnBest(me.mode, {nickname: me.nickname, score: me.score,
+                           survival: me.survival});
   }
   /* Rename bookkeeping: pending = transfers that still owe the
      board a move/copy; aliases = old names whose best already
@@ -1787,32 +1915,38 @@ var SnowPulse = (function () {
   function saveMigState(){
     try{ localStorage.setItem(MIG_KEY, JSON.stringify(migState)); }catch(e){}
   }
+  /* Pending/alias entries carry their board mode; entries queued
+     before V4.9 have none and belong to the classic board. */
   function addPending(entry){
+    entry.mode = lbMode(entry.mode);
     migState.pending = migState.pending.filter(function(p){
-      return p.from !== entry.from;
+      return !(p.from === entry.from && lbMode(p.mode) === entry.mode);
     });
     migState.pending.push(entry);
     saveMigState();
   }
-  function removePending(from){
+  function removePending(from, mode){
     var before = migState.pending.length;
     migState.pending = migState.pending.filter(function(p){
-      return p.from !== from;
+      return !(p.from === from &&
+               (mode === undefined || lbMode(p.mode) === lbMode(mode)));
     });
     if (migState.pending.length !== before) saveMigState();
   }
-  function addAlias(from, own, exact){
+  function addAlias(from, own, exact, mode){
     migState.aliases = migState.aliases.filter(function(a){
-      return a.from !== from;
+      return !(a.from === from && lbMode(a.mode) === lbMode(mode));
     });
     migState.aliases.push({from: from, score: own.score,
-                           survival: own.survival, exact: !!exact});
+                           survival: own.survival, exact: !!exact,
+                           mode: lbMode(mode)});
     saveMigState();
   }
-  function removeAlias(from){
+  function removeAlias(from, mode){
     var before = migState.aliases.length;
     migState.aliases = migState.aliases.filter(function(a){
-      return a.from !== from;
+      return !(a.from === from &&
+               (mode === undefined || lbMode(a.mode) === lbMode(mode)));
     });
     if (migState.aliases.length !== before) saveMigState();
   }
@@ -1849,11 +1983,11 @@ var SnowPulse = (function () {
      row; plain aliases hide the old name up to the inherited
      score, so a later player reusing that name and beating it
      still shows. The current name itself is never hidden. */
-  function aliasHides(name, row){
+  function aliasHides(name, row, mode){
     if (name === currentNick()) return false;
     for (var i = 0; i < migState.aliases.length; i++){
       var a = migState.aliases[i];
-      if (a.from !== name) continue;
+      if (a.from !== name || lbMode(a.mode) !== lbMode(mode)) continue;
       if (a.exact)
         return (Number(row.score) || 0) === a.score &&
                Math.abs((Number(row.survival) || 0) - a.survival) < 0.05;
@@ -1865,7 +1999,7 @@ var SnowPulse = (function () {
      (longer survival breaks a score tie), then take the top ten.
      Key is prefixed so a nickname like "__proto__" cannot collide
      with Object.prototype. */
-  function dedupeLb(rows){
+  function dedupeLb(rows, mode){
     if (!Array.isArray(rows)) return [];
     var sorted = rows.slice().sort(function(a, b){
       var d = (Number(b.score) || 0) - (Number(a.score) || 0);
@@ -1875,7 +2009,7 @@ var SnowPulse = (function () {
     var seen = {}, out = [];
     for (var i = 0; i < sorted.length && out.length < 10; i++){
       var name = String(sorted[i].nickname || '无名旅人').trim() || '无名旅人';
-      if (aliasHides(name, sorted[i])) continue;
+      if (aliasHides(name, sorted[i], mode)) continue;
       var key = 'n:' + name;
       if (seen[key]) continue;
       seen[key] = true;
@@ -1883,32 +2017,52 @@ var SnowPulse = (function () {
     }
     return out;
   }
-  function fetchTop(){
+  /* Mode-filtered read. Before the mode column exists the classic
+     board retries unfiltered (it is the legacy board); a super
+     read rejects with the schema error so callers can say the
+     super board is not open yet instead of showing classic rows. */
+  function lbGet(query, mode){
+    return lbFetch(LB_URL + '?' + query + modeFilter(mode), {
+      headers: lbHeaders()
+    }).then(function(res){ return res.json(); })
+      .catch(function(e){
+        if (!isSchemaErr(e) || lbMode(mode) !== 'classic') throw e;
+        return lbFetch(LB_URL + '?' + query, {headers: lbHeaders()})
+          .then(function(res){ return res.json(); });
+      });
+  }
+  function fetchTop(mode){
     /* Fetch well past ten rows: duplicates of one name must not
        crowd other players out of the top ten after deduping. */
-    return lbFetch(LB_URL + '?select=nickname,score,survival' +
-                   '&order=score.desc,survival.desc&limit=1000', {
-      headers: lbHeaders()
-    }).then(function(res){ return res.json(); })
-      .then(function(rows){ return dedupeLb(rows); });
+    return lbGet('select=nickname,score,survival' +
+                 '&order=score.desc,survival.desc&limit=1000', mode)
+      .then(function(rows){ return dedupeLb(rows, mode); });
   }
-  function fetchMyBest(nick){
-    return lbFetch(LB_URL + '?select=nickname,score,survival&nickname=eq.' +
-                   encodeURIComponent(nick) +
-                   '&order=score.desc,survival.desc&limit=1', {
-      headers: lbHeaders()
-    }).then(function(res){ return res.json(); })
+  function fetchMyBest(nick, mode){
+    return lbGet('select=nickname,score,survival&nickname=eq.' +
+                 encodeURIComponent(nick) +
+                 '&order=score.desc,survival.desc&limit=1', mode)
       .then(function(rows){
         return (Array.isArray(rows) && rows.length) ? rows[0] : null;
       });
   }
-  function insertRow(nick, score, survival){
-    return lbFetch(LB_URL, {method: 'POST',
-      headers: {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
-                'Content-Type': 'application/json',
-                Prefer: 'return=minimal'},
-      body: JSON.stringify({nickname: nick, score: score,
-                            survival: survival})});
+  function insertRow(nick, score, survival, mode){
+    function post(body){
+      return lbFetch(LB_URL, {method: 'POST',
+        headers: {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
+                  'Content-Type': 'application/json',
+                  Prefer: 'return=minimal'},
+        body: JSON.stringify(body)});
+    }
+    return post({nickname: nick, score: score, survival: survival,
+                 game_mode: lbMode(mode)})
+      .catch(function(e){
+        /* Column not added yet: classic rows still land (they are
+           the legacy board); super rows wait rather than pollute
+           the classic board with scores it cannot tell apart. */
+        if (!isSchemaErr(e) || lbMode(mode) !== 'classic') throw e;
+        return post({nickname: nick, score: score, survival: survival});
+      });
   }
   /* Move stored rows from the old name to the new name. Resolves
      with how many rows actually moved: 0 means the backend
@@ -1916,25 +2070,29 @@ var SnowPulse = (function () {
      back to copying the best. maxScore caps the move at the
      inherited score when retrying an old alias, so rows a later
      player earned under the reused old name are never taken. */
-  function patchRename(from, to, maxScore){
-    var url = LB_URL + '?nickname=eq.' + encodeURIComponent(from);
+  function patchRename(from, to, maxScore, mode){
+    var base = LB_URL + '?nickname=eq.' + encodeURIComponent(from);
     if (maxScore !== null && maxScore !== undefined)
-      url += '&score=lte.' + encodeURIComponent(maxScore);
-    return lbFetch(url, {method: 'PATCH',
-      headers: {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
-                'Content-Type': 'application/json',
-                Prefer: 'return=representation'},
-      body: JSON.stringify({nickname: to})})
-      .then(function(res){ return res.json(); })
-      .then(function(rows){ return Array.isArray(rows) ? rows.length : 0; });
+      base += '&score=lte.' + encodeURIComponent(maxScore);
+    function patch(url){
+      return lbFetch(url, {method: 'PATCH',
+        headers: {apikey: LB_KEY, Authorization: 'Bearer ' + LB_KEY,
+                  'Content-Type': 'application/json',
+                  Prefer: 'return=representation'},
+        body: JSON.stringify({nickname: to})})
+        .then(function(res){ return res.json(); })
+        .then(function(rows){ return Array.isArray(rows) ? rows.length : 0; });
+    }
+    return patch(base + modeFilter(mode)).catch(function(e){
+      if (!isSchemaErr(e) || lbMode(mode) !== 'classic') throw e;
+      return patch(base);
+    });
   }
-  function fetchRowByScore(nick, score){
-    return lbFetch(LB_URL + '?select=nickname,score,survival' +
-                   '&nickname=eq.' + encodeURIComponent(nick) +
-                   '&score=eq.' + encodeURIComponent(score) +
-                   '&order=survival.desc&limit=1', {
-      headers: lbHeaders()
-    }).then(function(res){ return res.json(); })
+  function fetchRowByScore(nick, score, mode){
+    return lbGet('select=nickname,score,survival&nickname=eq.' +
+                 encodeURIComponent(nick) +
+                 '&score=eq.' + encodeURIComponent(score) +
+                 '&order=survival.desc&limit=1', mode)
       .then(function(rows){
         return (Array.isArray(rows) && rows.length) ? rows[0] : null;
       });
@@ -1946,12 +2104,15 @@ var SnowPulse = (function () {
      name's board best alone proves nothing: anyone can type
      another player's name, and renaming must not take their
      ranking. No proof, no inheritance. */
-  function provenBest(from){
-    var local = (ownBest && ownBest.nickname === from)
-      ? {score: ownBest.score, survival: ownBest.survival} : null;
-    if (!(bestScore > 0) || (local && local.score >= bestScore))
+  function provenBest(from, mode){
+    var rec = ownBest[lbMode(mode)];
+    var local = (rec && rec.nickname === from)
+      ? {score: rec.score, survival: rec.survival} : null;
+    /* The mode-agnostic local best only proves a classic row */
+    if (lbMode(mode) !== 'classic' || !(bestScore > 0) ||
+        (local && local.score >= bestScore))
       return Promise.resolve(local);
-    return fetchRowByScore(from, bestScore).then(function(row){
+    return fetchRowByScore(from, bestScore, mode).then(function(row){
       if (!row) return local;
       var matched = {score: Number(row.score) || 0,
                      survival: Number(row.survival) || 0};
@@ -1969,33 +2130,33 @@ var SnowPulse = (function () {
      themselves cannot move. If the new name already holds an
      equal or better score, nothing is inserted; either way the
      old name is aliased away on this device. */
-  function copyInherited(from, to, own, exact, skipAlias){
-    return fetchMyBest(to)
+  function copyInherited(from, to, own, exact, skipAlias, mode){
+    return fetchMyBest(to, mode)
       .then(function(dest){ return dest; }, function(){ return null; })
       .then(function(dest){
         if (dest && (Number(dest.score) || 0) >= own.score){
-          if (!skipAlias) addAlias(from, own, exact);
+          if (!skipAlias) addAlias(from, own, exact, mode);
           return {score: own.score, copied: false};
         }
-        return insertRow(to, own.score, own.survival).then(function(){
-          if (!skipAlias) addAlias(from, own, exact);
+        return insertRow(to, own.score, own.survival, mode).then(function(){
+          if (!skipAlias) addAlias(from, own, exact, mode);
           return {score: own.score, copied: true};
         });
       });
   }
   /* Carry this device's own-best record across the rename, raised
      to the inherited score when that is higher. */
-  function finalizeRename(from, to, inherited){
-    var best = null;
-    if (ownBest && (ownBest.nickname === from || ownBest.nickname === to))
-      best = {score: ownBest.score, survival: ownBest.survival};
+  function finalizeRename(from, to, inherited, mode){
+    var best = null, rec = ownBest[lbMode(mode)];
+    if (rec && (rec.nickname === from || rec.nickname === to))
+      best = {score: rec.score, survival: rec.survival};
     if (inherited && (!best || inherited.score > best.score ||
         (inherited.score === best.score &&
          inherited.survival > best.survival)))
       best = inherited;
     if (best)
-      setOwnBest({nickname: to, score: best.score,
-                  survival: best.survival});
+      setOwnBest(mode, {nickname: to, score: best.score,
+                        survival: best.survival});
   }
   /* Transfer one old name's ranking to the new name. Resolves
      {score} with the inherited best, {score: null} when there
@@ -2004,69 +2165,93 @@ var SnowPulse = (function () {
      is its own (left untouched). Rejects only when the transfer
      could not reach the board; the attempt is queued as pending
      first, so a later visit retries it. */
-  function migrateOne(from, to){
+  function migrateOne(from, to, mode){
     if (!from || !to || from === to)
       return Promise.resolve({score: null});
     var known = null; /* proven best, once known, for the queue */
-    var work = Promise.all([fetchMyBest(from), provenBest(from)])
+    var work = Promise.all([fetchMyBest(from, mode), provenBest(from, mode)])
       .then(function(res){
         var board = res[0], own = res[1];
         if (!own) return {score: null, unproven: !!board};
         known = own;
         if (from === '无名旅人')
-          return copyInherited(from, to, own, true);
+          return copyInherited(from, to, own, true, false, mode);
         if (!board)
           /* The proven run never landed on the board; put it
              under the new name. No old rows, nothing to alias. */
-          return copyInherited(from, to, own, false, true);
+          return copyInherited(from, to, own, false, true, mode);
         /* Move only rows up to the proven score: anything above
            it under the old name is not this device's to take. */
-        return patchRename(from, to, own.score).then(function(moved){
+        return patchRename(from, to, own.score, mode).then(function(moved){
           if (moved > 0){
-            removeAlias(from);
+            removeAlias(from, mode);
             /* The proven best itself may not be a stored row
                (its submission never landed); make sure the new
                name holds it. */
             return copyInherited(from, to, own, false, true)
               .then(function(){ return {score: own.score, moved: true}; });
           }
-          return copyInherited(from, to, own, false);
+          return copyInherited(from, to, own, false, false, mode);
         }, function(){
-          return copyInherited(from, to, own, false);
+          return copyInherited(from, to, own, false, false, mode);
         });
       });
     return work.then(function(result){
-      removePending(from);
+      removePending(from, mode);
       finalizeRename(from, to,
-                     result && result.score !== null && known ? known : null);
+                     result && result.score !== null && known ? known : null,
+                     mode);
       return result;
     }, function(err){
-      var entry = {from: from, exact: from === '无名旅人'};
+      var entry = {from: from, exact: from === '无名旅人',
+                   mode: lbMode(mode)};
       if (known){ entry.score = known.score; entry.survival = known.survival; }
       addPending(entry);
       throw err;
     });
   }
+  /* Rename moves both boards. One board failing (e.g. the super
+     board before its mode column exists) stays queued for retry
+     and does not undo the board that landed. */
+  function migrateBoth(from, to){
+    var out = {score: null, scores: {}, unproven: false}, failures = 0;
+    function step(mode){
+      return migrateOne(from, to, mode).then(function(r){
+        if (r && r.score !== null && r.score !== undefined){
+          out.scores[mode] = r.score;
+          if (out.score === null || r.score > out.score) out.score = r.score;
+        }
+        if (r && r.unproven) out.unproven = true;
+      }, function(){ failures++; });
+    }
+    return step('classic').then(function(){ return step('super'); })
+      .then(function(){
+        if (failures === 2) throw new Error('lb migrate');
+        if (out.score !== null) out.unproven = false;
+        return out;
+      });
+  }
   /* Retry a queued transfer. When the inherited best is already
      known, the move stays capped at that score; otherwise the
      whole transfer runs again against the current name. */
   function migratePending(entry, to){
-    if (entry.from === to){ removePending(entry.from); return Promise.resolve(); }
+    var mode = lbMode(entry.mode);
+    if (entry.from === to){ removePending(entry.from, mode); return Promise.resolve(); }
     if (!isFinite(entry.score))
-      return migrateOne(entry.from, to).then(function(){}, function(){});
+      return migrateOne(entry.from, to, mode).then(function(){}, function(){});
     var own = {score: Number(entry.score) || 0,
                survival: Number(entry.survival) || 0};
     var work = entry.exact
-      ? copyInherited(entry.from, to, own, true)
-      : patchRename(entry.from, to, own.score).then(function(moved){
-          if (moved > 0){ removeAlias(entry.from); return {score: own.score}; }
-          return copyInherited(entry.from, to, own, false);
+      ? copyInherited(entry.from, to, own, true, false, mode)
+      : patchRename(entry.from, to, own.score, mode).then(function(moved){
+          if (moved > 0){ removeAlias(entry.from, mode); return {score: own.score}; }
+          return copyInherited(entry.from, to, own, false, false, mode);
         }, function(){
-          return copyInherited(entry.from, to, own, false);
+          return copyInherited(entry.from, to, own, false, false, mode);
         });
     return work.then(function(){
-      removePending(entry.from);
-      finalizeRename(entry.from, to, own);
+      removePending(entry.from, mode);
+      finalizeRename(entry.from, to, own, mode);
     }, function(){ /* stays queued for the next visit */ });
   }
   /* One retry per session for aliases whose old rows may still be
@@ -2074,14 +2259,14 @@ var SnowPulse = (function () {
      is left, or drop the alias when the old name is gone or has
      been reused past the inherited score. */
   function retryAlias(alias, to){
-    return fetchMyBest(alias.from).then(function(best){
+    return fetchMyBest(alias.from, alias.mode).then(function(best){
       if (!best || (Number(best.score) || 0) > alias.score){
-        removeAlias(alias.from);
+        removeAlias(alias.from, alias.mode);
         return null;
       }
-      return patchRename(alias.from, to, alias.score)
+      return patchRename(alias.from, to, alias.score, alias.mode)
         .then(function(moved){
-          if (moved > 0) removeAlias(alias.from);
+          if (moved > 0) removeAlias(alias.from, alias.mode);
         }, function(){});
     }, function(){});
   }
@@ -2115,12 +2300,14 @@ var SnowPulse = (function () {
     container.appendChild(d);
   }
   /* rows built with textContent only: nicknames are other people's input */
-  function renderLb(container,rows,me){
+  function renderLb(container,rows,me,mode){
     container.textContent='';
     if(!Array.isArray(rows)||!rows.length){
-      lbStatus(container,'雪地上还没有足迹，等你来留名。');return;
+      lbStatus(container, lbMode(mode)==='super'
+        ? '超能榜还空着，等你来留名。'
+        : '雪地上还没有足迹，等你来留名。');return;
     }
-    var top=dedupeLb(rows),mine=-1;
+    var top=dedupeLb(rows,mode),mine=-1;
     /* The board holds one row per nickname — that name's best — so
        the row carrying my name is mine whether this run set it or
        an earlier, better run did. */
@@ -2153,7 +2340,7 @@ var SnowPulse = (function () {
     if(mine>=0){
       var boardScore=Number(top[mine].score)||0;
       var gap=mine>0?Number(top[mine-1].score)-boardScore:0;
-      var result=mine===0?'登顶雪夜荣誉榜':gap>0?'距上一名还差 '+gap+' 分':'与上一名同分';
+      var result=mine===0?'登顶'+lbModeLabel(mode)+'榜':gap>0?'距上一名还差 '+gap+' 分':'与上一名同分';
       note.textContent=notBest
         ? '你这局 '+me.score+' 分，没超过你的最高 '+me.bestScore+' 分，榜上保留最高分 · 第 '+(mine+1)+' 名'
         : '本局第 '+(mine+1)+' 名 · '+result;
@@ -2170,10 +2357,16 @@ var SnowPulse = (function () {
   function renderPosterLb(){
     var list = document.getElementById('posterLbList');
     var nickEl = document.getElementById('posterLbNick');
+    var titleEl = document.getElementById('posterLbTitle');
     if (!list) return;
+    var mode = posterLbState.me ? posterLbState.me.mode : 'classic';
+    if (titleEl) titleEl.innerHTML =
+      lbModeLabel(mode) + '模式 · 雪夜荣誉榜 <em>TOP 10</em>';
     if(nickEl)nickEl.textContent='我 · '+(posterLbState.me?posterLbState.me.nickname:currentNick());
     if (posterLbState.status === 'ok')
-      renderLb(list, posterLbState.rows, posterLbState.me);
+      renderLb(list, posterLbState.rows, posterLbState.me, mode);
+    else if (posterLbState.status === 'pending')
+      lbStatus(list, '超能排行榜即将开启，这局成绩先记在本机。');
     else if (posterLbState.status === 'err')
       lbStatus(list, '排行榜暂时连不上');
     else
@@ -2183,6 +2376,7 @@ var SnowPulse = (function () {
     if (!r || r.submitted) return;
     r.submitted = true;
     var me = {nickname: currentNick(), score: r.score,
+              mode: lbMode(r.gameMode),
               survival: Math.round(r.survival * 10) / 10};
     posterLbState = {status: 'loading', rows: null, me: me};
     renderPosterLb();
@@ -2190,7 +2384,7 @@ var SnowPulse = (function () {
     function insertScore(){
       me.isBest = true; me.bestScore = me.score;
       /* send only the table's columns, not the local bookkeeping */
-      return insertRow(me.nickname, me.score, me.survival);
+      return insertRow(me.nickname, me.score, me.survival, me.mode);
     }
     /* Same nickname keeps only its highest score: check the name's
        existing best first and skip the insert when this run does
@@ -2200,7 +2394,7 @@ var SnowPulse = (function () {
        transfer settles first, so the check sees the inherited
        best under the new name. */
     ensureMigrations()
-      .then(function(){ return fetchMyBest(me.nickname); })
+      .then(function(){ return fetchMyBest(me.nickname, me.mode); })
       .then(function(best){
         if (best && me.score <= (Number(best.score) || 0)){
           me.isBest = false;
@@ -2208,16 +2402,20 @@ var SnowPulse = (function () {
           return null;
         }
         return insertScore();
-      }, function(){ return insertScore(); })
-      .then(function(){ return fetchTop(); })
+      }, function(e){
+        if (isSchemaErr(e) && me.mode === 'super') throw e;
+        return insertScore();
+      })
+      .then(function(){ return fetchTop(me.mode); })
       .then(function(rows){
         if(posterLbState.me!==me)return;
         posterLbState = {status: 'ok', rows: rows, me: me};
         renderPosterLb();
       })
-      .catch(function(){
+      .catch(function(e){
         if(posterLbState.me!==me)return;
-        posterLbState = {status: 'err', rows: null, me: me};
+        posterLbState = {status: (isSchemaErr(e) && me.mode === 'super')
+                           ? 'pending' : 'err', rows: null, me: me};
         renderPosterLb();
       });
   }
@@ -2260,7 +2458,7 @@ var SnowPulse = (function () {
       nickSaveBtn.textContent = '就用这个';
     }else{
       nickTitle.textContent = '换个名字';
-      nickHint.innerHTML = '原名字的最高分和排名会转到新名字下，<br>榜上只显示新名字。';
+      nickHint.innerHTML = '原名字在怀旧榜和超能榜的最高分与排名，<br>都会转到新名字下，榜上只显示新名字。';
       nickSaveBtn.textContent = '改名并继承排名';
     }
     if(!foyer.hidden)foyer.setAttribute('inert','');
@@ -2277,7 +2475,7 @@ var SnowPulse = (function () {
       posterLbState.me.nickname = currentNick();
       renderPosterLb();
       var meRef = posterLbState.me;
-      fetchTop().then(function(rows){
+      fetchTop(meRef.mode).then(function(rows){
         if (posterLbState.me !== meRef) return;
         posterLbState = {status:'ok', rows:rows, me:meRef};
         renderPosterLb();
@@ -2303,7 +2501,7 @@ var SnowPulse = (function () {
     nickSaveBtn.disabled = true;
     nickSkipBtn.disabled = true;
     nickStatus('正在把「' + old + '」的排名转到「' + name + '」…', true);
-    migrateOne(old, name).then(function(result){
+    migrateBoth(old, name).then(function(result){
       nickMigrating = false;
       if (result && result.unproven){
         nickStatus('已改名为「' + name + '」，但这台设备上没有「' + old +
@@ -2312,9 +2510,16 @@ var SnowPulse = (function () {
         nickSkipBtn.disabled = false;
         return;
       }
-      nickStatus(result && result.score !== null
-        ? '已改名为「' + name + '」，最高分 ' + result.score +
-          ' 分和排名已转到新名字下。'
+      var parts = [];
+      if (result && result.scores){
+        if (result.scores.classic !== undefined)
+          parts.push('怀旧榜 ' + result.scores.classic + ' 分');
+        if (result.scores.super !== undefined)
+          parts.push('超能榜 ' + result.scores.super + ' 分');
+      }
+      nickStatus(parts.length
+        ? '已改名为「' + name + '」，' + parts.join('、') +
+          ' 和排名已转到新名字下。'
         : '已改名为「' + name + '」。', true);
       setTimeout(function(){
         if (nickLayer.classList.contains('show')) closeNickLayer();
@@ -2345,19 +2550,44 @@ var SnowPulse = (function () {
     }
   }
   openCloudBoard44.token=0;
-  function openCloudBoard44(){
-    var token=++openCloudBoard44.token;
+  var lbBoardMode = 'super';
+  function loadCloudBoard44(mode){
+    lbBoardMode = lbMode(mode);
+    var myToken = ++openCloudBoard44.token;
     var list = document.getElementById('menuLbList');
+    document.getElementById('lbTabClassic')
+      .setAttribute('aria-selected', lbBoardMode === 'classic');
+    document.getElementById('lbTabSuper')
+      .setAttribute('aria-selected', lbBoardMode === 'super');
+    document.getElementById('lbLayerTitle').textContent =
+      lbModeLabel(lbBoardMode) + '模式 · 雪夜荣誉榜 · 前十';
+    lbStatus(list, '加载中…');
+    ensureMigrations()
+      .then(function(){ return fetchTop(lbBoardMode); })
+      .then(function(rows){
+        if (myToken === openCloudBoard44.token)
+          renderLb(list, rows, null, lbBoardMode);
+      })
+      .catch(function(e){
+        if (myToken === openCloudBoard44.token)
+          lbStatus(list, (isSchemaErr(e) && lbBoardMode === 'super')
+            ? '超能排行榜即将开启，先去怀旧榜看看。'
+            : '排行榜暂时连不上');
+      });
+  }
+  function openCloudBoard44(mode){
     if(!foyer.hidden)foyer.setAttribute('inert','');
     lbLayer.classList.add('show');
     document.getElementById('lbCloseBtn').focus({preventScroll:true});
-    lbStatus(list, '加载中…');
-    ensureMigrations()
-      .then(function(){ return fetchTop(); })
-      .then(function(rows){ if(token===openCloudBoard44.token)renderLb(list, rows, null); })
-      .catch(function(){ if(token===openCloudBoard44.token)lbStatus(list, '排行榜暂时连不上'); });
+    loadCloudBoard44(mode || (S && S.gameMode) || gameMode);
   }
-  document.getElementById('lbMenuBtn').addEventListener('click',openCloudBoard44);
+  document.getElementById('lbTabClassic').addEventListener('click',function(){
+    loadCloudBoard44('classic');
+  });
+  document.getElementById('lbTabSuper').addEventListener('click',function(){
+    loadCloudBoard44('super');
+  });
+  document.getElementById('lbMenuBtn').addEventListener('click',function(){ openCloudBoard44(); });
   document.getElementById('lbCloseBtn').addEventListener('click', function(){
     closeCloud44();
   });
@@ -6535,7 +6765,8 @@ var SnowPulse = (function () {
       return;
     }
     if(!foyer.hidden){
-      if(e.key==='Escape'&&!wardrobe.hidden)closeRole44();
+      if(e.key==='Escape'&&superIntro&&!superIntro.hidden)closeSuperIntro44();
+      else if(e.key==='Escape'&&!wardrobe.hidden)closeRole44();
       else if(!titleHit.hidden && (e.key==='Enter'||e.key===' ')){e.preventDefault();titleHit.click();}
       return;
     }
@@ -6959,7 +7190,8 @@ var SnowPulse = (function () {
         lastSurvival: +lastSurvival.toFixed(3),
         teachSeen: {ghost:!!teachSeen.ghost, statue:!!teachSeen.statue,
                     weather:!!teachSeen.weather,
-                    reburn:!!teachSeen.reburn},
+                    reburn:!!teachSeen.reburn,
+                    superIntro:!!teachSeen.superIntro},
         teachHint: S.teachHint && S.elapsed < S.teachHint.until
           ? S.teachHint.text : null,
         input: {current: inputTracker.current(),
@@ -7021,7 +7253,8 @@ var SnowPulse = (function () {
       var savedS = S, savedPrev = prevRoute;
       var savedBest = bestScore, savedBestTime = bestTime, out = {};
       var savedTeach = {ghost:!!teachSeen.ghost, statue:!!teachSeen.statue,
-        weather:!!teachSeen.weather};
+        weather:!!teachSeen.weather, warmth:!!teachSeen.warmth,
+        reburn:!!teachSeen.reburn, superIntro:!!teachSeen.superIntro};
       var savedLastSurvival = lastSurvival;
       inputGuardUntil = 0; clearHold();
       var seed = 987654321;
@@ -7936,8 +8169,34 @@ var SnowPulse = (function () {
   document.getElementById('modeClassic').addEventListener('click',function(){
     if(crossing)return; gameMode='classic'; startFromHall44();
   });
+  var superIntro=document.getElementById('superIntro');
+  function openSuperIntro44(){
+    superIntro.hidden=false;
+    frontMenu.setAttribute('inert','');
+    document.getElementById('introStart').focus({preventScroll:true});
+  }
+  function closeSuperIntro44(){
+    /* 返回选模式不算看过: 下次点超能还会再弹，确认开始才记 seen */
+    superIntro.hidden=true;
+    frontMenu.removeAttribute('inert');
+    document.getElementById('modeSuper').focus({preventScroll:true});
+  }
   document.getElementById('modeSuper').addEventListener('click',function(){
-    if(crossing)return; gameMode='super'; startFromHall44();
+    if(crossing)return;
+    gameMode='super';
+    /* 初次进超能先看技能球介绍，之后直接开局 */
+    if(!teachSeen.superIntro){ unlockAudio(); openSuperIntro44(); return; }
+    startFromHall44();
+  });
+  document.getElementById('introStart').addEventListener('click',function(){
+    teachSeen.superIntro=true; saveStore();
+    superIntro.hidden=true;
+    frontMenu.removeAttribute('inert');
+    gameMode='super'; startFromHall44();
+  });
+  document.getElementById('introBack').addEventListener('click',closeSuperIntro44);
+  superIntro.addEventListener('click',function(e){
+    if(e.target===superIntro)closeSuperIntro44();
   });
   document.getElementById('modeBack').addEventListener('click',function(){
     showMainMenu44(); enterGame.focus({preventScroll:true});
