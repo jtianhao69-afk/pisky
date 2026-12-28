@@ -740,6 +740,26 @@
     #overlay{padding-bottom:calc(var(--pad-bottom) + 44px)}
     .front-teach{font-size:12.5px;margin-top:8px;line-height:1.5}
   }
+  /* V4.8: 开始游戏后先选模式。怀旧=无技能球无回燃，超能=V4.7全机制。 */
+  #modeMenu{width:min(84%,330px);margin:auto;display:grid;gap:clamp(8px,1.38vh,14px)}
+  #modeMenu .mode-title{margin:0 0 2px;color:#ffedbe;font-size:15px;font-weight:900;
+    letter-spacing:.34em;text-indent:.34em;text-shadow:0 2px 2px #0b1025}
+  .mode-btn{flex-direction:column;gap:3px;padding:10px 14px;
+    min-height:clamp(64px,10vh,84px);letter-spacing:.08em}
+  .mode-btn .mode-name{font-size:clamp(19px,2.6vh,24px);font-weight:900;line-height:1.15}
+  .mode-btn .mode-desc{font-size:12.5px;font-weight:700;line-height:1.45;
+    letter-spacing:.03em;opacity:.88}
+  .mode-btn.classic{background:#3d4a6b;box-shadow:inset 0 2px #a9bcd8,inset 0 -4px #232f4a}
+  .mode-btn.super{background:#ffda84;color:#342549;
+    box-shadow:inset 0 3px #fff0b2,inset 0 -5px #d5904c}
+  .mode-btn.super .mode-desc{color:#6b4a1f;opacity:1}
+  #modeBack{min-height:clamp(40px,6vh,52px);font-size:15px}
+  @media(max-height:600px){
+    .mode-btn{min-height:58px;padding:7px 12px}
+    .mode-btn .mode-name{font-size:18px}
+    .mode-btn .mode-desc{font-size:11.5px}
+    #modeBack{min-height:38px}
+  }
 </style>
 </head>
 <body>
@@ -751,13 +771,25 @@
       <span><i></i>轻触屏幕进入<i></i></span>
     </button>
     <div id="frontMenu" hidden>
-      <nav aria-label="主菜单">
+      <nav id="mainNav" aria-label="主菜单">
         <button id="enterGame" class="trail-btn launch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5z"/></svg>开始游戏</button>
         <button id="frontRanks" class="trail-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v2h5v6h-2v2h-4v2h-3v4h4v3H6v-3h4v-4H7v-2H3v-2H1V4h5zm0 4H3v3h3zm12 0v3h3V6z" fill-rule="evenodd"/></svg>排行榜</button>
         <button id="frontWardrobe" class="trail-btn" type="button" hidden aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v2h2v8h-2v2H7v-2H5V4h2zm-1 14h12v2h3v4H3v-4h3zM8 7v3h2V7zm6 0v3h2V7z" fill-rule="evenodd"/></svg>角色选择</button>
       </nav>
-      <p class="front-teach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V4.7 <b>✦</b> 开发人员：小李子</footer>
+      <div id="modeMenu" hidden role="group" aria-label="选择模式">
+        <p class="mode-title">选择模式</p>
+        <button id="modeClassic" class="trail-btn mode-btn classic" type="button">
+          <span class="mode-name">怀旧模式</span>
+          <span class="mode-desc">经典雪夜 · 没有技能球 · 没有回燃火焰<br>只靠走位躲开过去的自己</span>
+        </button>
+        <button id="modeSuper" class="trail-btn mode-btn super" type="button">
+          <span class="mode-name">超能模式</span>
+          <span class="mode-desc">开局就有技能球 + 回燃火焰，不用等解锁<br>特效音效拉满，爽感优先</span>
+        </button>
+        <button id="modeBack" class="trail-btn" type="button">返回</button>
+      </div>
+      <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
+      <footer>V4.8 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -835,24 +867,27 @@
     <button class="menu-item" id="challengeMenuBtn" type="button" role="menuitem">挑战上一局<span class="sub" id="challengeSub">完成一局后解锁</span></button>
     <button class="menu-item" id="lbMenuBtn" type="button" role="menuitem">排行榜<span class="sub">前十名</span></button>
     <button class="menu-item" id="nickMenuBtn" type="button" role="menuitem">我的昵称<span class="val" id="nickVal">无名旅人</span></button>
+    <div class="menu-item">当前模式<span class="val" id="gameModeVal">超能模式</span></div>
     <button class="menu-item" id="backToHall" type="button" role="menuitem">返回主菜单</button>
     <div class="menu-sep"></div>
     <div class="menu-item" id="bestBox" hidden>最佳成绩<span class="val"><b id="bestVal">0</b> 分 · <b id="bestTimeVal">0.0</b> 秒</span></div>
     <div class="menu-help">
       <div class="help-title">玩法说明</div>
+      <b id="helpModeLine">超能模式</b><span id="helpModeText">：技能球与回燃火焰都会出现，其余规则与怀旧模式相同。</span><br>
       <b>无尽模式</b>：不限时、不缩圈。过去的你会一个接一个加入，全部以原速复刻你的路线：<b>一号2.5秒后出发（延迟2.5秒）、二号12秒（延迟4.2秒）、三号26秒（延迟6.3秒）、四号45秒（延迟8.9秒）、五号70秒（延迟11.6秒）</b>，最多五个。出生前1秒，出生格有红环和编号牌预警；出生后0.5秒是虚影。70秒后整组延迟才缓慢缩短，一号最短压到1.5秒。<br>
       <b>石像</b>只有一号幽灵会蜕下，7/18/24/27秒先出现四座，之后周期新生，<b>碰到就死</b>；同屏上限随时间从4座涨到10座。蜕下前0.8秒它脚下有红色收缩环。每座石像活36–40秒后会风化：提前1.5秒出现冰裂纹预告，风化完成前仍碰不得。会把棋盘封死、或新造深死胡同的石像不会生成。<br>
       <b>光果统一 +20，全程只有一颗</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后它改为全棋盘散布、边边很少刷</b>，绕着边边跑等不到它。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
       <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
-      <b>回燃（1500分解锁）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣30分起、每次多扣10、最高60，不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。
-      <b>技能球</b>：38秒后棋盘上会偶尔出现菱形技能球（同屏最多一颗，不拿不扣分），踩到自动发动——<b>雪铃</b>接下来两颗光果各 +10；<b>牵星</b>6秒内隔一格自动收一颗光果；<b>月镜</b>5秒内显示最近分身的下两步；<b>霜羽</b>（1500分后出现）9秒内穿一次燃烧回燃免扣；<b>藏冬</b>把加分倒计时至少保留4秒并冻结5秒。<br>
+      <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
+      <span id="helpSkill"><b>技能球</b>：开局约9秒后棋盘上就会出现菱形技能球，之后约每18秒一颗（同屏最多一颗，不拿不扣分），踩到自动发动——<b>雪铃</b>接下来两颗光果各 +10；<b>牵星</b>6秒内隔一格自动收一颗光果；<b>月镜</b>5秒内显示最近分身的下两步；<b>霜羽</b>9秒内穿一次燃烧回燃免扣；<b>藏冬</b>把加分倒计时至少保留4秒并冻结5秒。</span><br>
+      滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<br>
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
         <span class="item"><span class="ghost-dot"></span>过去的你 · 最多5个</span>
         <span class="item"><span class="dot"></span>光果 +20 · 全程一颗 · 续加分</span>
         <span class="item"><span class="statue-dot"></span>石像碰到就死 · 会风化 · 最多10座</span>
-        <span class="item"><span class="flame-dot"></span>橙格回燃 · 1500分解锁 · 扣分不致命</span>
-        <span class="item">◆ 菱形技能球 · 38秒后出现 · 踩到自动发动</span>
+        <span class="item" id="legendReburn"><span class="flame-dot"></span>橙格回燃 · 开局就有 · 扣分不致命</span>
+        <span class="item" id="legendSkill">◆ 菱形技能球 · 开局约9秒出现 · 踩到自动发动</span>
       </div>
     </div>
   </div>
@@ -1575,7 +1610,7 @@ var SnowPulse = (function () {
         S.warmthMax = warmthMaxAt(t); S.warmth = S.warmthMax;
       }
       /* 藏冬: scoring continues, countdown frozen (no idle drain) */
-      if (S.pulseFreezeUntil && t < S.pulseFreezeUntil){
+      if (isSuperMode() && S.pulseFreezeUntil && t < S.pulseFreezeUntil){
         var frozen = Math.min(left, S.pulseFreezeUntil - t);
         S.scoreTime += frozen; t += frozen; left -= frozen;
       }
@@ -2334,6 +2369,17 @@ var SnowPulse = (function () {
   ensureMigrations();
 
   var S = null;
+  /* V4.8 双模式: 'classic' 怀旧(无技能球/无回燃) / 'super' 超能
+     (V4.7 全机制)。gameMode 是菜单选定的模式，reset 时快照进
+     S.gameMode，本局内不变；再逃一次/重新开始/挑战上一局都沿用
+     同一模式，回主菜单再点开始游戏可重选。S 无 gameMode 时
+     (旧测试夹具)按超能处理，保持原行为。 */
+  var gameMode = 'super';
+  function isSuperMode(){ return !S || S.gameMode !== 'classic'; }
+  function gameModeName(m){
+    return (m || (S && S.gameMode) || gameMode) === 'classic'
+      ? '怀旧模式' : '超能模式';
+  }
   var boardW = 320, boardH = 411, dpr = 1;
   var cellW = 46, cellH = 46; /* cells stretch with the screen; bodies stay round via the unit cell */
   var shake = 0, lastFrame = performance.now();
@@ -2603,7 +2649,8 @@ var SnowPulse = (function () {
     previewTextEl.textContent = ''; previewTextEl.style.opacity = '0';
     pauseOverlayEl.classList.remove('show');
     S = {
-      mode: mode, phase: 'idle', elapsed: 0, pendingDir: null, pendingAt: -9,
+      mode: mode, gameMode: gameMode, phase: 'idle', elapsed: 0,
+      pendingDir: null, pendingAt: -9,
       teachHint: null, teachTrail: null,
       footprints: [{x:START.x, y:START.y, t:0}],
       preview: {startedAt: performance.now(), dur: REDUCED ? 4000 : 3200, done: false},
@@ -2629,7 +2676,8 @@ var SnowPulse = (function () {
       lights: 0, lightRelocations: 0,
       scoreTime: 0, warmth: WARMTH_EARLY, warmthMax: WARMTH_EARLY,
       warmthEmptyShown: false,
-      reburnUnlocked: false, reburnCells: [], reburnCooldownUntil: -9,
+      reburnUnlocked: gameMode !== 'classic', /* 超能开局就有回燃 */
+      reburnCells: [], reburnCooldownUntil: -9,
       reburnHits: 0, reburnPenalty: 0, reburnRefund: 0, reburnDebt: 0,
       reburnRushShown: false,
       reburnTrail: [{t:0, x:START.x, y:START.y}],
@@ -2674,7 +2722,24 @@ var SnowPulse = (function () {
     document.getElementById('shareLayer').classList.remove('show');
     hintEl.textContent = (mode === 'challenge')
       ? '上一局的你，会一个接一个加入追杀'
-      : '收集光果，逃过一个又一个过去';
+      : gameMode === 'classic'
+        ? '怀旧模式 · 收集光果，逃过一个又一个过去'
+        : '超能模式 · 收集光果，逃过一个又一个过去';
+    /* 玩法说明与菜单只展示本模式真有的机制 */
+    var superOn = gameMode !== 'classic';
+    var gmVal = document.getElementById('gameModeVal');
+    if (gmVal) gmVal.textContent = gameModeName(gameMode);
+    var helpMode = document.getElementById('helpModeLine');
+    if (helpMode) helpMode.textContent = gameModeName(gameMode);
+    var helpModeText = document.getElementById('helpModeText');
+    if (helpModeText) helpModeText.textContent = superOn
+      ? '：技能球与回燃火焰都会出现，其余规则与怀旧模式相同。'
+      : '：没有技能球，也没有回燃火焰，其余规则与超能模式相同。';
+    ['helpReburn', 'helpSkill', 'legendReburn', 'legendSkill']
+      .forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) el.hidden = !superOn;
+      });
     hintEl.classList.toggle('danger', mode === 'challenge');
     hudCache = {time:'', score:-1, best:-1, hint:hintEl.textContent,
                 warmth:'', prog:'', progShow:null};
@@ -3884,27 +3949,29 @@ var SnowPulse = (function () {
     ensureBeans(true); /* the next bean waits far / scattered */
   }
 
-  /* ===== 回燃: 1500分后，重复旧路线会点燃前方旧脚印 =====
+  /* ===== 回燃: 超能模式开局就有，重复旧路线点燃前方旧脚印 =====
      Orange = score penalty, never lethal, never slows you (red is
      the only lethal colour). Re-traversing a route segment from
      >=5s ago warns the cell 2-3 steps ahead along that old route
      for 1.2s, then it burns for 4s: rush through during the warning
      for free, reroute around it, wait it out, or cross the flame
-     and pay 30 (+10 per hit, cap 60). Half of what you paid comes
+     and pay 10 early, more as the score grows (cap 60). Half of
+     what you paid comes
      back on the next bean. Standing on the cell as it ignites is
      free (penalty is entry-only); a cell only ever charges once;
      flames never spawn on / charge on the bean cell. */
-  var REBURN_UNLOCK = 1500, REBURN_WARN = 1.2, REBURN_BURN = 4,
+  var REBURN_WARN = 1.2, REBURN_BURN = 4,
       REBURN_COOLDOWN = 4, REBURN_CAP = 3, REBURN_OLD = 5;
   function reburnCells(){
     if (!S.reburnCells) S.reburnCells = [];
     return S.reburnCells;
   }
   function checkReburnUnlock(){
+    if (!isSuperMode()) return false; /* 怀旧模式没有回燃 */
     if (!S || S.phase !== 'playing' || S.reburnUnlocked) return false;
-    if (liveScore() < REBURN_UNLOCK) return false;
+    /* 超能开局即解锁(reset 已置位);这里只兜底旧状态,不等分数 */
     S.reburnUnlocked = true;
-    showBanner('回燃解锁 · <span class="hot">橙格扣分不致命</span>', 'small', true);
+    showBanner('回燃已燃起 · <span class="hot">橙格扣分不致命</span>', 'small', true);
     teachOnce('reburn', '重复旧路线，前方橙格会燃：抢穿或改道');
     pulseCue('milestone'); vibrate([30, 40, 30]);
     return true;
@@ -3933,6 +4000,7 @@ var SnowPulse = (function () {
      is the player re-walking a segment from >=5s ago (either
      direction)? If so, warn the old route's cell ahead of them. */
   function maybeSpawnReburn(nx, ny){
+    if (!isSuperMode()) return false;
     if (!S || S.phase !== 'playing' || !S.reburnUnlocked) return false;
     if (S.elapsed < (S.reburnCooldownUntil || -9)) return false;
     if (reburnCells().length >= REBURN_CAP) return false;
@@ -3951,7 +4019,9 @@ var SnowPulse = (function () {
         var ahead = trail[i + dir * k];
         if (!ahead) break;
         if (!reburnTargetOk(ahead.x, ahead.y)) continue;
-        var penalty = Math.min(60, 30 + 10 * (S.reburnHits || 0));
+        /* 早期分数低,扣得轻;分数涨上去才扣到 30 起 */
+        var base = liveScore() < 500 ? 10 : liveScore() < 1000 ? 20 : 30;
+        var penalty = Math.min(60, base + 10 * (S.reburnHits || 0));
         var cell = {x:ahead.x, y:ahead.y, state:'warn',
           warnUntil:S.elapsed + REBURN_WARN, burnUntil:0,
           penalty:penalty, spent:false, fx:null};
@@ -3962,6 +4032,7 @@ var SnowPulse = (function () {
           text:'回燃 · -' + penalty, born:performance.now(),
           scale:0.95, color:'#F2A65A'});
         sfx.reburnWarn();
+        teachOnce('reburn', '重复旧路线，前方橙格会燃：抢穿或改道');
         return true;
       }
       return false; /* repeating, but no fair cell ahead this step */
@@ -3988,6 +4059,7 @@ var SnowPulse = (function () {
     return c.fx;
   }
   function updateReburn(){
+    if (!isSuperMode()) return;
     if (!S || !S.reburnCells || !S.reburnCells.length) return;
     S.reburnCells = S.reburnCells.filter(function(c){
       if (c.state === 'warn' && S.elapsed >= c.warnUntil){
@@ -4004,6 +4076,7 @@ var SnowPulse = (function () {
   }
   /* Entry-only charge. Warning cell = free rush-through. */
   function enterReburnCell(nx, ny){
+    if (!isSuperMode()) return 0;
     var c = reburnCellAt(nx, ny);
     if (!c || c.spent) return 0;
     if ((S.beans || []).some(function(b){ return b.x === nx && b.y === ny; }))
@@ -4045,6 +4118,7 @@ var SnowPulse = (function () {
     return c.penalty;
   }
   function drawReburn(now, cell){
+    if (!isSuperMode()) return;
     var cells = (S && S.reburnCells) || [];
     var quietFx = REDUCED || (S.particles || []).length > 20;
     cells.forEach(function(c){
@@ -4094,12 +4168,12 @@ var SnowPulse = (function () {
     });
   }
 
-  /* ===== 技能球 (SnowPulse orb, V4.7) =====
+  /* ===== 技能球 (SnowPulse orb, V4.7; V4.8 超能开局早期就有) =====
      Five orbs, auto-cast on pickup, at most one on board.
-     First ~38s fixed 雪铃; then a deterministic 20-cycle
-     (pre-1500: 雪铃35/牵星25/月镜25/霜羽0/藏冬15;
-      post-1500: 25/20/20/20/15), attempt every ~22s
-     (~18s after 1500 peak). No relay （极光接力） this round.
+     First ~9s fixed 雪铃; then a deterministic 20-cycle
+     (雪铃25/牵星20/月镜20/霜羽20/藏冬15, 霜羽开局就在池里,
+      因为回燃开局就有), attempt every ~18s.
+     No relay （极光接力） this round.
      Skills never touch clone/statue collision or spawn,
      and never write player history. */
   var PULSE_BAG_PRE = [0,1,2,0,4,1,0,2,1,0,4,2,0,1,2,0,4,1,2,0];
@@ -4109,7 +4183,7 @@ var SnowPulse = (function () {
     '加分倒计时至少保留4秒并冻结5秒'];
   function initPulse(){
     if (!S) return null;
-    S.pulse = {orb:SnowPulse.orb(), next:38, seq:0, ready:false,
+    S.pulse = {orb:SnowPulse.orb(), next:9, seq:0, ready:false,
       peak:0, info:'', infoUntil:-9, collected:0, spawned:0,
       suppressEnd:false};
     if (S.skillBonus === undefined) S.skillBonus = 0;
@@ -4122,6 +4196,7 @@ var SnowPulse = (function () {
     return S.pulse;
   }
   function pulseActive(kind){
+    if (!isSuperMode()) return false; /* 怀旧模式没有技能球 */
     if (!S || !S.pulse) return false;
     var o = S.pulse.orb.o;
     return o.state === 'active' && o.kind === kind && o.uses > 0 &&
@@ -4138,8 +4213,9 @@ var SnowPulse = (function () {
     hudCache.hint = '';
   }
   function findOrb(){
+    if (!isSuperMode()) return false;
     var p = ensurePulse(), t = S.elapsed, o = p.orb.o;
-    if (t < 38 || t < p.next || o.state !== 'idle') return false;
+    if (t < 9 || t < p.next || o.state !== 'idle') return false;
     if (t - (S.lastMajorAt === undefined ? -9 : S.lastMajorAt) < 1 ||
         nextMajorIn() < 1.35 || nextSpawnWarning() ||
         statueWarnActive()) return false; /* retry next tick */
@@ -4171,16 +4247,14 @@ var SnowPulse = (function () {
         pick = pool[j]; break;
       }
     if (!pick){ p.next = t + 1; return false; }
-    var post = p.peak >= 1500 || S.reburnUnlocked;
-    var kind = first ? 0
-      : (post ? PULSE_BAG_POST : PULSE_BAG_PRE)[p.seq % 20];
-    if (kind === 3 && !post) kind = 0; /* 霜羽 only after 1500 */
+    var kind = first ? 0 : PULSE_BAG_POST[p.seq % 20];
     if (!p.orb.spawn(kind, pick.x, pick.y, t * 1000, 8100)) return false;
-    p.next = t + (post ? 18 : 22);
+    p.next = t + 18;
     p.seq++; p.spawned++; p.ready = false;
     return true;
   }
   function takePulse(){
+    if (!isSuperMode()) return null;
     var p = ensurePulse(); if (!p) return null;
     var t = S.elapsed, o = p.orb.o;
     var def = p.orb.take(t * 1000, S.player.x, S.player.y);
@@ -4220,6 +4294,7 @@ var SnowPulse = (function () {
     return true;
   }
   function updatePulse(){
+    if (!isSuperMode()) return;
     if (!S || S.phase !== 'playing') return;
     var p = ensurePulse(), t = S.elapsed, T = t * 1000, o = p.orb.o;
     var score = liveScore();
@@ -4253,6 +4328,7 @@ var SnowPulse = (function () {
     findOrb();
   }
   function pulseHintText(){
+    if (!isSuperMode()) return '';
     if (!S || !S.pulse || S.phase !== 'playing') return '';
     var p = S.pulse, o = p.orb.o, t = S.elapsed;
     if (t < p.infoUntil) return p.info;
@@ -4266,6 +4342,7 @@ var SnowPulse = (function () {
     return '';
   }
   function drawPulse(cell){
+    if (!isSuperMode()) return;
     if (!S || !S.pulse || S.phase !== 'playing') return;
     var p = S.pulse, o = p.orb.o, T = S.elapsed * 1000;
     var quiet = REDUCED || (S.particles || []).length > 20 ||
@@ -4434,7 +4511,8 @@ var SnowPulse = (function () {
       beanScore: S.beanScore || (S.lights || 0) * 20,
       scoreTime: scoreSeconds(),
       warmthLeft: Math.max(0, S.warmth || 0),
-      score: score, mode: S.mode, achieve: S.achieve || '',       newRecord: score > bestScore && bestScore > 0,
+      score: score, mode: S.mode, gameMode: S.gameMode || gameMode,
+      achieve: S.achieve || '',       newRecord: score > bestScore && bestScore > 0,
       newBestTime: survival > bestTime && bestTime > 0,
       /* actual replay delay of the killer at the moment of contact */
       killerDelay: killer && !killer.isStatue
@@ -4511,7 +4589,8 @@ var SnowPulse = (function () {
     document.getElementById('posterResult').textContent =
       r.newBestTime ? '刷新生存纪录' : r.newRecord ? '刷新得分纪录' :
       r.prevSurvival>0 ? '上局 '+r.prevSurvival.toFixed(1)+' 秒' : '光果 +'+r.beanScore+' 分';
-    document.getElementById('posterTitle').textContent = '称号 · ' + r.title;
+    document.getElementById('posterTitle').textContent =
+      gameModeName(r.gameMode) + ' · 称号 · ' + r.title;
     document.getElementById('statTime').textContent = r.survival.toFixed(1);
     document.getElementById('statScore').textContent = String(r.score);
     document.getElementById('statLights').textContent = String(r.lights);
@@ -4630,7 +4709,7 @@ var SnowPulse = (function () {
     g.fillStyle = '#F2CA70';
     g.fillText('秒', W / 2 - 34 + twNum / 2 + 44, 752);
     /* title badge */
-    var badge = '称号 · ' + r.title;
+    var badge = gameModeName(r.gameMode) + ' · 称号 · ' + r.title;
     g.font = '900 36px sans-serif';
     var bw = g.measureText(badge).width + 56;
     g.fillStyle = '#0B1120'; g.fillRect(W / 2 - bw / 2 + 5, 818 + 5, bw, 62);
@@ -6764,7 +6843,8 @@ var SnowPulse = (function () {
   window.__pastSelfGame = {
     getState: function(){
       return {
-        phase: S.phase, mode: S.mode, elapsed: +S.elapsed.toFixed(3),
+        phase: S.phase, mode: S.mode, gameMode: S.gameMode || 'super',
+        elapsed: +S.elapsed.toFixed(3),
         player: {x:S.player.x, y:S.player.y},
         light: S.light ? {x:S.light.x, y:S.light.y} : null,
         beans: (S.beans || []).map(function(b){
@@ -7430,16 +7510,15 @@ var SnowPulse = (function () {
       accrueScore(50, 5);
       out.warmthIdleDoubleDrain = Math.abs(S.warmth) < 1e-9 &&
         Math.abs(S.scoreTime - 43) < 1e-9;
-      /* --- 回燃: unlock at 1500 (V4.7), repeat warns ahead, warn
-         is free, burning charges 30..60 entry-only, bean refunds
-         half --- */
+      /* --- 回燃: 超能开局就有(V4.8,不等1500), repeat warns
+         ahead, warn is free, burning charges entry-only (10 early,
+         30+ once the score is up, cap 60), bean refunds half --- */
       fakeState(farRoute(40), {x:1, y:4});
       S.elapsed = 100; S.scoreTime = 149; S.lights = 0;
-      out.reburnLockedBelow1500 = !checkReburnUnlock() &&
-        !S.reburnUnlocked;
-      S.scoreTime = 150;
-      out.reburnUnlocksAt1500 = checkReburnUnlock() &&
+      S.reburnUnlocked = false;
+      out.reburnUnlocksEarly = checkReburnUnlock() &&
         S.reburnUnlocked;
+      S.scoreTime = 150;
       /* old route along row 4 at t=80..84; player re-walks it at
          t=100 stepping 2,4 -> 3,4, so 5,4 (2 ahead) must warn */
       S.reburnTrail = [{t:80,x:1,y:4},{t:81,x:2,y:4},{t:82,x:3,y:4},
@@ -7470,8 +7549,8 @@ var SnowPulse = (function () {
       S.reburnCooldownUntil = -9; S.reburnCells = [];
       S.player.px = 3; S.player.py = 3;
       out.reburnCrossingNoTrigger = !maybeSpawnReburn(3, 4);
-      /* --- 技能球 V4.7: 雪铃 +10x2, 藏冬 freeze, 霜羽 free crossing,
-         牵星 remote, feather gated pre-1500 --- */
+      /* --- 技能球: 雪铃 +10x2, 藏冬 freeze, 霜羽 free crossing,
+         牵星 remote; V4.8 首颗约9秒、霜羽开局在池 --- */
       fakeState(farRoute(60), {x:3, y:4});
       S.elapsed = 40; S.scoreTime = 40; S.warmth = 2; S.warmthMax = 8;
       S.player.lastMoveAt = 40;
@@ -7526,11 +7605,29 @@ var SnowPulse = (function () {
       takePulse();
       out.pulseStarRemote = tryStarRemote() && S.lights === 1 &&
         S.history.length === histLenPreStar && !pulseActive(1);
-      /* bags: feather absent pre-1500, present post; first is 雪铃 */
+      /* bag: 霜羽开局就在池里(回燃开局就有); first is 雪铃 */
       out.pulseBagFeatherGated =
         PULSE_BAG_PRE.indexOf(3) === -1 &&
         PULSE_BAG_POST.filter(function(k){ return k === 3; }).length === 4 &&
         PULSE_BAG_PRE.length === 20 && PULSE_BAG_POST.length === 20;
+      /* --- 双模式 V4.8: 怀旧无技能球无回燃，超能照常 --- */
+      S.gameMode = 'classic';
+      S.elapsed = 100; S.scoreTime = 200; S.reburnUnlocked = false;
+      S.reburnCells = [{x:4, y:4, state:'burn', warnUntil:99,
+        burnUntil:104, penalty:30, spent:false, fx:null}];
+      S.pulse.orb.spawn(0, 3, 4, 99300, 8100);
+      out.classicNoReburn = !checkReburnUnlock() && !S.reburnUnlocked &&
+        !maybeSpawnReburn(3, 4) && enterReburnCell(4, 4) === 0 &&
+        (S.reburnPenalty || 0) === 0;
+      out.classicNoSkill = !findOrb() && takePulse() === null &&
+        !pulseActive(0) && pulseHintText() === '' &&
+        S.pulse.collected === 4;
+      S.pulse.orb.o.state = 'idle'; S.reburnCells = [];
+      S.gameMode = 'super';
+      out.superReburnBack = checkReburnUnlock() && S.reburnUnlocked;
+      initPulse();
+      out.orbEarly = S.pulse.next === 9;
+      S.reburnUnlocked = false;
       S.elapsed = 29.9; S.milestoneShown = false;
       var pvM = S.elapsed;
       S.elapsed = 30.05;
@@ -7798,10 +7895,22 @@ var SnowPulse = (function () {
       if(flag)el.setAttribute('inert','');else el.removeAttribute('inert');
     });
   }
+  var mainNav=document.getElementById('mainNav'),
+      modeMenu=document.getElementById('modeMenu'),
+      frontTeach=document.getElementById('frontTeach');
+  function showMainMenu44(){
+    modeMenu.hidden=true; mainNav.hidden=false; frontTeach.hidden=false;
+  }
+  function showModeMenu44(){
+    mainNav.hidden=true; frontTeach.hidden=true; modeMenu.hidden=false;
+    document.getElementById(gameMode==='classic'?'modeClassic':'modeSuper')
+      .focus({preventScroll:true});
+  }
   function showHall44(){
     titleHit.hidden=true;
     foyer.classList.add('hall');
     frontMenu.hidden=false;
+    showMainMenu44();
   }
   function returnHome44(){
     closeMenu();reset('normal');clearHold();
@@ -7819,9 +7928,19 @@ var SnowPulse = (function () {
   });
   enterGame.addEventListener('click',function(){
     if(crossing || !wardrobe.hidden)return;
-    /* straight into the game: nickname is asked after the first
-       death, so a new player is playing within one tap */
-    startFromHall44();
+    /* 开始游戏先选模式: 怀旧(无技能/无回燃) / 超能(V4.7全机制)。
+       昵称仍是死后才问，新玩家两下进游戏。 */
+    unlockAudio();
+    showModeMenu44();
+  });
+  document.getElementById('modeClassic').addEventListener('click',function(){
+    if(crossing)return; gameMode='classic'; startFromHall44();
+  });
+  document.getElementById('modeSuper').addEventListener('click',function(){
+    if(crossing)return; gameMode='super'; startFromHall44();
+  });
+  document.getElementById('modeBack').addEventListener('click',function(){
+    showMainMenu44(); enterGame.focus({preventScroll:true});
   });
   function startFromHall44(){
     unlockAudio();
