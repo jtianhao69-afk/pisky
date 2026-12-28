@@ -730,6 +730,9 @@
   .hud-card.score-paused .val{color:#F08A96;animation:countJump .5s steps(2) infinite;display:inline-block}
   .hud-card.score-paused .lab{color:#F2B6BC}
   .hud-card.score-paused .dot{display:none}
+  /* V5.1 冰火: 最佳卡换成一号领先步数, 快被追上变红 */
+  .hud-card.lead-danger{border-color:var(--accent);background:#2A1E2E}
+  .hud-card.lead-danger .val,.hud-card.lead-danger .lab,.hud-card.lead-danger .unit{color:#F08A96}
   #overlay{justify-content:center;
     padding-bottom:calc(var(--pad-bottom) + clamp(64px,13vh,140px))}
   #finishCard{flex:0 1 auto;min-height:0;max-height:100%}
@@ -853,7 +856,7 @@
         </button>
         <button id="modeFrostfire" class="trail-btn mode-btn frostfire" type="button">
           <span class="mode-name">冰火两重天</span>
-          <span class="mode-desc">怀旧规则 + 冰火铺满棋盘，别在一个格子待太久<br>火格久站指数扣分 · 冰格久站积雪减速 · 独立冰火榜</span>
+          <span class="mode-desc">过去不会等你：8秒后一号沿脚印追上来<br>火格久站扣分 · 冰格积雪减速 · 独立冰火榜</span>
         </button>
         <button id="modeSuper" class="trail-btn mode-btn super" type="button">
           <span class="mode-name">超能模式</span>
@@ -862,7 +865,7 @@
         <button id="modeBack" class="trail-btn" type="button">返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.0 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.1 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -915,7 +918,7 @@
     <div id="frostIntro" hidden role="dialog" aria-modal="true" aria-labelledby="frostIntroTitle">
       <div class="intro-card">
         <h2 id="frostIntroTitle">冰火两重天</h2>
-        <p class="intro-sub">怀旧规则不变：没有技能球，没有回燃<br>只是棋盘铺满冰和火——慢慢走，反而更危险</p>
+        <p class="intro-sub">没有技能球，没有回燃，棋盘铺满冰和火<br><b>过去不会等你</b>：8秒后一号不再陪你停顿，沿脚印一步步追上来</p>
         <ul class="intro-list">
           <li style="--c:#ffb27a;--d:#a34a24">
             <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 10a4 4 0 0 0 8 0c0-2-1-3-2-5 2 1 4 3 4 6a6 6 0 0 1-12 0c0-5 5-7 6-11z"/></svg></span>
@@ -925,7 +928,7 @@
           <li style="--c:#bfe9f7;--d:#2e6d8f">
             <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18" stroke="#fffaff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span>
             <span class="orb-name">冰格</span>
-            <span class="orb-desc">久站<b>积雪减速</b>，步速 130 → 220ms；一直前进能甩掉雪</span>
+            <span class="orb-desc">久站<b>积雪减速</b>，步速 130 → 190ms；一直前进能甩掉雪</span>
           </li>
           <li style="--c:#9adcd6;--d:#35718c">
             <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l6 9-6 9-6-9z"/></svg></span>
@@ -933,7 +936,7 @@
             <span class="orb-desc">吃光果<b>积雪全清</b>；踏上火格也能化掉一截雪。分身不受减速</span>
           </li>
         </ul>
-        <p class="intro-note">出生格和第一颗光果都在普通格上，先放心走</p>
+        <p class="intro-note">顶部「领先」是一号离你几步，变红就是快被追上了——快走</p>
         <div class="intro-btns">
           <button type="button" class="trail-btn launch" id="frostIntroStart">知道了，开始冰火两重天</button>
           <button type="button" class="trail-btn" id="frostIntroBack">返回选模式</button>
@@ -973,7 +976,7 @@
       <div class="hud-card time" id="timeCard"><span class="lab">生存</span><span class="val" id="hudTime">0.0</span><span class="unit">秒</span></div>
       <div class="hud-card" id="scoreCard" aria-label="得分"><span class="dot" aria-hidden="true"></span><span class="lab" id="scoreLab">分数</span><span class="val" id="hudScore">0</span></div>
       <div class="hud-card warmth" id="warmthCard" aria-label="加分倒计时：三十秒后吃光果续加分，归零不死但分数暂停"><span class="lab">加分</span><span class="val" id="hudWarmth">—</span><span class="unit" id="hudWarmthUnit">30秒后</span></div>
-      <div class="hud-card" aria-label="最佳成绩"><span class="lab">最佳</span><span class="val" id="hudBest">0</span></div>
+      <div class="hud-card" id="bestCard" aria-label="最佳成绩"><span class="lab" id="bestLab">最佳</span><span class="val" id="hudBest">0</span><span class="unit" id="bestUnit" hidden>步</span></div>
     </section>
     <div class="preview-text" id="previewText" aria-live="polite"></div>
   </header>
@@ -1018,7 +1021,7 @@
       <b>光果统一 +20，全程只有一颗</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后它改为全棋盘散布、边边很少刷</b>，绕着边边跑等不到它。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
       <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
       <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
-      <span id="helpFrost" hidden><b>冰火两重天</b>：棋盘随机铺满冰格与火格（各24格，普通格16格），出生格与第一颗光果在普通格。<b>火格久站指数扣分</b>：站满0.7秒扣3分，之后每0.7秒翻倍（-6、-12，最高-24），离开该格立刻重置，分数最低扣到0，不致命。<b>冰格久站积雪</b>：站超过0.35秒开始积雪，雪越厚步速越慢（130ms→220ms）；每成功移动一格甩掉20%积雪，踏上火格额外化掉30点，吃光果积雪全清。<b>分身不受冰火影响</b>，照原速复刻你的路线——慢慢走只会让它们追得更近。</span>
+      <span id="helpFrost" hidden><b>冰火两重天</b>：棋盘随机铺满冰格与火格（各24格，普通格16格），出生格与第一颗光果在普通格。<b>火格久站指数扣分</b>：站满0.7秒扣3分，之后每0.7秒翻倍（-6、-12，最高-24），离开该格立刻重置，分数最低扣到0，不致命。<b>冰格久站积雪</b>：站超过0.35秒开始积雪，雪越厚步速越慢（130ms→190ms）；每成功移动一格甩掉20%积雪，踏上火格额外化掉30点，吃光果积雪全清。<b>分身不受冰火影响</b>；二至五号照原速复刻，<b>一号8秒后不再无限复刻你的停顿</b>：相邻脚印最长等待随时间收紧（440→360→300→275ms），仍严格沿你踩过的格子逐格前进，不瞬移不抄近路。顶部「领先」显示一号离你几步，预计1.18秒内追上时变红。慢慢走，它真的会追上来。</span>
       <span id="helpSkill"><b>技能球</b>：开局约9秒后棋盘上就会出现菱形技能球，之后约每18秒一颗（同屏最多一颗，不拿不扣分），踩到自动发动——<b>雪铃</b>接下来两颗光果各 +10；<b>牵星</b>6秒内隔一格自动收一颗光果；<b>月镜</b>5秒内显示最近分身的下两步；<b>霜羽</b>9秒内穿一次燃烧回燃免扣；<b>藏冬</b>把加分倒计时至少保留4秒并冻结5秒。</span><br>
       滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<br>
       <div class="legend" aria-hidden="true">
@@ -1703,6 +1706,179 @@ var SnowPulse = (function () {
     return 1 + (delayShrink(t + e) - delayShrink(Math.max(0, t - e))) /
       (Math.min(t + e, 1e9) - Math.max(0, t - e));
   }
+
+  /* ===== V5.1 冰火「过去不会等你」=====
+     旧冰火没逼住慢走: 玩家慢, 一号复刻停顿也陪等, 换格又重置
+     地形处罚。V2 只改一号: 仍严格沿踩过的格子逐格前进, 不瞬移
+     不抄近路, 但相邻脚印的等待有上限, 随时间收紧:
+       0-8s 原始复刻 / 8-18s 440ms / 18-30s 360ms /
+       30-55s 300ms / 55s 后 275ms。
+     每步到期 = min(原始复刻时刻, 上一步 + min(原始间隔, 上限)),
+     且不早于脚印被踩出的时刻; 所以快走时一号照常跟随(领先
+     步数不变), 慢走/停顿时它以收紧的步频吃掉领先。战术停顿
+     仍保留: 领先够多时停一下不会立刻死。二至五号原复刻不变,
+     怀旧/超能完全不变(挑战上一局的一号也保持原复刻)。 */
+  function frostPaceCap(at){
+    return at < 8 ? Infinity : at < 18 ? 0.44 : at < 30 ? 0.36 :
+           at < 55 ? 0.30 : 0.275;
+  }
+  function frostPaceClone(g){
+    return !!(S && S.gameMode === 'frostfire' && g && g.id === 1 &&
+              !g.special && !g.isStatue);
+  }
+  function histSeqAt(hist, idx){
+    var e = hist[idx];
+    return e && typeof e.seq === 'number' ? e.seq : idx;
+  }
+  function playerSeq(){
+    if (S && typeof S.historySeq === 'number') return S.historySeq;
+    var h = (S && S.history) || [];
+    return h.length ? histSeqAt(h, h.length - 1) : 0;
+  }
+  /* Sync #1's footprint cursor (seq of the cell it stands on).
+     Real history carries seq, so the 20s ring-buffer trim cannot
+     shift the cursor; seq-less fixtures fall back to index. */
+  function frostPaceSync(g){
+    var hist = cloneSource(g);
+    if (g.ffSeq === null || g.ffSeq === undefined){
+      var idx = 0;
+      for (var i = 0; i < hist.length; i++)
+        if (hist[i].t <= g.replayTime) idx = i;
+      g.ffSeq = histSeqAt(hist, idx);
+      g.ffCurT = hist.length ? hist[idx].t : 0;
+      g.ffLastStepAt = g.lastMoveT > 0 ? g.lastMoveT
+        : Math.min(S.elapsed, g.ffCurT + cloneDelay(g, S.elapsed));
+    }
+    return hist;
+  }
+  function frostPaceInit(g, entry, atElapsed){
+    var hist = cloneSource(g), idx = hist.indexOf(entry);
+    if (idx < 0){
+      idx = 0;
+      for (var i = 0; i < hist.length; i++)
+        if (hist[i].t <= g.replayTime) idx = i;
+    }
+    g.ffSeq = histSeqAt(hist, idx);
+    g.ffCurT = hist.length ? hist[idx].t : 0;
+    g.ffLastStepAt = atElapsed;
+  }
+  /* Next footprint after the cursor, or null (clone stands on the
+     newest footprint: the player's own cell). */
+  function frostPaceNext(g){
+    var hist = frostPaceSync(g);
+    for (var i = 0; i < hist.length; i++){
+      if (histSeqAt(hist, i) === g.ffSeq + 1) return hist[i];
+      if (histSeqAt(hist, i) > g.ffSeq + 1) return hist[i];
+    }
+    return null;
+  }
+  function frostPaceDue(g, curT, next, lastStepAt, atElapsed){
+    var gap = Math.max(0, next.t - curT);
+    var origDue = next.t +
+      cloneDelay(g, Math.max(atElapsed, next.t + g.baseDelay));
+    var due = atElapsed < 8 ? origDue
+      : Math.min(origDue,
+          lastStepAt + Math.min(gap, frostPaceCap(atElapsed)));
+    return Math.max(due, next.t); /* never before the footprint exists */
+  }
+  /* Lead steps + seconds until #1 reaches the player's current
+     cell if the player stops now (the HUD warning number). */
+  function frostPaceInfo(g){
+    /* 出生前也报领先步数(HUD 从开局就有数); 追赶模拟只在
+       active 时被 advance/公平性调用, 这里只读不推进。 */
+    if (!frostPaceClone(g)) return null;
+    var hist = frostPaceSync(g);
+    var lead = Math.max(0, playerSeq() - g.ffSeq);
+    if (lead === 0) return {lead:0, eta:0, cap:frostPaceCap(S.elapsed)};
+    var last = g.ffLastStepAt, curT = g.ffCurT, seen = 0;
+    for (var i = 0; i < hist.length; i++){
+      var sq = histSeqAt(hist, i);
+      if (sq <= g.ffSeq || sq > playerSeq()) continue;
+      var at = Math.max(S.elapsed, last);
+      last = frostPaceDue(g, curT, hist[i], last, at);
+      curT = hist[i].t; seen++;
+    }
+    return {lead:lead,
+            eta: seen >= lead ? Math.max(0, last - S.elapsed) : Infinity,
+            cap:frostPaceCap(S.elapsed)};
+  }
+  /* Where #1 will stand at atElapsed, stepping through existing
+     footprints on the pace schedule. undefined once it would need
+     footprints the player has not made yet (bean fairness then
+     falls back to the lead-steps ancestor check). */
+  function frostPacePosAt(g, atElapsed){
+    var hist = frostPaceSync(g);
+    var pos = {x:g.x, y:g.y}, last = g.ffLastStepAt, curT = g.ffCurT;
+    var seq = g.ffSeq;
+    for (var i = 0; i < hist.length; i++){
+      var sq = histSeqAt(hist, i);
+      if (sq <= seq) continue;
+      if (sq > playerSeq()) break;
+      var due = frostPaceDue(g, curT, hist[i], last,
+                             Math.max(S.elapsed, last));
+      if (due > atElapsed) return pos;
+      pos = {x:hist[i].x, y:hist[i].y};
+      last = Math.max(due, S.elapsed); curT = hist[i].t; seq = sq;
+    }
+    return seq >= playerSeq() ? undefined : pos;
+  }
+  /* Advance frostfire #1 footprint by footprint. Returns a hit
+     like advanceClones, or null. replayTime stays on the current
+     footprint's timestamp (it must not run ahead through a pause
+     and swallow the next footprint). */
+  function advanceFrostPace(g, prevElapsed, dt){
+    var p = S.player, hit = null, guard = 0;
+    frostPaceSync(g);
+    if (prevElapsed < g.graceUntil && g.graceUntil <= S.elapsed &&
+        g.x === p.x && g.y === p.y && S.phase === 'playing')
+      return {clone:g, kind:'caught', t:g.graceUntil};
+    while (guard++ < 64){
+      var next = frostPaceNext(g);
+      if (!next) break;
+      var due = frostPaceDue(g, g.ffCurT, next, g.ffLastStepAt,
+                             S.elapsed);
+      if (due > S.elapsed) break;
+      var from = {x:g.x, y:g.y};
+      var path = sweptCells(from, next);
+      if (next.x !== g.x || next.y !== g.y){
+        var nfx = Math.sign(next.x - g.x),
+            nfy = Math.sign(next.y - g.y);
+        if (nfx !== g.faceX || nfy !== g.faceY){
+          g.prevFaceX = g.faceX; g.prevFaceY = g.faceY;
+          g.faceChangedAt = due;
+        }
+        g.faceX = nfx; g.faceY = nfy;
+        g.px = g.x; g.py = g.y; g.x = next.x; g.y = next.y;
+        g.lastMoveT = due;
+      }
+      g.ffSeq = (typeof next.seq === 'number') ? next.seq : g.ffSeq + 1;
+      g.ffCurT = next.t;
+      g.ffLastStepAt = due;
+      g.replayTime = next.t;
+      if (due >= g.graceUntil && S.phase === 'playing'){
+        for (var k = 0; k < path.length; k++){
+          if (path[k].x === p.x && path[k].y === p.y){
+            hit = {clone:g, kind:'caught', t:due};
+            g.x = p.x; g.y = p.y;
+            break;
+          }
+        }
+        if (!hit && from.x === p.x && from.y === p.y &&
+            next.x === p.px && next.y === p.py &&
+            (p.px !== p.x || p.py !== p.y) &&
+            Math.abs(p.lastMoveAt - due) < 0.3)
+          hit = {clone:g, kind:'swap', t:due};
+      }
+      if (hit) break;
+    }
+    g.delay = S.elapsed - g.replayTime;
+    g.speed = 1;
+    if (!hit && prevElapsed < g.graceUntil &&
+        g.graceUntil <= S.elapsed &&
+        g.x === p.x && g.y === p.y && S.phase === 'playing')
+      hit = {clone:g, kind:'caught', t:g.graceUntil};
+    return hit;
+  }
   function speedStage(t){
     return t < 12 ? 0 : t < 26 ? 1 : t < 45 ? 2 : t < 70 ? 3 : 4;
   }
@@ -1805,6 +1981,9 @@ var SnowPulse = (function () {
   var warmthCard = document.getElementById('warmthCard');
   var hudWarmth = document.getElementById('hudWarmth');
   var hudWarmthUnit = document.getElementById('hudWarmthUnit');
+  var bestCard = document.getElementById('bestCard');
+  var bestLab = document.getElementById('bestLab');
+  var bestUnit = document.getElementById('bestUnit');
   var progressFill = document.getElementById('progressFill');
   var overlay = document.getElementById('overlay');
   var bestBox = document.getElementById('bestBox');
@@ -2929,6 +3108,7 @@ var SnowPulse = (function () {
       speed: opts.speed || 1,
       faceX: 0, faceY: 0, prevFaceX: 0, prevFaceY: 0, faceChangedAt: -9,
       preview: false, trail: [],
+      ffSeq: null, ffCurT: 0, ffLastStepAt: 0,
       bornAt: opts.bornAt || 0, bornT: opts.bornT || 0,
       lifetime: opts.lifetime || 38
     };
@@ -2980,7 +3160,7 @@ var SnowPulse = (function () {
       spawnHintUntil: -9, spawnHintId: 0, lastCloneSpawnAt: -9,
       lastMajorAt: -9, lastBannerAt: -9, lastShedAt: -9, duckUntil: -9,
       clones: [], past: [], ghost: null, statues: [],
-      history: [{t:0, x:START.x, y:START.y}],
+      history: [{t:0, x:START.x, y:START.y, seq:0}], historySeq:0,
       lights: 0, lightRelocations: 0,
       scoreTime: 0, warmth: WARMTH_EARLY, warmthMax: WARMTH_EARLY,
       warmthEmptyShown: false,
@@ -3028,7 +3208,7 @@ var SnowPulse = (function () {
     idleChip.textContent = (mode === 'challenge')
       ? '滑动或按方向键开始 · 上一局的你将接连加入'
       : gameMode === 'frostfire'
-        ? '滑动或按方向键开始 · 别在一个格子待太久'
+        ? '滑动或按方向键开始 · 过去不会等你，别慢走'
         : '滑动或按方向键开始 · 一次一格';
     music.step = 0; music.nextAt = 0; music.bpm = BPM_STAGES[0];
     var sm = document.getElementById('shareMsg');
@@ -3039,7 +3219,7 @@ var SnowPulse = (function () {
       : gameMode === 'classic'
         ? '怀旧模式 · 收集光果，逃过一个又一个过去'
         : gameMode === 'frostfire'
-          ? '冰火两重天 · 火扣分冰减速，别久站'
+          ? '冰火两重天 · 过去不会等你，领先步数看顶部'
           : '超能模式 · 收集光果，逃过一个又一个过去';
     /* 玩法说明与菜单只展示本模式真有的机制 */
     var superOn = gameMode === 'super';
@@ -3160,6 +3340,8 @@ var SnowPulse = (function () {
     clone.rx = sp.pos.x; clone.ry = sp.pos.y;
     clone.px = sp.pos.x; clone.py = sp.pos.y;
     clone.initX = sp.pos.x; clone.initY = sp.pos.y;
+    if (frostPaceClone(clone))
+      frostPaceInit(clone, sp.pos, spawnElapsed);
     burst(clone.x, clone.y, '#A6BFD0', 7, 2.2, 340);
     addRing(clone.x, clone.y, '#E65466', 0.8, 300, 4, 0, 0.3);
     S.lastMajorAt = S.elapsed;
@@ -3230,6 +3412,12 @@ var SnowPulse = (function () {
         if (S.elapsed < g.joinT) continue;
         if (!trySpawnClone(g)) continue;
         if (!g.active) continue;
+      }
+      if (frostPaceClone(g)){
+        var paceHit = advanceFrostPace(g, prevElapsed, dt);
+        if (paceHit && !hit) hit = paceHit;
+        if (hit && hit.clone === g) break;
+        continue;
       }
       var oldReplay = g.replayTime;
       var target = Math.max(0, S.elapsed - cloneDelay(g, S.elapsed));
@@ -3726,8 +3914,15 @@ var SnowPulse = (function () {
   function nearestCloneDelay(){
     var best = Infinity;
     (S.past || []).forEach(function(c){
-      if (c.active && !c.finished && !c.done)
-        best = Math.min(best, cloneDelay(c, S.elapsed));
+      if (c.active && !c.finished && !c.done){
+        var d = cloneDelay(c, S.elapsed);
+        if (frostPaceClone(c)){
+          var info = frostPaceInfo(c);
+          if (info && isFinite(info.eta))
+            d = Math.min(d, Math.max(0.13, info.eta));
+        }
+        best = Math.min(best, d);
+      }
     });
     if (best !== Infinity) return best;
     for (var i = 0; i < (S.past || []).length; i++){
@@ -3771,6 +3966,7 @@ var SnowPulse = (function () {
     if (!c.spawned && at < c.joinT) return null;
     var graceEnd = c.spawned ? c.graceUntil : c.joinT + 0.5;
     if (at < graceEnd) return null;
+    if (frostPaceClone(c) && c.active) return frostPacePosAt(c, at);
     var rt = Math.max(0, at - cloneDelay(c, at));
     var hist = cloneSource(c);
     if (c.special && rt >= c.duration)
@@ -3788,6 +3984,14 @@ var SnowPulse = (function () {
         if (g.joinT - S.elapsed <= 1){
           var sp = cloneSpawnPos(g, Math.max(S.elapsed, g.joinT));
           cells[sp.pos.x + ',' + sp.pos.y] = 1;
+        }
+        return;
+      }
+      if (frostPaceClone(g)){
+        cells[g.x + ',' + g.y] = 1;
+        for (var ft = 0.13; ft <= 1.001; ft += 0.13){
+          var fp2 = frostPacePosAt(g, S.elapsed + ft);
+          if (fp2) cells[fp2.x + ',' + fp2.y] = 1;
         }
         return;
       }
@@ -3837,6 +4041,10 @@ var SnowPulse = (function () {
     clones.forEach(function(c, ci){
       var delaySteps = Math.round(
         cloneDelay(c, S.elapsed) / MOVE_CD);
+      if (frostPaceClone(c) && c.active){
+        var pinfo = frostPaceInfo(c);
+        if (pinfo) delaySteps = Math.max(1, pinfo.lead);
+      }
       for (var s = 0; s <= maxSteps; s++){
         var pos = clonePosAtFuture(c, tau0 + s * MOVE_CD);
         positions[s][ci] = pos;
@@ -4511,7 +4719,7 @@ var SnowPulse = (function () {
   /* ===== V5.0 冰火两重天: 怀旧规则 + 冰火地形 =====
      慢慢走本来能降低难度(分身复刻的是你的路线, 你慢它们也慢);
      冰火地形把「在一个格子待太久」变成代价: 火格久站指数扣分,
-     冰格久站积雪减速(步时 130ms -> 220ms), 而分身不受地形影响,
+     冰格久站积雪减速(步时 130ms -> 190ms), 而分身不受地形影响,
      照原速复刻——你越慢, 它们相对追得越近。地形每局随机:
      火24/冰24/普通16, 每象限 6/6/4 均衡, 无四连同类, 外圈至少
      8冰8火(绕边也躲不开), 出生格与第一颗光果强制普通格。 */
@@ -4602,12 +4810,12 @@ var SnowPulse = (function () {
     if (!S || !S.terrain || !inBoard(x, y)) return TERRAIN_NORMAL;
     return S.terrain[y * COLS + x] || TERRAIN_NORMAL;
   }
-  /* 积雪越厚步时越长: 0 雪 130ms, 满雪 220ms。分身复刻的是
-     历史时间戳, 不受此冷却影响。 */
+  /* 积雪越厚步时越长: 0 雪 130ms, 满雪 190ms(V5.1 由 220 收紧,
+     一号追赶已提供压力, 满雪不再双重惩罚)。分身不受此冷却。 */
   function playerStepCd(){
     if (!isFrostfireMode()) return MOVE_CD;
     var snow = Math.max(0, Math.min(100, S.snow || 0));
-    return MOVE_CD + 0.09 * snow / 100;
+    return MOVE_CD + 0.06 * snow / 100;
   }
   function frostEnterCell(x, y){
     S.terrainEnteredAt = S.elapsed;
@@ -4629,6 +4837,8 @@ var SnowPulse = (function () {
   /* 每帧推进地形代价。prev 是本帧开始的 elapsed。 */
   function updateFrost(prev, dt){
     if (!isFrostfireMode() || !S || S.phase !== 'playing') return;
+    if (prev < 8 && S.elapsed >= 8)
+      teachOnce('frostPace', '过去不会等你 · 一号沿脚印追上来了, 看顶部领先');
     var type = terrainAt(S.player.x, S.player.y);
     var dwell = S.elapsed - (S.terrainEnteredAt || 0);
     if (type === TERRAIN_ICE){
@@ -4650,18 +4860,18 @@ var SnowPulse = (function () {
         S.frostFireHits = (S.frostFireHits || 0) + 1;
         S.fireTicks = (S.fireTicks || 0) + 1;
         S.nextFireAt += FROST_FIRE_INTERVAL;
-        S.floaters.push({x:S.player.x,
-          y:Math.max(0, S.player.y - 1),
-          text:'-' + deduct + ' 火格' +
-            (deduct < penalty ? ' · 已扣到0' : ''),
-          born:performance.now(), scale:1.05, color:'#F2A65A'});
-        burst(S.player.x, S.player.y, '#F28C3C', 5, 2.0, 240);
-        doFlash('orange'); popCard(hudScore);
+        /* V5.1 画面减法: 扣分只动分数卡 + 提示行, 不飘字不闪边 */
+        popCard(hudScore);
         sfx.reburnHit(); vibrate(30);
         if (S.phase !== 'playing') return;
       }
     }
   }
+  /* V5.1 画面减法: 地形退到背景, 人物站到前面。
+     冰 = 深灰蓝砖面 + 左下角两道冰纹; 火 = 低饱和暗褐紫砖面 +
+     左下角三粒余烬。无描边、无中心图标、无闪烁; 只有玩家脚下
+     那格随久站微微提亮 + 一道细内框, 危险仍读得出。普通格由
+     draw() 里的暗纱压暗, 三类格子明度接近, 靠色相区分。 */
   function drawFrostTerrain(now, cell){
     if (!isFrostfireMode() || !S.terrain) return;
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++){
@@ -4676,104 +4886,78 @@ var SnowPulse = (function () {
       if (type === TERRAIN_FIRE){
         var heat = isPlayerCell
           ? Math.min(1, dwell / FROST_FIRE_GRACE) : 0;
-        ctx.fillStyle = 'rgba(214,96,38,' +
-          (0.34 + heat * 0.34).toFixed(3) + ')';
-        ctx.fillRect(px + 2, py + 2, cellW - 4, cellH - 4);
-        ctx.strokeStyle = 'rgba(255,178,122,' +
-          (0.55 + heat * 0.45).toFixed(3) + ')';
-        ctx.lineWidth = isPlayerCell ? 3 : 2;
-        ctx.strokeRect(px + 2.5, py + 2.5, cellW - 5, cellH - 5);
-        /* 小火苗: 三层三角, 静态格也认得出 */
-        var fx = px + cellW / 2, fy = py + cellH * 0.72;
-        var flick = REDUCED ? 0
-          : Math.floor(now / 180 + hash2(x, y) * 4) % 2;
-        ctx.fillStyle = '#E06A2C';
-        ctx.beginPath();
-        ctx.moveTo(fx, fy - cell * (0.34 + flick * 0.05));
-        ctx.lineTo(fx + cell * 0.17, fy);
-        ctx.lineTo(fx - cell * 0.17, fy);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#FFD9A0';
-        ctx.beginPath();
-        ctx.moveTo(fx, fy - cell * 0.18);
-        ctx.lineTo(fx + cell * 0.09, fy);
-        ctx.lineTo(fx - cell * 0.09, fy);
-        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = heat > 0
+          ? 'rgba(96,52,52,' + (0.92).toFixed(3) + ')'
+          : 'rgba(62,38,48,0.92)';
+        ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
+        if (heat > 0){
+          ctx.fillStyle = 'rgba(214,96,38,' +
+            (heat * 0.28).toFixed(3) + ')';
+          ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
+        }
+        /* 左下角余烬: 三粒静止小点, 位置由格子哈希固定 */
+        var ex = px + cellW * 0.16, ey = py + cellH * 0.84;
+        ctx.fillStyle = isPlayerCell && dwell > 0.35
+          ? 'rgba(255,178,122,0.95)' : 'rgba(224,106,44,0.75)';
+        ctx.fillRect(ex, ey, 3, 3);
+        ctx.fillRect(ex + cellW * 0.14, ey - cellH * 0.07, 2, 2);
+        ctx.fillRect(ex + cellW * 0.05, ey - cellH * 0.16, 2, 2);
         if (isPlayerCell && dwell > 0.35){
-          /* 下一扣倒计时环 + 金额, 扣之前看得见 */
-          var frac = Math.max(0, Math.min(1,
-            ((S.nextFireAt || S.elapsed) - S.elapsed) /
-            FROST_FIRE_INTERVAL));
-          ctx.strokeStyle = '#FFB27A'; ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(fx, py + cellH / 2, cell * 0.42,
-            -Math.PI / 2, -Math.PI / 2 + (1 - frac) * Math.PI * 2);
-          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,178,122,0.8)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px + 3, py + 3, cellW - 6, cellH - 6);
         }
       } else {
         var snowK = isPlayerCell
           ? Math.min(1, (S.snow || 0) / 100) : 0;
-        ctx.fillStyle = 'rgba(140,205,235,' +
-          (0.30 + snowK * 0.30).toFixed(3) + ')';
-        ctx.fillRect(px + 2, py + 2, cellW - 4, cellH - 4);
-        ctx.strokeStyle = 'rgba(191,233,247,' +
-          (0.55 + snowK * 0.45).toFixed(3) + ')';
-        ctx.lineWidth = isPlayerCell ? 3 : 2;
-        ctx.strokeRect(px + 2.5, py + 2.5, cellW - 5, cellH - 5);
-        /* 冰晶雪花: 六向短线 */
-        var ix = px + cellW / 2, iy = py + cellH / 2;
-        var ir = cell * 0.20;
-        ctx.strokeStyle = 'rgba(234,249,255,0.85)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (var k = 0; k < 6; k++){
-          var ang = k * Math.PI / 3 + hash2(x + 9, y + 4) * 0.5;
-          ctx.moveTo(ix, iy);
-          ctx.lineTo(ix + Math.cos(ang) * ir,
-                     iy + Math.sin(ang) * ir);
+        ctx.fillStyle = 'rgba(38,52,68,0.92)';
+        ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
+        if (snowK > 0){
+          ctx.fillStyle = 'rgba(140,205,235,' +
+            (snowK * 0.22).toFixed(3) + ')';
+          ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
         }
+        /* 左下角两道冰纹 */
+        var ix = px + cellW * 0.14, iy = py + cellH * 0.86;
+        ctx.strokeStyle = 'rgba(159,216,236,0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(ix, iy);
+        ctx.lineTo(ix + cellW * 0.20, iy - cellH * 0.10);
+        ctx.lineTo(ix + cellW * 0.30, iy - cellH * 0.08);
+        ctx.moveTo(ix + cellW * 0.06, iy - cellH * 0.14);
+        ctx.lineTo(ix + cellW * 0.22, iy - cellH * 0.24);
         ctx.stroke();
-        ctx.fillStyle = '#EAF9FF';
-        ctx.fillRect(ix - 2, iy - 2, 4, 4);
+        if (isPlayerCell && dwell > 0.35){
+          ctx.strokeStyle = 'rgba(191,233,247,0.7)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px + 3, py + 3, cellW - 6, cellH - 6);
+        }
       }
       ctx.restore();
     }
   }
-  /* 积雪附着在主角身上: 雪帽 + 肩雪, 厚度随积雪; >=20 显示百分比 */
+  /* 积雪附着在主角身上: 只留一层小雪帽, 不再挂百分比牌
+     (V5.1 减法; 积雪数值在提示行 >=35% 时出现)。 */
   function drawFrostSnow(now, cell){
     if (!isFrostfireMode() || S.phase === 'ended') return;
     var snow = S.snow || 0;
-    if (snow < 3) return;
+    if (snow < 8) return;
     var k = Math.min(1, snow / 100);
     var cx = (S.player.rx + 0.5) * cellW;
-    var topY = (S.player.ry + 0.5) * cellH - cell * 0.46;
+    var topY = (S.player.ry + 0.5) * cellH - cell * 0.44;
     ctx.save();
     ctx.fillStyle = 'rgba(242,250,255,' +
-      (0.55 + k * 0.45).toFixed(3) + ')';
-    var blobs = 2 + Math.round(k * 4);
+      (0.5 + k * 0.4).toFixed(3) + ')';
+    var blobs = 2 + Math.round(k * 3);
     for (var i = 0; i < blobs; i++){
-      var bx = cx + (i - (blobs - 1) / 2) * cell * 0.13;
-      var br = cell * (0.07 + k * 0.075) *
+      var bx = cx + (i - (blobs - 1) / 2) * cell * 0.11;
+      var br = cell * (0.05 + k * 0.055) *
         (1 - Math.abs(i - (blobs - 1) / 2) * 0.16);
       ctx.beginPath();
       ctx.arc(bx, topY + Math.abs(i - (blobs - 1) / 2) * cell * 0.03,
         Math.max(2, br), 0, Math.PI * 2);
       ctx.fill();
-    }
-    if (snow >= 20){
-      var label = '雪 ' + Math.round(snow) + '%';
-      ctx.font = '900 ' + Math.round(cell * 0.30) + 'px sans-serif';
-      var tw = ctx.measureText(label).width + cell * 0.30;
-      var th = cell * 0.46;
-      var lx = Math.max(tw / 2 + 3, Math.min(boardW - tw / 2 - 3, cx));
-      var ly = Math.max(th / 2 + 3, topY - cell * 0.34);
-      ctx.fillStyle = 'rgba(20,42,66,0.92)';
-      ctx.fillRect(lx - tw / 2, ly - th / 2, tw, th);
-      ctx.strokeStyle = '#9FD8EC'; ctx.lineWidth = 2;
-      ctx.strokeRect(lx - tw / 2, ly - th / 2, tw, th);
-      ctx.fillStyle = '#EAF9FF';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(label, lx, ly + 1);
     }
     ctx.restore();
   }
@@ -5031,7 +5215,8 @@ var SnowPulse = (function () {
     p.lastMoveAt = recT;
     p.moveCount = (p.moveCount || 0) + 1;
     spawnSnowDust(nx, ny, dirName); /* footfall, capped */
-    S.history.push({t: recT, x: nx, y: ny});
+    S.historySeq = (S.historySeq || 0) + 1;
+    S.history.push({t: recT, x: nx, y: ny, seq: S.historySeq});
     trimHistory();
     {
       var fp = null;
@@ -5561,6 +5746,7 @@ var SnowPulse = (function () {
     bannerTimer = setTimeout(function(){ bannerEl.classList.remove('show'); }, 1250);
   }
   function doFlash(kind){
+    if (isFrostfireMode()) return; /* V5.1: 冰火取消全盘闪边 */
     flashEl.className = 'flash ' + kind;
     void flashEl.offsetWidth;
     flashEl.classList.add('go');
@@ -5577,9 +5763,29 @@ var SnowPulse = (function () {
     var score = liveScore();
     if (force || score !== hudCache.score){
       hudScore.textContent = String(score); hudCache.score = score; }
+    /* V5.1 冰火: 最佳卡换成一号领先步数(最佳仍在菜单/结算);
+       预计 1.18 秒内被追上时整卡变红。其它模式照旧显示最佳。 */
+    var paceInfo = isFrostfireMode() && S.past && S.past[0]
+      ? frostPaceInfo(S.past[0]) : null;
     var best = Math.max(bestScore, score);
-    if (force || best !== hudCache.best){
-      hudBest.textContent = String(best); hudCache.best = best; }
+    var bestKey = paceInfo ? 'lead' + paceInfo.lead
+      : isFrostfireMode() ? 'lead-' : 'best' + best;
+    if (force || bestKey !== hudCache.best){
+      hudCache.best = bestKey;
+      if (isFrostfireMode()){
+        bestLab.textContent = '领先';
+        hudBest.textContent = paceInfo ? String(paceInfo.lead) : '—';
+        bestUnit.hidden = false;
+        bestCard.setAttribute('aria-label', '领先一号的步数');
+      } else {
+        bestLab.textContent = '最佳';
+        hudBest.textContent = String(best);
+        bestUnit.hidden = true;
+        bestCard.setAttribute('aria-label', '最佳成绩');
+      }
+    }
+    bestCard.classList.toggle('lead-danger',
+      !!(paceInfo && S.phase === 'playing' && paceInfo.eta <= 1.18));
     timeCard.classList.toggle('low',
       S.phase === 'playing' && S.elapsed < MILESTONE_TIME &&
       MILESTONE_TIME - S.elapsed <= 5.05);
@@ -5647,6 +5853,10 @@ var SnowPulse = (function () {
       else if (warn){
         hint = '第' + warn.clone.id + '个过去即将出现'; danger = true;
       }
+      else if (paceInfo && paceInfo.eta <= 1.18){
+        hint = '一号要追上了 · 只领先 ' + paceInfo.lead + ' 步，快走';
+        danger = true;
+      }
       else if (isFrostfireMode() &&
                terrainAt(S.player.x, S.player.y) === TERRAIN_FIRE &&
                S.elapsed - (S.terrainEnteredAt || 0) > 0.35){
@@ -5679,6 +5889,10 @@ var SnowPulse = (function () {
       }
       else if (pulseHintText()){
         hint = pulseHintText(); reward = true;
+      }
+      else if (paceInfo && S.elapsed >= 8){
+        hint = '领先一号 ' + paceInfo.lead + ' 步 · 慢走它就追上来';
+        reward = paceInfo.lead >= 6;
       }
       else if (spawned === 0){
         hint = '滑动或方向键移动 · 收集光果';
@@ -5930,17 +6144,22 @@ var SnowPulse = (function () {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, boardW, boardH);
-    if (shake > 0)
+    if (shake > 0 && !isFrostfireMode()) /* V5.1: 冰火取消震屏 */
       ctx.translate(Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake));
 
     ctx.save();
     roundRect(0, 0, boardW, boardH, 6); ctx.clip();
 
     iceFloor43();
+    if (isFrostfireMode()){
+      /* 暗纱压住普通格的雪纹, 地形与人物才分得开 */
+      ctx.fillStyle = 'rgba(10,16,28,0.30)';
+      ctx.fillRect(0, 0, boardW, boardH);
+    }
     drawFrostTerrain(now, cell);
     /* board-edge micro-light follows the run stage, never competing:
        a touch brighter after 30s, colder after 65s */
-    if (S.phase === 'playing' && S.elapsed >= 30){
+    if (S.phase === 'playing' && S.elapsed >= 30 && !isFrostfireMode()){
       ctx.save();
       ctx.strokeStyle = S.elapsed >= 65
         ? 'rgba(140,190,220,0.4)' : 'rgba(215,182,106,0.32)';
@@ -5961,7 +6180,7 @@ var SnowPulse = (function () {
         gustK = Math.sin(gustCycle / 1300 * Math.PI);
     }
     ctx.fillStyle = '#A6BFD0';
-    STARS.forEach(function(st){
+    (isFrostfireMode() ? [] : STARS).forEach(function(st){ /* 冰火无飘雪 */
       var layer = st.r > 1.7 ? 2 : st.r > 1.1 ? 1 : 0;
       var fall = REDUCED ? 0
         : (now * 0.000016 * (0.55 + layer * 0.55));
@@ -6068,12 +6287,15 @@ var SnowPulse = (function () {
          excluded, so a full five show behind them. Drawn under
          statues / bean / clones / player below, so the yellow
          never buries anything the player must judge. */
+      var frostCalm = isFrostfireMode();
       var recentTrail = (S.footprints || []).filter(function(fp){
         return fp.x !== S.player.x || fp.y !== S.player.y;
-      }).sort(function(a, b){ return b.t - a.t; }).slice(0, 5);
+      }).sort(function(a, b){ return b.t - a.t; })
+        .slice(0, frostCalm ? 2 : 5);
       var recentKeys = {};
       recentTrail.forEach(function(fp){ recentKeys[fp.x + ',' + fp.y] = 1; });
       fpList.forEach(function(fp){
+        if (frostCalm) return; /* V5.1: 历史路线只留最近两步浅脚印 */
         if (recentKeys[fp.x + ',' + fp.y]) return; /* yellow pass owns it */
         var fill = fp.k < 0.34 ? 'rgba(230,84,102,0.26)'
           : fp.k < 0.67 ? 'rgba(215,182,106,0.18)'
@@ -6090,6 +6312,13 @@ var SnowPulse = (function () {
          easing off with distance; larger inset-4 mark than the
          older segment so the count reads at a glance */
       recentTrail.forEach(function(fp, rank){
+        if (frostCalm){
+          ctx.fillStyle = 'rgba(242,202,112,' +
+            (0.20 - rank * 0.07).toFixed(3) + ')';
+          ctx.fillRect(fp.x * cellW + 10, fp.y * cellH + 10,
+            cellW - 20, cellH - 20);
+          return;
+        }
         ctx.fillStyle = 'rgba(242,202,112,' +
           (0.46 - rank * 0.045).toFixed(3) + ')';
         ctx.fillRect(fp.x * cellW + 4, fp.y * cellH + 4, cellW - 8, cellH - 8);
@@ -6101,7 +6330,7 @@ var SnowPulse = (function () {
     }
 
     /* first-ghost teaching: your last few route cells lit briefly */
-    if (S.phase === 'playing' && S.teachTrail &&
+    if (S.phase === 'playing' && S.teachTrail && !isFrostfireMode() &&
         S.elapsed < S.teachTrail.until){
       S.teachTrail.cells.forEach(function(fp){
         ctx.fillStyle = 'rgba(242,202,112,0.30)';
@@ -6297,7 +6526,7 @@ var SnowPulse = (function () {
     /* square particles, alpha/size in discrete steps (colour-ramp feel) */
     if(S.phase!=='ended') S.particles.forEach(function(pt){
       if((pt.kind==='smoke'||pt.kind==='dust') &&
-         (REDUCED||silk42.budget.strong||silk42.budget.medium>=2))return;
+         (isFrostfireMode()||REDUCED||silk42.budget.strong||silk42.budget.medium>=2))return;
       var age = (now - pt.born) / 1000;
       var px = (pt.x + pt.vx * age) * cellW;
       var grav = pt.kind === 'smoke' ? 0.25
@@ -6319,8 +6548,8 @@ var SnowPulse = (function () {
       ctx.fillRect(Math.round(px - sz / 2), Math.round(py - sz / 2), sz, sz);
     });
     ctx.globalAlpha = 1;
-    /* floating +10 with hard offset shadow */
-    S.floaters.forEach(function(f){
+    /* floating +10 with hard offset shadow (冰火取消遮挡飘字) */
+    (isFrostfireMode() ? [] : S.floaters).forEach(function(f){
       var age = (now - f.born) / 850;
       ctx.globalAlpha = Math.ceil((1 - age) * 4) / 4;
       ctx.font = '900 ' + Math.round(cell * 0.38 * (f.scale || 1)) + 'px sans-serif';
@@ -6376,7 +6605,7 @@ var SnowPulse = (function () {
         var d = Math.abs(c.x - S.player.x) + Math.abs(c.y - S.player.y);
         if (d < nearest) nearest = d;
       });
-      if (nearest <= 1){
+      if (nearest <= 1 && !isFrostfireMode()){
         ctx.fillStyle = 'rgba(230,84,102,0.35)';
         ctx.fillRect(0, 0, boardW, 4); ctx.fillRect(0, boardH - 4, boardW, 4);
         ctx.fillRect(0, 0, 4, boardH); ctx.fillRect(boardW - 4, 0, 4, boardH);
@@ -6719,17 +6948,21 @@ var SnowPulse = (function () {
       (waiting ? 0.65 : inGrace ? 0.68 : 1);
     if (c.weatherUntil && S.elapsed < c.weatherUntil)
       alpha *= 0.82; /* weathering: low-contrast dissipation */
+    if (c.isStatue && isFrostfireMode()) alpha *= 0.78; /* 石像降亮 */
     /* cast sized up from .84/.88 so the V4.2 gait/scarf/tail motion
        survives at real cell size, not only in the zoomed video */
-    var scale=c.isStatue?1.02:1, anchorY=cy;
+    var frostCalm2 = isFrostfireMode();
+    var scale=c.isStatue?(frostCalm2?0.84:1.02):1, anchorY=cy;
     if(!c.isStatue && S.phase!=='ended'){
       var bob= Math.floor((now+c.id*337)/(130+c.id*9))%10;
-      cy+=Math.round(cell*[0,-.05,-.105,-.105,-.05,0,.05,.105,.105,.05][bob]);
+      /* V5.1 冰火分身降低漂浮: 幅度减半 */
+      cy+=Math.round(cell*[0,-.05,-.105,-.105,-.05,0,.05,.105,.105,.05][bob]
+        *(frostCalm2?0.45:1));
     }
     if (c.isStatue && !c.preview){
-      /* slam-in over ~0.3s, then set */
+      /* slam-in over ~0.3s, then set; 冰火石像缩小约18% */
       var slamAge = S.elapsed - c.spawnT;
-      scale = 1.02; cy += cell*.056;
+      scale = frostCalm2?0.84:1.02; cy += cell*.056;
       if (slamAge >= 0 && slamAge < 0.3){
         var sk = slamAge / 0.3;
         scale *= REDUCED ? 1 + 0.06 * (1 - sk)
@@ -6856,11 +7089,14 @@ var SnowPulse = (function () {
       var badgeSide=offX<0?-1:1;
       cx=Math.min(boardW-markR-1,Math.max(markR+1,cx+badgeSide*cell*.305));
     }
+    if (c.isStatue && isFrostfireMode() && !c.preview) return;
+    /* V5.1 冰火石像取消重复编号, 只留红眼红环 */
     ctx.save();
-    /* badge appears last, after the eyes */
+    /* badge appears last, after the eyes; 冰火一号红底编号 */
     ctx.globalAlpha = materialize < 0.9 ? 0
       : alpha * Math.min(1, (materialize - 0.9) / 0.1 + 0.35);
-    ctx.fillStyle = c.isStatue ? '#E65466' : '#252F50';
+    ctx.fillStyle = c.isStatue ? '#E65466'
+      : (isFrostfireMode() && c.id === 1) ? '#E65466' : '#252F50';
     ctx.beginPath();roundRect(cx-markR,markY-markR,2*markR,2*markR,markR*.46);ctx.fill();
     ctx.strokeStyle = '#d2dfeb';ctx.lineWidth=1;ctx.stroke();
     ctx.fillStyle = '#ffffff';
@@ -6884,6 +7120,28 @@ var SnowPulse = (function () {
   function drawPlayer(now,cell){
     var p=S.player;
     drawBase(p.x,p.y);
+    if (isFrostfireMode() && S.phase !== 'ended'){
+      /* V5.1 主角浅金动态轮廓: 暗底衬 + 双圈金边, 五分身时
+         一眼找到紫发/亮脸/黄围巾。呼吸幅度小, 不抢危险预警。 */
+      var cx=(p.rx+0.5)*cellW, cy=(p.ry+0.5)*cellH;
+      var pulse=REDUCED?0.5:0.5+0.5*Math.sin(now/420);
+      ctx.save();
+      ctx.fillStyle='rgba(8,12,22,0.38)';
+      ctx.beginPath();
+      ctx.ellipse(cx,cy,cell*0.47,cell*0.50,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle='rgba(255,227,160,'+(0.55+pulse*0.35).toFixed(3)+')';
+      ctx.lineWidth=2.5;
+      ctx.beginPath();
+      ctx.ellipse(cx,cy,cell*(0.46+pulse*0.02),cell*(0.49+pulse*0.02),0,0,Math.PI*2);
+      ctx.stroke();
+      ctx.strokeStyle='rgba(215,182,106,0.35)';
+      ctx.lineWidth=1.5;
+      ctx.beginPath();
+      ctx.ellipse(cx,cy,cell*0.52,cell*0.55,0,0,Math.PI*2);
+      ctx.stroke();
+      ctx.restore();
+    }
     drawRunner42(now,cell,p.rx,p.ry,p.face,1,false);
   }
   function drawRunner42(now,cell,x,y,face,alpha,demo){
@@ -7510,7 +7768,15 @@ var SnowPulse = (function () {
           stepCdMs: Math.round(playerStepCd() * 1000),
           penalty: S.frostPenalty || 0, fireHits: S.frostFireHits || 0,
           cellType: terrainAt(S.player.x, S.player.y),
-          nextFirePenalty: isFrostfireMode() ? frostFirePenalty() : 0},
+          nextFirePenalty: isFrostfireMode() ? frostFirePenalty() : 0,
+          pace: (function(){
+            var info = S.past && S.past[0]
+              ? frostPaceInfo(S.past[0]) : null;
+            return info ? {lead:info.lead,
+              eta:isFinite(info.eta) ? +info.eta.toFixed(3) : null,
+              capMs:isFinite(info.cap) ? Math.round(info.cap*1000) : null}
+              : null;
+          })()},
         lights: S.lights, lightRelocations: S.lightRelocations || 0,
         milestoneShown: !!S.milestoneShown,
         spawnedClones: spawnedCloneCount(),
@@ -8328,7 +8594,7 @@ var SnowPulse = (function () {
       S.elapsed = 20.7; updateFrost(20, 0.7);
       out.frostFireFloorOk = S.frostPenalty === 0 &&
         liveScore() === 0 && S.phase === 'playing';
-      /* 冰格久站积雪 + 步时 130->220ms; 移动甩雪/踏火化雪/吃豆全清 */
+      /* 冰格久站积雪 + 步时 130->190ms; 移动甩雪/踏火化雪/吃豆全清 */
       fakeState(farRoute(60), {x:3, y:4});
       S.gameMode = 'frostfire';
       S.terrain = new Array(64).fill(0);
@@ -8341,9 +8607,9 @@ var SnowPulse = (function () {
       out.frostSnow = +S.snow.toFixed(1);
       out.frostIceOk = snowGraceOk &&
         Math.abs(S.snow - 45) < 0.01 &&
-        Math.abs(playerStepCd() - (0.13 + 0.09 * 0.45)) < 1e-9;
+        Math.abs(playerStepCd() - (0.13 + 0.06 * 0.45)) < 1e-9;
       S.snow = 100;
-      out.frostStepCdMaxOk = Math.abs(playerStepCd() - 0.22) < 1e-9;
+      out.frostStepCdMaxOk = Math.abs(playerStepCd() - 0.19) < 1e-9;
       frostOnMove(4, 4); /* 踏火: 100*0.8-30=50 */
       out.frostMeltOk = Math.abs(S.snow - 50) < 1e-9;
       frostOnMove(3, 4); /* 普通移动: 50*0.8=40 */
@@ -8352,6 +8618,67 @@ var SnowPulse = (function () {
       S.light = S.beans[0];
       collectLight(S.beans[0]);
       out.frostBeanClearOk = S.snow === 0;
+
+      /* --- V5.1 过去不会等你: 上限表 + 慢走被追/快走存活 --- */
+      out.frostPaceCaps = [7.9, 8, 17.9, 18, 29.9, 30, 54.9, 55]
+        .map(function(tt){ var c = frostPaceCap(tt);
+          return isFinite(c) ? Math.round(c * 1000) : null; });
+      out.frostPaceCapsOk = JSON.stringify(out.frostPaceCaps) ===
+        JSON.stringify([null, 440, 440, 360, 360, 300, 300, 275]);
+      /* perimeter loop, player appends footprints in real time,
+         only #1 active: slow 0.5s/step must be caught, fast
+         0.25s/step keeps its lead, classic slow keeps original */
+      function paceSim(mode, stepEvery, until){
+        var cyc = [];
+        for (var px2 = 0; px2 < 8; px2++) cyc.push([px2, 0]);
+        for (var py2 = 1; py2 < 8; py2++) cyc.push([7, py2]);
+        for (var px3 = 6; px3 >= 0; px3--) cyc.push([px3, 7]);
+        for (var py3 = 6; py3 >= 1; py3--) cyc.push([0, py3]);
+        var histP = [{t:0, x:cyc[0][0], y:cyc[0][1], seq:0}];
+        fakeState(histP, {x:cyc[0][0], y:cyc[0][1]});
+        S.gameMode = mode;
+        S.historySeq = 0;
+        S.terrain = mode === 'frostfire' ? new Array(64).fill(0) : null;
+        S.past.forEach(function(c, i){ if (i > 0) c.done = true; });
+        var stepIdx = 0, nextStep = stepEvery, deathAt = -1;
+        while (S.elapsed < until){
+          var pvP = S.elapsed;
+          S.elapsed = Math.min(until, S.elapsed + 0.01);
+          while (nextStep <= S.elapsed){
+            stepIdx++;
+            var cellP = cyc[stepIdx % cyc.length];
+            S.player.px = S.player.x; S.player.py = S.player.y;
+            S.player.x = cellP[0]; S.player.y = cellP[1];
+            S.player.lastMoveAt = nextStep;
+            S.historySeq++;
+            histP.push({t:nextStep, x:cellP[0], y:cellP[1],
+                        seq:S.historySeq});
+            nextStep += stepEvery;
+          }
+          var hitP = advanceClones(pvP, S.elapsed - pvP);
+          if (hitP){ deathAt = S.elapsed; break; }
+          if (S.past[0].active && S.past[0].x === S.player.x &&
+              S.past[0].y === S.player.y &&
+              S.elapsed >= S.past[0].graceUntil){
+            deathAt = S.elapsed; break;
+          }
+        }
+        var infoP = mode === 'frostfire'
+          ? frostPaceInfo(S.past[0]) : null;
+        return {deathAt:deathAt, elapsed:+S.elapsed.toFixed(2),
+                lead:infoP ? infoP.lead : null,
+                eta:infoP && isFinite(infoP.eta)
+                  ? +infoP.eta.toFixed(2) : null};
+      }
+      out.frostPaceSlow = paceSim('frostfire', 0.5, 40);
+      out.frostPaceFast = paceSim('frostfire', 0.25, 35);
+      out.classicPaceSlow = paceSim('classic', 0.5, 35);
+      out.frostPaceSimOk =
+        out.frostPaceSlow.deathAt > 12 &&
+        out.frostPaceSlow.deathAt < 28 &&
+        out.frostPaceFast.deathAt < 0 &&
+        out.frostPaceFast.lead >= 8 &&
+        out.classicPaceSlow.deathAt < 0;
       /* 冰火无技能球无回燃(怀旧底子) */
       S.elapsed = 100; S.reburnUnlocked = false;
       S.reburnCells = [{x:4, y:4, state:'burn', warnUntil:99,
