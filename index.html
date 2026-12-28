@@ -711,6 +711,28 @@
     #posterLb .lb-title{font-size:14px}
     .lb .lb-note{padding-top:4px}
   }
+  /* V4.5: first-screen teaching, warmth HUD, death-safe settlement.
+     Role placeholder hidden; settlement buttons sit above the dpad
+     thumb zone with a reserved bottom strip, poster scrolls inside
+     the remaining height so nothing is clipped. */
+  #frontWardrobe{display:none!important}
+  .front-teach{margin:14px auto 0;max-width:320px;color:#d8dcf2;font-size:14px;
+    font-weight:700;line-height:1.65;letter-spacing:.04em;text-shadow:0 2px 2px #0b1025}
+  #frontMenu footer{margin-top:12px}
+  .hud-card.warmth .val{color:var(--gold)}
+  .hud-card.warmth.low{border-color:var(--accent);background:#2A1E2E}
+  .hud-card.warmth.low .val{color:#F08A96}
+  .hud-card.score-paused .val{color:var(--muted)}
+  #overlay{justify-content:center;
+    padding-bottom:calc(var(--pad-bottom) + clamp(64px,13vh,140px))}
+  #finishCard{flex:0 1 auto;min-height:0;max-height:100%}
+  #overlay .poster-btns{flex:none}
+  #overlay .poster-btns.locked{opacity:.45;pointer-events:none}
+  #overlay .btn-row .btn-secondary{min-width:0}
+  @media(max-height:600px){
+    #overlay{padding-bottom:calc(var(--pad-bottom) + 44px)}
+    .front-teach{font-size:12.5px;margin-top:8px;line-height:1.5}
+  }
 </style>
 </head>
 <body>
@@ -725,9 +747,10 @@
       <nav aria-label="主菜单">
         <button id="enterGame" class="trail-btn launch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5z"/></svg>开始游戏</button>
         <button id="frontRanks" class="trail-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v2h5v6h-2v2h-4v2h-3v4h4v3H6v-3h4v-4H7v-2H3v-2H1V4h5zm0 4H3v3h3zm12 0v3h3V6z" fill-rule="evenodd"/></svg>排行榜</button>
-        <button id="frontWardrobe" class="trail-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v2h2v8h-2v2H7v-2H5V4h2zm-1 14h12v2h3v4H3v-4h3zM8 7v3h2V7zm6 0v3h2V7z" fill-rule="evenodd"/></svg>角色选择</button>
+        <button id="frontWardrobe" class="trail-btn" type="button" hidden aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v2h2v8h-2v2H7v-2H5V4h2zm-1 14h12v2h3v4H3v-4h3zM8 7v3h2V7zm6 0v3h2V7z" fill-rule="evenodd"/></svg>角色选择</button>
       </nav>
-      <footer>V4.4 <b>✦</b> 开发人员：小李子</footer>
+      <p class="front-teach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己</p>
+      <footer>V4.5 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -770,7 +793,8 @@
     <p class="subtitle">你走过的路，会回来追杀你。</p>
     <section class="hud" aria-label="游戏状态">
       <div class="hud-card time" id="timeCard"><span class="lab">生存</span><span class="val" id="hudTime">0.0</span><span class="unit">秒</span></div>
-      <div class="hud-card" aria-label="得分"><span class="dot" aria-hidden="true"></span><span class="lab">分数</span><span class="val" id="hudScore">0</span></div>
+      <div class="hud-card" id="scoreCard" aria-label="得分"><span class="dot" aria-hidden="true"></span><span class="lab">分数</span><span class="val" id="hudScore">0</span></div>
+      <div class="hud-card warmth" id="warmthCard" aria-label="余温：三十秒后吃光果维持，耗尽生存分暂停"><span class="lab">余温</span><span class="val" id="hudWarmth">—</span><span class="unit" id="hudWarmthUnit">30秒后</span></div>
       <div class="hud-card" aria-label="最佳成绩"><span class="lab">最佳</span><span class="val" id="hudBest">0</span></div>
     </section>
     <div class="preview-text" id="previewText" aria-live="polite"></div>
@@ -788,7 +812,7 @@
   </div>
 
   <div class="bottom-zone">
-    <div class="start-hint" id="idleChip">按方向键开始</div>
+    <div class="start-hint" id="idleChip">滑动或按方向键开始 · 一次一格</div>
     <div class="hint" id="hint">收集光果，逃过一个又一个过去</div>
     <nav class="controls" aria-label="方向控制：上键在上排中间，左键、下键、右键在下排">
       <button class="dir-btn" type="button" data-dir="up" aria-label="向上"><span class="arrow" aria-hidden="true">↑</span><span class="dlabel">上</span></button>
@@ -811,12 +835,12 @@
       <div class="help-title">玩法说明</div>
       <b>无尽模式</b>：不限时、不缩圈。过去的你会一个接一个加入，全部以原速复刻你的路线：<b>一号2.5秒后出发（延迟2.5秒）、二号12秒（延迟4.2秒）、三号26秒（延迟6.3秒）、四号45秒（延迟8.9秒）、五号70秒（延迟11.6秒）</b>，最多五个。出生前1秒，出生格有红环和编号牌预警；出生后0.5秒是虚影。70秒后整组延迟才缓慢缩短，一号最短压到1.5秒。<br>
       <b>石像</b>只有一号幽灵会蜕下，7/18/24/27秒先出现四座，之后周期新生，<b>碰到就死</b>；同屏上限随时间从4座涨到10座。蜕下前0.8秒它脚下有红色收缩环。每座石像活36–40秒后会风化：提前1.5秒出现冰裂纹预告，风化完成前仍碰不得。会把棋盘封死、或新造深死胡同的石像不会生成。<br>
-      <b>全程只有一颗光果，统一 +20</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后，光果改在全棋盘随机散布</b>，不再偏向边缘和对角，绕着边边跑刷不到分。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
-      <b>计分</b>：生存秒数×10＋光果×20。逃过30秒只是里程碑，游戏继续——你能逃过多少个过去的自己？方向键、棋盘滑动、键盘方向键或 WASD 都能移动。
+      <b>光果统一 +20</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后同时出现三颗，中央优先、外圈至多一颗</b>，绕着边边跑刷不到分。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
+      <b>计分与余温</b>：前30秒生存每秒 +10，不加压；<b>30秒后靠余温计分——吃光果把余温续满（14秒，后期递减至8秒），余温耗尽不死，但生存分暂停，吃光果恢复</b>；停着不动余温流失加倍，慢走绕边刷不了分。光果每颗 +20。滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
         <span class="item"><span class="ghost-dot"></span>过去的你 · 最多5个</span>
-        <span class="item"><span class="dot"></span>光果 +20 · 五分身后全场随机</span>
+        <span class="item"><span class="dot"></span>光果 +20 · 五分身后三颗中央优先</span>
         <span class="item"><span class="statue-dot"></span>石像碰到就死 · 会风化 · 最多10座</span>
       </div>
     </div>
@@ -908,8 +932,12 @@
      30s is only a milestone. Statues: shed by #1 only, staged cap
      4/6/8/9/10, each lives 36-40s then weathers (1.5s ice-crack
      warning, lethal until gone). The bean never spawns somewhere
-     unsurvivable (see the bean section). Score = seconds x10 +
-     beans x20. */
+     unsurvivable (see the bean section). Score: first 30s every
+     survival second +10; after 30s the 余温 (warmth) timer gates
+     survival score -- eating a bean refills it (14s, shrinking to
+     8s late), empty pauses survival score without killing, eating
+     resumes it. Beans +20 each. Standing still after 30s drains
+     warmth twice as fast, so slow perimeter farming scores ~0. */
   var CLONE_PLAN = [
     {id:1, join:2.5, delay:2.5},
     {id:2, join:12, delay:4.2},
@@ -958,9 +986,64 @@
   }
   function stageOf(t){ return speedStage(t) + 1; }
   function inBoard(x, y){ return x >= 0 && x < COLS && y >= 0 && y < ROWS; }
+  /* ===== 余温计分 =====
+     Before 30s: survival seconds score freely (new players get no
+     extra pressure). At 30s warmth starts full; after that a
+     survival second only scores while warmth remains. Eating a
+     bean refills warmth to warmthMaxAt(now): 14s at 30s shrinking
+     linearly to 8s at 120s, held after. Empty warmth never kills;
+     it only pauses the +10/s until the next bean. */
+  var WARMTH_START = 30, WARMTH_EARLY = 14, WARMTH_LATE = 8,
+      WARMTH_LATE_AT = 120;
+  function warmthMaxAt(t){
+    if (t <= WARMTH_START) return WARMTH_EARLY;
+    if (t >= WARMTH_LATE_AT) return WARMTH_LATE;
+    return WARMTH_EARLY - (t - WARMTH_START) *
+      (WARMTH_EARLY - WARMTH_LATE) / (WARMTH_LATE_AT - WARMTH_START);
+  }
+  function scoreSeconds(){
+    if (!S) return 0;
+    if (S.scoreTime === undefined)
+      return Math.min(S.elapsed || 0, WARMTH_START);
+    return S.scoreTime;
+  }
   function liveScore(){
     if (!S) return 0;
-    return Math.floor(S.elapsed) * 10 + (S.lights || 0) * 20;
+    return Math.floor(scoreSeconds()) * 10 + (S.lights || 0) * 20;
+  }
+  /* Accrue scoring time over [prev, prev+dt]. Split at the 30s
+     boundary so warmth starts full exactly at the milestone.
+     Idling (no successful move for 3s) after 30s drains warmth at
+     double rate: anti-camping on top of the clone ladder. */
+  function accrueScore(prev, dt){
+    if (!S || dt <= 0) return;
+    if (S.scoreTime === undefined) S.scoreTime = 0;
+    var t = prev, left = dt;
+    if (t < WARMTH_START){
+      var pre = Math.min(left, WARMTH_START - t);
+      S.scoreTime += pre; t += pre; left -= pre;
+      if (t >= WARMTH_START){
+        S.warmthMax = warmthMaxAt(WARMTH_START);
+        S.warmth = S.warmthMax;
+        S.warmthEmptyShown = false;
+      }
+    }
+    if (left > 0 && t >= WARMTH_START){
+      if (S.warmth === undefined){
+        S.warmthMax = warmthMaxAt(t); S.warmth = S.warmthMax;
+      }
+      var idleFor = t - Math.max(0, S.player.lastMoveAt || 0);
+      var rate = idleFor > 3 ? 2 : 1;
+      var scored = Math.min(left, S.warmth / rate);
+      S.scoreTime += scored;
+      S.warmth = Math.max(0, S.warmth - scored * rate);
+      if (S.warmth <= 0 && !S.warmthEmptyShown){
+        S.warmthEmptyShown = true;
+        S.floaters.push({x:S.player.x,
+          y:Math.max(0, S.player.y - 1), text:'余温耗尽 · 吃光果恢复得分',
+          born:performance.now(), scale:0.95, color:'#F2B6BC'});
+      }
+    }
   }
   var DIRS = { left:{x:-1,y:0}, right:{x:1,y:0}, up:{x:0,y:-1}, down:{x:0,y:1} };
   var START = {x:1, y:4};
@@ -983,6 +1066,10 @@
   var hudScore = document.getElementById('hudScore');
   var hudBest = document.getElementById('hudBest');
   var timeCard = document.getElementById('timeCard');
+  var scoreCard = document.getElementById('scoreCard');
+  var warmthCard = document.getElementById('warmthCard');
+  var hudWarmth = document.getElementById('hudWarmth');
+  var hudWarmthUnit = document.getElementById('hudWarmthUnit');
   var progressFill = document.getElementById('progressFill');
   var overlay = document.getElementById('overlay');
   var bestBox = document.getElementById('bestBox');
@@ -1014,7 +1101,7 @@
           isFinite(d.lastSurvival) && d.lastSurvival > 0)
         lastSurvival = d.lastSurvival;
       if (d && d.teachSeen && typeof d.teachSeen === 'object'){
-        ['ghost', 'statue', 'weather'].forEach(function(k){
+        ['ghost', 'statue', 'weather', 'warmth'].forEach(function(k){
           if (d.teachSeen[k]) teachSeen[k] = true;
         });
       }
@@ -1571,8 +1658,14 @@
     nickSkipBtn.disabled = false;
     nickSkipBtn.textContent = nickname ? '取消' : '跳过';
     if (!nickname){
-      nickTitle.textContent = '先报个名字';
-      nickHint.innerHTML = '成绩会带着昵称上排行榜，<br>让别人知道是谁逃得最久。';
+      if (S && S.result){
+        nickTitle.textContent = '报个名字上榜';
+        nickHint.innerHTML = '这局 ' + S.result.score + ' 分已经记下了，<br>' +
+          '起个昵称，成绩和排名就归到这个名字下。';
+      } else {
+        nickTitle.textContent = '先报个名字';
+        nickHint.innerHTML = '成绩会带着昵称上排行榜，<br>让别人知道是谁逃得最久。';
+      }
       nickSaveBtn.textContent = '就用这个';
     }else if (nickname === '无名旅人'){
       nickTitle.textContent = '报个名字';
@@ -1589,7 +1682,20 @@
   }
   function closeNickLayer(){
     nickLayer.classList.remove('show');
-    if(!foyer.hidden){foyer.removeAttribute('inert');startFromHall44();}
+    if(!foyer.hidden){foyer.removeAttribute('inert');startFromHall44();return;}
+    /* named after the first death: the settlement board behind the
+       dialog must show the new name, not the submitted default */
+    if (S && S.result && overlay.classList.contains('show') &&
+        posterLbState.me){
+      posterLbState.me.nickname = currentNick();
+      renderPosterLb();
+      var meRef = posterLbState.me;
+      fetchTop().then(function(rows){
+        if (posterLbState.me !== meRef) return;
+        posterLbState = {status:'ok', rows:rows, me:meRef};
+        renderPosterLb();
+      }).catch(function(){ /* board already rendered */ });
+    }
   }
   document.getElementById('nickForm').addEventListener('submit', function(e){
     e.preventDefault();
@@ -1680,6 +1786,7 @@
   var cellW = 46, cellH = 46; /* cells stretch with the screen; bodies stay round via the unit cell */
   var shake = 0, lastFrame = performance.now();
   var posterTimer = null, bannerTimer = null, winTimer = null;
+  var deathLockUntil = 0, deathLockTimer = null, nickPromptTimer = null;
   var soundOn = true, audioCtx = null;
   var holdTimer = null, holdInterval = null;
   var menuOpen = false;
@@ -1919,10 +2026,22 @@
   function reset(mode){
     if (posterTimer){ clearTimeout(posterTimer); posterTimer = null; }
     if (winTimer){ clearTimeout(winTimer); winTimer = null; }
+    if (deathLockTimer){ clearTimeout(deathLockTimer); deathLockTimer = null; }
+    if (nickPromptTimer){ clearTimeout(nickPromptTimer); nickPromptTimer = null; }
+    deathLockUntil = 0;
     clearHold();
     pauseReasons = {}; resumeUntil = 0;
     bannerEl.classList.remove('show');
     overlay.classList.remove('show');
+    /* no residual masks after a menu restart: drawer, pause veil and
+       share layer all close here, whoever called reset */
+    if (typeof menuDrawer !== 'undefined' && menuDrawer){
+      menuOpen = false;
+      menuDrawer.classList.remove('open');
+      menuDrawer.setAttribute('aria-hidden', 'true');
+      if (typeof menuBtn !== 'undefined' && menuBtn)
+        menuBtn.setAttribute('aria-expanded', 'false');
+    }
     stage.classList.remove('playing');
     
     previewTextEl.textContent = ''; previewTextEl.style.opacity = '0';
@@ -1952,12 +2071,13 @@
       clones: [], past: [], ghost: null, statues: [],
       history: [{t:0, x:START.x, y:START.y}],
       lights: 0, lightRelocations: 0,
+      scoreTime: 0, warmth: WARMTH_EARLY, warmthMax: WARMTH_EARLY,
+      warmthEmptyShown: false,
       statueIdx: 0, nextStatueDue: STATUE_TIMES[0], statueDueBase: STATUE_TIMES[0],
       pendingStatue: false, statueCount: 0, statueSeq: 0, statueShedTotal: 0,
       weathering: null, weatherCount: 0, lastShedCell: '',
       particles: [], floaters: [], fx: [], trailP: [], result: null, lastHeart: 0, lastEcho: 0,
-      beanShrinkFx: null, deadAt: 0,
-      anim: {smokeAt:0, chipAt:0}
+      beanShrinkFx: null, deadAt: 0,      anim: {smokeAt:0, chipAt:0}
     };
     /* The five past selves exist from the start as waiting phantoms
        (only the next one's birth cell is warned, 1s ahead). Normal
@@ -1983,8 +2103,8 @@
       initX:PREVIEW_PATH[0].x, initY:PREVIEW_PATH[0].y, events:[], graceUntil:0});
     S.previewGhost.preview = true; S.previewGhost.faceX = 1;
     idleChip.textContent = (mode === 'challenge')
-      ? '按方向键开始 · 上一局的你将接连加入'
-      : '按方向键开始';
+      ? '滑动或按方向键开始 · 上一局的你将接连加入'
+      : '滑动或按方向键开始 · 一次一格';
     music.step = 0; music.nextAt = 0; music.bpm = BPM_STAGES[0];
     var sm = document.getElementById('shareMsg');
     if (sm){ sm.textContent = ''; sm.classList.remove('err'); }
@@ -1993,7 +2113,9 @@
       ? '上一局的你，会一个接一个加入追杀'
       : '收集光果，逃过一个又一个过去';
     hintEl.classList.toggle('danger', mode === 'challenge');
-    hudCache = {time:'', score:-1, best:-1, hint:hintEl.textContent};
+    hudCache = {time:'', score:-1, best:-1, hint:hintEl.textContent,
+                warmth:'', prog:'', progShow:null};
+    refreshBestBox();
     updateHud(true);
   }
   /* First valid move: the intro surface bursts into particles and fades
@@ -2110,14 +2232,20 @@
     /* a new pursuer can turn the standing bean into a death trap:
        revalidate it (event-triggered only, never on player moves) */
     relocateLightIfCovered();
+    /* fifth past self in: endgame runs three beans (see bean section) */
+    ensureBeans(true);
   }
   /* Try to bring a due past self in. Birth cell is strictly the
      historical position elapsed-delay; if a statue sits there or it
-     is too close to the player, birth is deferred (never relocated)
-     until the route cell is clear. Too-close deferral is capped at
-     2s: the warning has been up the whole time, and camping on the
-     birth cell must not stall the chase forever — after the cap it
-     spawns anyway under the 0.5s phantom grace. */
+     is too close to the player, birth is briefly deferred (never
+     relocated) -- but deferral is hard-capped at joinT+2s for EVERY
+     reason. The old statue deferral had no cap and deadlocked with
+     statue weathering (which waited on the pending spawn), so a
+     stationary player could stall clones 3/4/5 forever and farm
+     survival score. Joining now depends only on the clock, never on
+     the player moving or on route/statue state: at the cap it spawns
+     anyway under the 0.5s phantom grace, statue cell or not (the
+     ghost phases through terrain; draw offsets keep both readable). */
   function trySpawnClone(clone){
     var sp = cloneSpawnPos(clone, S.elapsed);
     clone.x = sp.pos.x; clone.y = sp.pos.y;
@@ -2130,12 +2258,10 @@
       return st.x === sp.pos.x && st.y === sp.pos.y; });
     var tooClose = Math.abs(sp.pos.x - S.player.x) +
                    Math.abs(sp.pos.y - S.player.y) <= 1;
-    if (onStatue){ clone.pendingSpawn = true; return false; }
-    if (tooClose){
+    if ((onStatue || tooClose) && S.elapsed < clone.joinT + 2){
       if (clone.deferSince < 0) clone.deferSince = S.elapsed;
-      if (S.elapsed - clone.deferSince < 2){
-        clone.pendingSpawn = true; return false;
-      }
+      clone.pendingSpawn = true;
+      return false;
     }
     activateClone(clone, S.elapsed);
     return true;
@@ -2458,13 +2584,13 @@
   }
   /* Major-event spacing: a clone birth outranks a statue shed.
      If a birth is due within 2s (or just happened), the shed waits. */
-  function statueMajorConflict(){
+  function statueMajorConflict(ignorePending){
     if (S.elapsed - S.lastCloneSpawnAt < 2) return true;
     for (var i = 0; i < S.past.length; i++){
       var c = S.past[i];
       if (!c.spawned && !c.done && c.joinT - S.elapsed >= 0 &&
           c.joinT - S.elapsed < 2) return true;
-      if (c.pendingSpawn) return true;
+      if (c.pendingSpawn && !ignorePending) return true;
     }
     return false;
   }
@@ -2526,7 +2652,10 @@
           (!expired || bornT < (expired.bornT || expired.spawnT || 0)))
         expired = stE;
     }
-    if (expired && !statueMajorConflict()){
+    /* lifetime weathering ignores a pending spawn: that statue may
+       be the very one sitting on the birth cell, and waiting on each
+       other was the stall deadlock (spawn cap is the backstop) */
+    if (expired && !statueMajorConflict(true)){
       startWeathering(expired, 'lifetime');
       return;
     }
@@ -2617,16 +2746,15 @@
      bean turned doomed by a new statue or a joining clone migrates
      early; the player voluntarily walking a dangerous route does
      not trigger that (revalidation is event-triggered only).
-     Endgame scatter: once all five past selves have joined, no new
-     pursuer will ever arrive, so the far + opposite-quadrant pull
-     that parks the bean on the rim would let a perimeter loop farm
-     it forever. From then on the same fairness layers, distance
-     floor, risk share and spacetime proof still apply, but the
-     pick scatters over the whole board: no opposite-quadrant tier,
-     distance preference capped (very far damped), outer-ring cells
-     weighted down (not banned) and inner rings up, plus a per-spawn
-     random jitter on every weight. Edge beans still happen, just
-     not as the default the loop can plan around. */
+     Endgame: once all five past selves have joined, no new pursuer
+     will ever arrive, so the far + opposite-quadrant pull that parks
+     the bean on the rim would let a perimeter loop farm it (and keep
+     warmth alive) forever. From then on THREE beans stand at once
+     under the same fairness layers, but centre-first: inner rings
+     weighted strongly up, outer ring weighted down and hard-capped
+     at one of the three, beans kept at least 2 apart, no
+     opposite-quadrant tier. A rim loop now starves: most beans sit
+     mid-board where all five routes cross. */
   var BEAN_VALUE = 20;
   var PLAYER_SPEED = 5; /* effective cells/s with turns, for margins */
   var EVAC_MARGIN_MIN = 0.4;
@@ -2640,6 +2768,10 @@
   /* all five past selves in: bean picks scatter (see bean header) */
   function beanScatterMode(){
     return !!S && spawnedCloneCount() >= CLONE_PLAN.length;
+  }
+  function desiredBeanCount(){ return beanScatterMode() ? 3 : 1; }
+  function beanRing(x, y){
+    return Math.min(x, y, COLS - 1 - x, ROWS - 1 - y);
   }
   function nearestCloneDelay(){
     var best = Infinity;
@@ -2728,6 +2860,8 @@
   function beanBlockedSet(){
     var blocked = {};
     blocked[S.player.x + ',' + S.player.y] = 1;
+    (S.beans || []).forEach(function(b){
+      blocked[b.x + ',' + b.y] = 1; });
     (S.clones || []).forEach(function(c){
       if (c.active) blocked[c.x + ',' + c.y] = 1; });
     var warn = nextSpawnWarning();
@@ -2880,7 +3014,7 @@
     return false;
   }
   /* Layers 1-3: every cell that may host the bean right now. */
-  function evaluateBeanCandidates(excludeKey){
+  function evaluateBeanCandidates(excludeKey, excludeBean){
     var topo = topology();
     var dist = pathDistances();
     var blocked = beanBlockedSet();
@@ -2890,10 +3024,23 @@
     var cx = (COLS - 1) / 2, cy = (ROWS - 1) / 2;
     var px = S.player.x, py = S.player.y;
     var cands = [];
+    var scatter = beanScatterMode();
+    var others = (S.beans || []).filter(function(b){
+      return b !== excludeBean; });
+    var outerOthers = others.filter(function(b){
+      return beanRing(b.x, b.y) === 0; }).length;
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++){
       var key = x + ',' + y, idx = cellIdx(x, y);
       if (blocked[key] || imminent[key] || key === excludeKey ||
           topo.blocked[idx]) continue;
+      if (scatter){
+        /* endgame distribution law: at most one of the three beans
+           on the outer ring, and beans never cluster */
+        if (beanRing(x, y) === 0 && outerOthers >= 1) continue;
+        var clustered = others.some(function(b){
+          return Math.abs(b.x - x) + Math.abs(b.y - y) < 2; });
+        if (clustered) continue;
+      }
       var pd = dist[idx];
       if (pd < 0) continue; /* statically unreachable */
       if (pd / PLAYER_SPEED > ttl - 0.3) continue; /* arrives too late */
@@ -2910,10 +3057,10 @@
     }
     return cands;
   }
-  function pickBeanCell(excludeKey){
+  function pickBeanCell(excludeKey, excludeBean){
     var stage = beanStageAt(S.elapsed);
     var scatter = beanScatterMode();
-    var cands = evaluateBeanCandidates(excludeKey);
+    var cands = evaluateBeanCandidates(excludeKey, excludeBean);
     if (!cands.length) return null;
     var wantCls = Math.random() < stage.riskP ? 'risk' : 'safe';
     var otherCls = wantCls === 'risk' ? 'safe' : 'risk';
@@ -2950,11 +3097,13 @@
       pool.forEach(function(c){
         var w;
         if (scatter){
-          var ring = Math.min(c.x, c.y, COLS - 1 - c.x, ROWS - 1 - c.y);
-          w = (1 + Math.min(Math.max(c.manhattan - tier.need, 0), 3) * 0.35) *
-            [0.35, 0.9, 1.2, 1.35][Math.min(ring, 3)] *
-            (0.7 + Math.random() * 0.7);
-          if (c.manhattan > 9) w *= 0.55; /* far corner/rim runs */
+          /* centre-first: ring weights dominate distance and jitter,
+             so the three standing beans live mid-board */
+          var ring = beanRing(c.x, c.y);
+          w = (1 + Math.min(Math.max(c.manhattan - tier.need, 0), 3) * 0.25) *
+            [0.15, 0.8, 1.6, 2.1][Math.min(ring, 3)] *
+            (0.85 + Math.random() * 0.3);
+          if (c.manhattan > 9) w *= 0.5; /* far corner/rim runs */
           if (c.cls === 'risk') w *= 1 + c.depth * 0.15;
         } else {
           w = 1 + Math.max(0, c.manhattan - tier.need) * 1.5 +
@@ -2983,19 +3132,50 @@
             pocketDepth:cell.depth || 0,
             margin:(cell.margin === undefined ? 2.5 : cell.margin)};
   }
+  function noteBeanSpawn(cell){
+    if (cell.cls === 'risk') S.beanRiskSpawns = (S.beanRiskSpawns || 0) + 1;
+    else S.beanSafeSpawns = (S.beanSafeSpawns || 0) + 1;
+  }
+  /* Full respawn of the standing set (1 bean, 3 in the endgame).
+     A slot with no verified cell stays empty and retries in 0.5s;
+     an unverified bean is never forced. */
   function spawnBeans(){
-    var cell = pickBeanCell();
-    if (cell){
-      S.beans = [makeBean(cell)];
-      S.light = S.beans[0];
-      S.beanRetryAt = 0;
-      if (cell.cls === 'risk') S.beanRiskSpawns = (S.beanRiskSpawns || 0) + 1;
-      else S.beanSafeSpawns = (S.beanSafeSpawns || 0) + 1;
-    } else {
-      /* no verified cell right now: defer 0.5s, never force one */
-      S.beans = [];
-      S.beanRetryAt = S.elapsed + 0.5;
+    var want = desiredBeanCount();
+    S.beans = [];
+    S.light = null;
+    while (S.beans.length < want){
+      var cell = pickBeanCell();
+      if (!cell) break;
+      S.beans.push(makeBean(cell));
+      noteBeanSpawn(cell);
     }
+    S.light = S.beans[0] || null;
+    S.beanRetryAt = S.beans.length < want ? S.elapsed + 0.5 : 0;
+    return S.beans.length;
+  }
+  /* Top the standing set back up to the desired count without
+     disturbing beans already on the board. force=true after an eat
+     or the fifth clone joining; otherwise the 0.5s retry gate keeps
+     the spacetime search from running every frame. */
+  function ensureBeans(force){
+    if (!S || !S.beans) return false;
+    var want = desiredBeanCount();
+    if (S.beans.length >= want){
+      S.light = S.beans[0] || null;
+      return false;
+    }
+    if (!force && S.elapsed < (S.beanRetryAt || 0)) return false;
+    var added = false;
+    while (S.beans.length < want){
+      var cell = pickBeanCell();
+      if (!cell){ S.beanRetryAt = S.elapsed + 0.5; break; }
+      S.beans.push(makeBean(cell));
+      noteBeanSpawn(cell);
+      added = true;
+    }
+    S.light = S.beans[0] || null;
+    if (S.beans.length >= want) S.beanRetryAt = 0;
+    return added;
   }
   function spawnLight(){ spawnBeans(); }
   function beanValue(){ return BEAN_VALUE; }
@@ -3044,22 +3224,26 @@
      than staying as bait. A clone merely passing over the bean,
      or the player walking a dangerous route, never triggers it. */
   function relocateLightIfCovered(){
-    if (!S || S.phase !== 'playing' || !S.beans || !S.beans[0])
+    if (!S || S.phase !== 'playing' || !S.beans || !S.beans.length)
       return false;
-    var bean = S.beans[0];
-    if (!beanNowDoomed(bean)) return false;
-    var pick = pickBeanCell(bean.x + ',' + bean.y);
-    if (!pick){
-      S.beanShrinkFx = {x: bean.x, y: bean.y, born: performance.now()};
-      burst(bean.x, bean.y, '#4CB9B2', 3, 1.6, 200);
-      S.beans = [];
-      S.beanRetryAt = S.elapsed + 0.5;
-      S.beanDoomedMigrations = (S.beanDoomedMigrations || 0) + 1;
-      S.lightRelocations = (S.lightRelocations || 0) + 1;
-      return true;
-    }
-    migrateBeanTo(bean, pick, 'doomed');
-    return true;
+    var moved = false;
+    S.beans.slice().forEach(function(bean){
+      if (!beanNowDoomed(bean)) return;
+      var pick = pickBeanCell(bean.x + ',' + bean.y, bean);
+      if (!pick){
+        S.beanShrinkFx = {x: bean.x, y: bean.y, born: performance.now()};
+        burst(bean.x, bean.y, '#4CB9B2', 3, 1.6, 200);
+        S.beans = S.beans.filter(function(b){ return b !== bean; });
+        S.beanRetryAt = S.elapsed + 0.5;
+        S.beanDoomedMigrations = (S.beanDoomedMigrations || 0) + 1;
+        S.lightRelocations = (S.lightRelocations || 0) + 1;
+      } else {
+        migrateBeanTo(bean, pick, 'doomed');
+      }
+      moved = true;
+    });
+    S.light = S.beans[0] || null;
+    return moved;
   }
   /* Uneaten past its stage lifetime (6/7/8s): the bean migrates
      to a fresh far cell, deferring around major events (clone
@@ -3076,22 +3260,29 @@
   }
   function checkBeanMigration(){
     if (!S || S.phase !== 'playing') return false;
-    if (!S.beans || !S.beans[0]){
-      if (S.elapsed >= (S.beanRetryAt || 0)) spawnBeans();
-      return !!(S.beans && S.beans[0]);
-    }
-    var bean = S.beans[0];
+    if (!S.beans) S.beans = [];
     var ttl = beanTTL();
-    if (S.elapsed - bean.bornT < ttl) return false;
-    if (S.elapsed - (S.lastMajorAt === undefined ? -9 : S.lastMajorAt) < 1.5)
-      return false;
-    if (nextMajorIn() < 1.5) return false;
-    var pick = pickBeanCell(bean.x + ',' + bean.y);
-    if (!pick){ bean.bornT = S.elapsed - ttl + 0.5; return false; }
-    migrateBeanTo(bean, pick, 'ttl');
-    tone(1567.98, 0.16, 'sine',
-      0.026 * (S.elapsed < (S.duckUntil || -9) ? 0.45 : 1));
-    return true;
+    var expired = S.beans.filter(function(b){
+      return S.elapsed - b.bornT >= ttl; });
+    var migrated = false;
+    if (expired.length){
+      /* migration still defers around major events */
+      if (S.elapsed - (S.lastMajorAt === undefined ? -9 : S.lastMajorAt) >= 1.5 &&
+          nextMajorIn() >= 1.5){
+        expired.forEach(function(bean){
+          var pick = pickBeanCell(bean.x + ',' + bean.y, bean);
+          if (!pick){ bean.bornT = S.elapsed - ttl + 0.5; return; }
+          migrateBeanTo(bean, pick, 'ttl');
+          migrated = true;
+        });
+        if (migrated)
+          tone(1567.98, 0.16, 'sine',
+            0.026 * (S.elapsed < (S.duckUntil || -9) ? 0.45 : 1));
+      }
+    }
+    var topped = ensureBeans(false);
+    S.light = S.beans[0] || null;
+    return migrated || topped;
   }
   function collectLight(bean){
     bean = bean || S.light;
@@ -3108,12 +3299,23 @@
       (nextStatueAt() - S.elapsed >= 0 && nextStatueAt() - S.elapsed < STATUE_WARN);
     burst(bean.x, bean.y, '#4CB9B2', shedMoment ? 2 : 3, 2.2, 170);
     if (!shedMoment) burst(bean.x, bean.y, '#D7B66A', 1, 1.8, 170);
-    S.floaters.push({x:bean.x, y:bean.y, text:'+' + value,
+    /* warmth: after 30s a bean is also the scoring clock -- refill
+       to the current cap (14s early, 8s late) */
+    var refilled = false;
+    if (S.elapsed >= WARMTH_START){
+      S.warmthMax = warmthMaxAt(S.elapsed);
+      S.warmth = S.warmthMax;
+      S.warmthEmptyShown = false;
+      refilled = true;
+    }
+    S.floaters.push({x:bean.x, y:bean.y,
+      text:'+' + value + (refilled ? ' · 余温续满' : ''),
       born:performance.now(), scale:1.1, color:'#4CB9B2'});
     vibrate(15);
     sfx.collect(S.lights,
       S.elapsed < (S.duckUntil || -9) ? 0.45 : 1);
-    spawnBeans(); /* next bean waits at the far end */
+    S.beans = (S.beans || []).filter(function(b){ return b !== bean; });
+    ensureBeans(true); /* replacement waits at the far end / centre */
   }
   /* ===== director: 30s is a milestone, not an ending ===== */
   function processStageEvents(prevElapsed){
@@ -3121,7 +3323,7 @@
     if (!S.milestoneShown && prevElapsed < MILESTONE_TIME &&
         S.elapsed >= MILESTONE_TIME){
       S.milestoneShown = true;
-      S.milestoneHintUntil = S.elapsed + 1.2;
+      S.milestoneHintUntil = S.elapsed + 2.4;
       sfx.milestone();
       vibrate([30, 40, 30]);
     }
@@ -3199,7 +3401,8 @@
     if (eaten) collectLight(eaten);
   }
   function computeScore(survival){
-    return Math.floor(survival) * 10 + (S.lights || 0) * 20;
+    /* survival only scores while warmth lasts (see accrueScore) */
+    return Math.floor(scoreSeconds()) * 10 + (S.lights || 0) * 20;
   }
   var TITLE_STEPS = [
     [10, '追影者'], [20, '逆影旅人'], [30, '过去的逃亡者'],
@@ -3246,8 +3449,9 @@
       survival: survival, lights: S.lights,
       clones: spawnedCloneCount(), statues: S.statues.length,
       beanScore: (S.lights || 0) * 20,
-      score: score, mode: S.mode, achieve: S.achieve || '',
-      newRecord: score > bestScore && bestScore > 0,
+      scoreTime: scoreSeconds(),
+      warmthLeft: Math.max(0, S.warmth || 0),
+      score: score, mode: S.mode, achieve: S.achieve || '',       newRecord: score > bestScore && bestScore > 0,
       newBestTime: survival > bestTime && bestTime > 0,
       /* actual replay delay of the killer at the moment of contact */
       killerDelay: killer && !killer.isStatue
@@ -3271,6 +3475,21 @@
       bestTime: bestTime, prevSurvival: r.prevSurvival});
     refreshBestBox();
     saveStore();
+    updateHud(true); /* HUD best, menu best and poster agree at once */
+    /* death input lock: frantic direction taps must not land on the
+       settlement buttons the instant the poster appears */
+    deathLockUntil = performance.now() + 1000;
+    var btns = document.querySelector('#overlay .poster-btns');
+    if (btns) btns.classList.add('locked');
+    if (deathLockTimer) clearTimeout(deathLockTimer);
+    deathLockTimer = setTimeout(function(){
+      deathLockTimer = null;
+      if (btns) btns.classList.remove('locked');
+      if (overlay.classList.contains('show')){
+        try{ document.getElementById('againBtn')
+          .focus({preventScroll:true}); }catch(e){}
+      }
+    }, 1000);
     submitScore(r);
     sfx.die(); vibrate(220);
     shake = REDUCED ? 0 : 6;
@@ -3328,8 +3547,22 @@
     renderPosterLb();
     overlay.classList.add('show');
     document.getElementById('finishCard').scrollTop=0;
-    var btn = document.getElementById('againBtn');
-    try{ btn.focus({preventScroll:true}); }catch(e){}
+    if (performance.now() >= deathLockUntil){
+      var btn = document.getElementById('againBtn');
+      try{ btn.focus({preventScroll:true}); }catch(e){}
+    }
+    /* nickname is asked only after the first death, never before the
+       first run: the score is already submitted as 无名旅人 and a
+       name chosen now inherits it (see migrateOne) */
+    if (!nickname && !nickPromptTimer){
+      nickPromptTimer = setTimeout(function(){
+        nickPromptTimer = null;
+        if (!nickname && S.phase === 'ended' &&
+            overlay.classList.contains('show') &&
+            !nickLayer.classList.contains('show'))
+          openNickLayer();
+      }, 900);
+    }
   }
 
   /* ===== share poster: 720x1280 (9:16) canvas, same palette ===== */
@@ -3369,8 +3602,19 @@
       g.fillStyle = '#0B1120'; g.fillText(str, W / 2 + 4, y + 4);
       g.fillStyle = col; g.fillText(str, W / 2, y);
     }
+    function textFit(str, y, size, col, weight, maxW){
+      var s = size;
+      g.font = (weight || 900) + ' ' + s + 'px sans-serif';
+      while (s > 20 && g.measureText(str).width > maxW){
+        s -= 2;
+        g.font = (weight || 900) + ' ' + s + 'px sans-serif';
+      }
+      text(str, y, s, col, weight);
+    }
+    var nick = currentNick();
     text('别被过去的自己抓到', 118, 58, '#F2F5F7');
     text('你走过的路，会回来追杀你。', 186, 33, '#F7E3AC');
+    textFit('「' + nick + '」的雪夜逃亡', 254, 38, '#F2CA70', 900, 640);
     /* traveller vs past self, bean between them */
     var now = performance.now(), cyP = 420, cellP = 215;
     seedSprite42(g,W / 2,cyP - 26,8,false);
@@ -3411,7 +3655,8 @@
     g.fillStyle = '#3A2E12'; g.fillText(badge, W / 2, 818 + 32);
     text('总分 ' + r.score + ' · 光果 ' + r.lights + ' · 逃过 ' +
       r.clones + ' 个过去', 946, 36, '#DCE6EF');
-    text('你能比我撑得更久吗？', 1052, 48, '#F7E3AC');
+    textFit('「' + nick + '」逃了 ' + r.survival.toFixed(1) + ' 秒 · ' +
+      r.score + ' 分，你能超过吗？', 1052, 44, '#F7E3AC', 900, 660);
     text('每走一步，都在制造未来的敌人。', 1132, 30, '#A6BFD0', 700);
     return pc;
   }
@@ -3429,7 +3674,9 @@
       try{
         var a = document.createElement('a');
         a.href = url;
-        a.download = '过去的我-生存' + S.result.survival.toFixed(1) + '秒.png';
+        a.download = '别被过去的自己抓到-' +
+          currentNick().replace(/[\\/:*?"<>|]/g, '') + '-' +
+          S.result.survival.toFixed(1) + '秒.png';
         document.body.appendChild(a); a.click();
         document.body.removeChild(a);
       }catch(e2){ /* preview layer still allows long-press save */ }
@@ -3676,12 +3923,39 @@
     timeCard.classList.toggle('low',
       S.phase === 'playing' && S.elapsed < MILESTONE_TIME &&
       MILESTONE_TIME - S.elapsed <= 5.05);
-    var progW = (Math.min(S.elapsed, MILESTONE_TIME) /
-      MILESTONE_TIME * 100).toFixed(1) + '%';
+    /* warmth card: dashes before 30s, seconds left after, 已停 when
+       empty; score card dims while survival score is paused */
+    var warmthTxt, warmthUnit, warmthLow = false, scorePaused = false;
+    if (S.elapsed < WARMTH_START){
+      warmthTxt = '—'; warmthUnit = '30秒后';
+    } else {
+      var wLeft = Math.max(0, S.warmth || 0);
+      warmthTxt = String(Math.ceil(wLeft));
+      warmthUnit = wLeft > 0 ? '秒' : '已停';
+      warmthLow = wLeft <= 3;
+      scorePaused = wLeft <= 0;
+    }
+    var warmthKey = warmthTxt + warmthUnit;
+    if (force || warmthKey !== hudCache.warmth){
+      hudWarmth.textContent = warmthTxt;
+      hudWarmthUnit.textContent = warmthUnit;
+      hudCache.warmth = warmthKey;
+    }
+    warmthCard.classList.toggle('low', warmthLow && S.phase === 'playing');
+    scoreCard.classList.toggle('score-paused', scorePaused);
+    /* top bar: milestone progress before 30s, warmth fraction after */
+    var progFrac = S.elapsed < MILESTONE_TIME
+      ? Math.min(S.elapsed, MILESTONE_TIME) / MILESTONE_TIME
+      : Math.max(0, Math.min(1, (S.warmth || 0) /
+          (S.warmthMax || warmthMaxAt(S.elapsed))));
+    var progW = (progFrac * 100).toFixed(1) + '%';
     if (progW !== hudCache.prog){
       progressFill.style.width = progW; hudCache.prog = progW;
     }
-    var progShow = S.elapsed < MILESTONE_TIME;
+    progressFill.style.background =
+      (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 3)
+        ? '#E65466' : '#D7B66A';
+    var progShow = S.phase === 'playing';
     if (progShow !== hudCache.progShow){
       hudCache.progShow = progShow;
       progressFill.parentElement.style.opacity = progShow ? '1' : '0';
@@ -3695,13 +3969,23 @@
         hint = S.teachHint.text; reward = true;
       }
       else if (S.elapsed < S.milestoneHintUntil){
-        hint = '逃过30秒 · 无尽挑战开启'; reward = true;
+        hint = '逃过30秒 · 吃光果维持余温得分'; reward = true;
       }
       else if (S.elapsed < S.spawnHintUntil){
         hint = '第' + S.spawnHintId + '个过去出现了'; danger = true;
       }
       else if (warn){
         hint = '第' + warn.clone.id + '个过去即将出现'; danger = true;
+      }
+      else if (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 0){
+        hint = '余温耗尽 · 吃光果恢复得分'; danger = true;
+      }
+      else if (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 3){
+        hint = '余温将尽 · 快吃光果'; danger = true;
+      }
+      else if (S.elapsed >= WARMTH_START &&
+               S.elapsed - Math.max(0, S.player.lastMoveAt || 0) > 3){
+        hint = '别停下 · 停着余温流失加倍'; danger = true;
       }
       else if (S.weathering){
         hint = '石像风化中 · 裂纹处仍碰不得'; reward = true;
@@ -3710,12 +3994,24 @@
         hint = '一号要蜕下石像了，小心那一格'; danger = true;
       }
       else if (spawned === 0){
-        hint = '收集光果，记住脚下的路';
+        hint = '滑动或方向键移动 · 收集光果';
       }
       else if (spawned < CLONE_PLAN.length){
-        var next = CLONE_PLAN[spawned];
-        hint = spawned + '个过去在追你 · 第' + next.id + '个' +
-          Math.max(0, Math.ceil(next.join - S.elapsed)) + '秒后加入';
+        /* countdown from the actual next clone state, so a deferred
+           birth reads 正在加入 instead of sticking at 0秒 */
+        var nextC = null;
+        for (var nci = 0; nci < S.past.length; nci++){
+          if (!S.past[nci].spawned && !S.past[nci].done){
+            nextC = S.past[nci]; break;
+          }
+        }
+        if (nextC && S.elapsed >= nextC.joinT)
+          hint = spawned + '个过去在追你 · 第' + nextC.id + '个正在加入';
+        else if (nextC)
+          hint = spawned + '个过去在追你 · 第' + nextC.id + '个' +
+            Math.max(1, Math.ceil(nextC.joinT - S.elapsed)) + '秒后加入';
+        else
+          hint = spawned + '个过去在追你';
       }
       else if (S.elapsed < 70){
         hint = '五个过去全在追你 · 石像轮换风化';
@@ -3740,6 +4036,7 @@
     if (S.phase !== 'playing') return;
     var prevElapsed = S.elapsed;
     S.elapsed += dt;
+    accrueScore(prevElapsed, dt);
     trimHistory();
     var hitU = advanceClones(prevElapsed, dt);
     if (hitU){ die(hitU.clone, hitU.kind); return; }
@@ -5191,19 +5488,21 @@
     if (soundOn){ unlockAudio(); tone(880, 0.1, 'sine', 0.07); }
   });
   document.getElementById('restartBtn').addEventListener('click', function(){
-    unlockAudio(); inputGuardUntil = performance.now() + 120;
+    unlockAudio(); inputGuardUntil = performance.now() + 250;
     reset('normal'); closeMenu();
   });
   document.getElementById('againBtn').addEventListener('click', function(){
-    /* operable immediately; 120ms guard only eats residual input */
-    unlockAudio(); inputGuardUntil = performance.now() + 120;
+    if (performance.now() < deathLockUntil) return; /* death tap guard */
+    unlockAudio(); inputGuardUntil = performance.now() + 250;
     reset('normal');
   });
   document.getElementById('challengeBtn').addEventListener('click', function(){
-    unlockAudio(); inputGuardUntil = performance.now() + 120;
+    if (performance.now() < deathLockUntil) return;
+    unlockAudio(); inputGuardUntil = performance.now() + 250;
     reset(prevRoute ? 'challenge' : 'normal');
   });
   document.getElementById('savePosterBtn').addEventListener('click', function(){
+    if (performance.now() < deathLockUntil) return;
     unlockAudio(); saveSharePoster();
   });
   document.getElementById('shareCloseBtn').addEventListener('click', function(){
@@ -5217,6 +5516,7 @@
   var menuDrawer = document.getElementById('menuDrawer');
   function openMenu(){
     if (menuOpen) return;
+    refreshBestBox(); /* menu best always matches HUD/poster best */
     menuOpen = true;
     menuDrawer.classList.add('open');
     menuDrawer.setAttribute('aria-hidden', 'false');
@@ -5295,7 +5595,13 @@
   }
   function botChooseDir(){
     var p = S.player;
-    var target = (S.beans && S.beans[0]) || p;
+    var target = p;
+    (S.beans || []).forEach(function(b){
+      if (target === p ||
+          Math.abs(b.x - p.x) + Math.abs(b.y - p.y) <
+          Math.abs(target.x - p.x) + Math.abs(target.y - p.y))
+        target = b;
+    });
     var tab = spacetimeTables(0, 24);
     var imminent = cloneFutureCost(tab);
     /* route memory: crossing your recent trail is where clones
@@ -5462,6 +5768,10 @@
         stage: stageOf(S.elapsed),
         fxBudget: fxBudget(),
         liveScore: liveScore(),
+        scoreTime: +scoreSeconds().toFixed(3),
+        warmth: +(Math.max(0, S.warmth || 0)).toFixed(3),
+        warmthMax: +(S.warmthMax || warmthMaxAt(S.elapsed)).toFixed(3),
+        desiredBeans: desiredBeanCount(),
         lights: S.lights, lightRelocations: S.lightRelocations || 0,
         milestoneShown: !!S.milestoneShown,
         spawnedClones: spawnedCloneCount(),
@@ -5648,6 +5958,8 @@
           footprints:[], trailP:[], pendingDir:null, pendingAt:-9,
           teachHint:null, teachTrail:null, achieve:'',
           lights:0, lightRelocations:0,
+          scoreTime:0, warmth:WARMTH_EARLY, warmthMax:WARMTH_EARLY,
+          warmthEmptyShown:false,
           statueIdx:0, nextStatueDue:STATUE_TIMES[0],
           statueDueBase:STATUE_TIMES[0], pendingStatue:false,
           statueCount:0, statueSeq:0, statueShedTotal:0,
@@ -5754,19 +6066,23 @@
         finished:true, spawned:true, spawnT:5, initX:5, initY:5,
         graceUntil:5, bornT:5, lifetime:38});
       S.statues = [blocker]; S.clones.push(blocker);
-      stepTo(14.5);
+      stepTo(13.5);
       out.spawnDeferredByStatue = !past3[1].active && past3[1].pendingSpawn;
-      S.statues = [];
-      S.clones = S.clones.filter(function(c){ return c !== blocker; });
-      stepTo(15.2); /* route cell now (6,5), clear */
-      out.spawnAfterDefer = past3[1].active && past3[1].x === 6;
+      /* hard cap joinT+2: a statue on the birth cell can delay the
+         clone briefly but never stall it (the old uncapped deferral
+         deadlocked with statue weathering and let a stationary
+         player farm score with clones 3/4/5 never arriving) */
+      stepTo(14.2);
+      out.spawnAfterDefer = past3[1].active;
+      out.spawnStatueCapOk = out.spawnDeferredByStatue &&
+        out.spawnAfterDefer;
       var hist4 = [{t:0, x:1, y:0}, {t:9, x:1, y:0}, {t:11, x:4, y:4},
                    {t:30, x:4, y:4}];
       var past4 = fakeState(hist4, {x:0, y:0});
       S.nextStatueDue = 999; S.statueDueBase = 999;
-      stepTo(14.5);
+      stepTo(13.5);
       out.spawnDeferredTooClose = !past4[1].active;
-      stepTo(16.5);
+      stepTo(14.2); /* cap: joins on the clock, player never moved */
       out.spawnAfterMovingAway = past4[1].active;
       /* camping on the birth cell cannot stall clone #1 forever:
          too-close deferral caps at 2s, then it spawns under grace */
@@ -6007,36 +6323,77 @@
       S.past[4].active = true; S.past[4].spawned = true;
       out.beanScatterOnAt5 = beanScatterMode();
       var scatterEdge = 0, scatterNonOpp = 0, scatterNull = 0;
-      var scatterTooClose = 0, scatterN = 400;
+      var scatterTooClose = 0, scatterN = 400, scatterBeans = 0;
+      var scatterOuterViolations = 0, scatterCentre = 0;
+      var scatterCountOk = true;
       for (var si = 0; si < scatterN; si++){
         spawnBeans();
-        var sb = S.beans[0];
-        if (!sb){ scatterNull++; continue; }
-        if (sb.x === 0 || sb.y === 0 ||
-            sb.x === COLS - 1 || sb.y === ROWS - 1) scatterEdge++;
-        if (!(sb.x > 3.5 && sb.y < 3.5)) scatterNonOpp++;
-        if (Math.abs(sb.x - 0) + Math.abs(sb.y - 4) <
-            beanStageAt(S.elapsed).minDist) scatterTooClose++;
+        if (S.beans.length !== 3) scatterCountOk = false;
+        if (!S.beans.length){ scatterNull++; continue; }
+        var outerHere = 0;
+        S.beans.forEach(function(sb){
+          scatterBeans++;
+          if (beanRing(sb.x, sb.y) === 0){ scatterEdge++; outerHere++; }
+          if (beanRing(sb.x, sb.y) >= 2) scatterCentre++;
+          if (!(sb.x > 3.5 && sb.y < 3.5)) scatterNonOpp++;
+          if (Math.abs(sb.x - 0) + Math.abs(sb.y - 4) <
+              beanStageAt(S.elapsed).minDist) scatterTooClose++;
+        });
+        if (outerHere > 1) scatterOuterViolations++;
       }
       out.beanScatter400 = {edge:scatterEdge, nonOpposite:scatterNonOpp,
-        nulls:scatterNull, tooClose:scatterTooClose};
+        nulls:scatterNull, tooClose:scatterTooClose,
+        beans:scatterBeans, centre:scatterCentre,
+        outerViolations:scatterOuterViolations};
       out.beanScatterOk = out.beanScatterOffAt4 &&
         out.beanScatterOnAt5 && scatterNull === 0 &&
+        scatterCountOk && scatterOuterViolations === 0 &&
         scatterTooClose === 0 &&
-        scatterEdge < scatterN * 0.45 &&
-        scatterNonOpp > scatterN * 0.35;
+        scatterEdge < scatterBeans * 0.34 &&
+        scatterCentre > scatterBeans * 0.5 &&
+        scatterNonOpp > scatterBeans * 0.35;
 
-      /* --- score / milestone / titles / causes --- */
+      /* --- score / warmth / milestone / titles / causes --- */
       fakeState(farRoute(40), {x:0, y:0});
-      S.elapsed = 37.9; S.lights = 3;
+      S.elapsed = 37.9; S.lights = 3; S.scoreTime = 37.9;
       out.scoreFormula = liveScore() === 430 &&
         computeScore(37.9) === 430;
+      /* warmth curve: 14s at 30s shrinking to 8s at 120s, held */
+      out.warmthCurve = [30, 75, 120, 200].map(function(tt){
+        return +warmthMaxAt(tt).toFixed(2); });
+      out.warmthCurveOk = JSON.stringify(out.warmthCurve) ===
+        JSON.stringify([14, 11, 8, 8]);
+      /* before 30s every second scores; at 30 warmth starts full */
+      fakeState(farRoute(40), {x:0, y:0});
+      S.elapsed = 29; S.scoreTime = 29; S.player.lastMoveAt = 29;
+      accrueScore(29, 2);
+      out.warmthStartsFull = Math.abs(S.scoreTime - 31) < 1e-9 &&
+        Math.abs(S.warmth - 13) < 1e-9;
+      /* empty warmth pauses survival score but never kills */
+      S.elapsed = 60; S.scoreTime = 44; S.warmth = 0;
+      S.player.lastMoveAt = 60;
+      accrueScore(60, 10);
+      out.warmthEmptyPauses = S.scoreTime === 44 &&
+        S.phase === 'playing';
+      /* eating a bean refills warmth to the current cap */
+      S.elapsed = 75; S.warmth = 0;
+      S.beans = [{x:7, y:0, bornT:75, born:0}]; S.light = S.beans[0];
+      collectLight(S.beans[0]);
+      out.warmthRefillOnEat = Math.abs(S.warmth - 11) < 1e-9 &&
+        S.lights === 1;
+      /* idling after 30s drains warmth double: standing farm dies */
+      fakeState(farRoute(40), {x:0, y:0});
+      S.elapsed = 50; S.scoreTime = 40; S.warmth = 6;
+      S.player.lastMoveAt = 40; /* 10s idle: 6s warmth lasts only 3s */
+      accrueScore(50, 5);
+      out.warmthIdleDoubleDrain = Math.abs(S.warmth) < 1e-9 &&
+        Math.abs(S.scoreTime - 43) < 1e-9;
       S.elapsed = 29.9; S.milestoneShown = false;
       var pvM = S.elapsed;
       S.elapsed = 30.05;
       processStageEvents(pvM);
       out.milestone30 = S.milestoneShown && S.phase === 'playing' &&
-        Math.abs(S.milestoneHintUntil - 31.25) < 0.01;
+        Math.abs(S.milestoneHintUntil - 32.45) < 0.01;
       out.titles = [5, 10, 20, 30, 45, 60, 90, 120, 180].map(function(t){
         return titleFor({survival:t}); });
       out.causeClone3 = causeText({kind:'caught', killerDelay:6.3,
@@ -6319,7 +6676,8 @@
   });
   enterGame.addEventListener('click',function(){
     if(crossing || !wardrobe.hidden)return;
-    if(!nickname){openNickLayer();return;}
+    /* straight into the game: nickname is asked after the first
+       death, so a new player is playing within one tap */
     startFromHall44();
   });
   function startFromHall44(){
@@ -6344,7 +6702,10 @@
   }
   document.getElementById('roleBack').addEventListener('click',closeRole44);
   wardrobe.addEventListener('click',function(e){if(e.target===wardrobe)closeRole44();});
-  document.getElementById('resultHome').addEventListener('click',returnHome44);
+  document.getElementById('resultHome').addEventListener('click',function(){
+    if (performance.now() < deathLockUntil) return;
+    returnHome44();
+  });
   var backToHallBtn=document.getElementById('backToHall');
   var backArmedUntil=0;
   backToHallBtn.addEventListener('click',function(){
