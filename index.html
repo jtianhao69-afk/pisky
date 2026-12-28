@@ -753,6 +753,18 @@
   .mode-btn.super{background:#ffda84;color:#342549;
     box-shadow:inset 0 3px #fff0b2,inset 0 -5px #d5904c}
   .mode-btn.super .mode-desc{color:#6b4a1f;opacity:1}
+  /* V5.0 冰火两重天: 左冰右火 */
+  .mode-btn.frostfire{color:#f4fbff;
+    background:linear-gradient(96deg,#2e6d8f 0%,#274b6e 42%,#5c3a4a 62%,#a34a24 100%);
+    box-shadow:inset 0 2px #bfe9f7,inset 0 -4px #1c2438}
+  .mode-btn.frostfire .mode-desc{color:#ffe9d2;opacity:1}
+  #modeMenu{gap:clamp(6px,1.1vh,10px)}
+  #modeMenu .mode-btn{min-height:clamp(58px,9vh,78px);padding:8px 14px}
+  .fire-dot{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none;
+    background:#e06a2c;border:2px solid var(--edge);box-shadow:inset 0 0 0 2px #ffd9a0}
+  .ice-dot{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none;
+    background:#9fd8ec;border:2px solid var(--edge);box-shadow:inset 0 0 0 2px #eaf9ff}
+  .lb-tabs .lb-tab{font-size:14px;padding:6px 4px}
   #modeBack{min-height:clamp(40px,6vh,52px);font-size:15px}
   @media(max-height:600px){
     .mode-btn{min-height:58px;padding:7px 12px}
@@ -761,11 +773,11 @@
     #modeBack{min-height:38px}
   }
   /* V4.9: 初次点击超能模式弹出技能球介绍窗，看过一次不再弹。 */
-  #superIntro{display:grid;place-items:center;position:absolute;inset:0;z-index:9;
+  #superIntro,#frostIntro{display:grid;place-items:center;position:absolute;inset:0;z-index:9;
     background:rgba(9,15,38,.78);
     padding:max(14px,env(safe-area-inset-top,0px)) 14px
       max(14px,env(safe-area-inset-bottom,0px))}
-  #superIntro[hidden]{display:none}
+  #superIntro[hidden],#frostIntro[hidden]{display:none}
   .intro-card{width:min(100%,368px);max-height:100%;overflow-y:auto;
     touch-action:pan-y;overscroll-behavior:contain;
     padding:18px 18px 16px;text-align:left;color:#eff0ff;
@@ -839,6 +851,10 @@
           <span class="mode-name">怀旧模式</span>
           <span class="mode-desc">经典雪夜 · 没有技能球 · 没有回燃火焰<br>只靠走位躲开过去的自己 · 独立怀旧榜</span>
         </button>
+        <button id="modeFrostfire" class="trail-btn mode-btn frostfire" type="button">
+          <span class="mode-name">冰火两重天</span>
+          <span class="mode-desc">怀旧规则 + 冰火铺满棋盘，别在一个格子待太久<br>火格久站指数扣分 · 冰格久站积雪减速 · 独立冰火榜</span>
+        </button>
         <button id="modeSuper" class="trail-btn mode-btn super" type="button">
           <span class="mode-name">超能模式</span>
           <span class="mode-desc">开局就有技能球 + 回燃火焰，不用等解锁<br>特效音效拉满，爽感优先 · 独立超能榜</span>
@@ -846,7 +862,7 @@
         <button id="modeBack" class="trail-btn" type="button">返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V4.9 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.0 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -893,6 +909,34 @@
         <div class="intro-btns">
           <button type="button" class="trail-btn launch" id="introStart">知道了，开始超能模式</button>
           <button type="button" class="trail-btn" id="introBack">返回选模式</button>
+        </div>
+      </div>
+    </div>
+    <div id="frostIntro" hidden role="dialog" aria-modal="true" aria-labelledby="frostIntroTitle">
+      <div class="intro-card">
+        <h2 id="frostIntroTitle">冰火两重天</h2>
+        <p class="intro-sub">怀旧规则不变：没有技能球，没有回燃<br>只是棋盘铺满冰和火——慢慢走，反而更危险</p>
+        <ul class="intro-list">
+          <li style="--c:#ffb27a;--d:#a34a24">
+            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 10a4 4 0 0 0 8 0c0-2-1-3-2-5 2 1 4 3 4 6a6 6 0 0 1-12 0c0-5 5-7 6-11z"/></svg></span>
+            <span class="orb-name">火格</span>
+            <span class="orb-desc">久站扣分 <b>-3 → -6 → -12 → -24</b>，离开就重置，不致命</span>
+          </li>
+          <li style="--c:#bfe9f7;--d:#2e6d8f">
+            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18" stroke="#fffaff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span>
+            <span class="orb-name">冰格</span>
+            <span class="orb-desc">久站<b>积雪减速</b>，步速 130 → 220ms；一直前进能甩掉雪</span>
+          </li>
+          <li style="--c:#9adcd6;--d:#35718c">
+            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l6 9-6 9-6-9z"/></svg></span>
+            <span class="orb-name">光果</span>
+            <span class="orb-desc">吃光果<b>积雪全清</b>；踏上火格也能化掉一截雪。分身不受减速</span>
+          </li>
+        </ul>
+        <p class="intro-note">出生格和第一颗光果都在普通格上，先放心走</p>
+        <div class="intro-btns">
+          <button type="button" class="trail-btn launch" id="frostIntroStart">知道了，开始冰火两重天</button>
+          <button type="button" class="trail-btn" id="frostIntroBack">返回选模式</button>
         </div>
       </div>
     </div>
@@ -974,6 +1018,7 @@
       <b>光果统一 +20，全程只有一颗</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后它改为全棋盘散布、边边很少刷</b>，绕着边边跑等不到它。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
       <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
       <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
+      <span id="helpFrost" hidden><b>冰火两重天</b>：棋盘随机铺满冰格与火格（各24格，普通格16格），出生格与第一颗光果在普通格。<b>火格久站指数扣分</b>：站满0.7秒扣3分，之后每0.7秒翻倍（-6、-12，最高-24），离开该格立刻重置，分数最低扣到0，不致命。<b>冰格久站积雪</b>：站超过0.35秒开始积雪，雪越厚步速越慢（130ms→220ms）；每成功移动一格甩掉20%积雪，踏上火格额外化掉30点，吃光果积雪全清。<b>分身不受冰火影响</b>，照原速复刻你的路线——慢慢走只会让它们追得更近。</span>
       <span id="helpSkill"><b>技能球</b>：开局约9秒后棋盘上就会出现菱形技能球，之后约每18秒一颗（同屏最多一颗，不拿不扣分），踩到自动发动——<b>雪铃</b>接下来两颗光果各 +10；<b>牵星</b>6秒内隔一格自动收一颗光果；<b>月镜</b>5秒内显示最近分身的下两步；<b>霜羽</b>9秒内穿一次燃烧回燃免扣；<b>藏冬</b>把加分倒计时至少保留4秒并冻结5秒。</span><br>
       滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<br>
       <div class="legend" aria-hidden="true">
@@ -983,6 +1028,8 @@
         <span class="item"><span class="statue-dot"></span>石像碰到就死 · 会风化 · 最多10座</span>
         <span class="item" id="legendReburn"><span class="flame-dot"></span>橙格回燃 · 开局就有 · 扣分不致命</span>
         <span class="item" id="legendSkill">◆ 菱形技能球 · 开局约9秒出现 · 踩到自动发动</span>
+        <span class="item" id="legendFire" hidden><span class="fire-dot"></span>火格 · 久站指数扣分 · 离开重置</span>
+        <span class="item" id="legendIce" hidden><span class="ice-dot"></span>冰格 · 久站积雪减速 · 前进甩雪</span>
       </div>
     </div>
   </div>
@@ -1040,6 +1087,7 @@
       <h2 id="lbLayerTitle">雪夜荣誉榜 · 前十</h2>
       <div class="lb-tabs" role="tablist" aria-label="排行榜模式">
         <button class="lb-tab" id="lbTabClassic" type="button" role="tab" aria-selected="false">怀旧榜</button>
+        <button class="lb-tab" id="lbTabFrostfire" type="button" role="tab" aria-selected="false">冰火榜</button>
         <button class="lb-tab" id="lbTabSuper" type="button" role="tab" aria-selected="true">超能榜</button>
       </div>
       <div class="lb"><div id="menuLbList"><div class="lb-status">加载中…</div></div></div>
@@ -1685,7 +1733,8 @@ var SnowPulse = (function () {
     if (!S) return 0;
     return Math.max(0, Math.floor(scoreSeconds()) * 10 +
       (S.lights || 0) * 20 + (S.skillBonus || 0) -
-      (S.reburnPenalty || 0) + (S.reburnRefund || 0));
+      (S.reburnPenalty || 0) + (S.reburnRefund || 0) -
+      (S.frostPenalty || 0));
   }
   /* Accrue scoring time over [prev, prev+dt]. Split at the 30s
      boundary so warmth starts full exactly at the milestone.
@@ -1787,7 +1836,8 @@ var SnowPulse = (function () {
           isFinite(d.lastSurvival) && d.lastSurvival > 0)
         lastSurvival = d.lastSurvival;
       if (d && d.teachSeen && typeof d.teachSeen === 'object'){
-        ['ghost', 'statue', 'weather', 'warmth', 'reburn', 'superIntro'].forEach(function(k){
+        ['ghost', 'statue', 'weather', 'warmth', 'reburn', 'superIntro',
+         'frostfireIntro', 'frostFire', 'frostIce'].forEach(function(k){
           if (d.teachSeen[k]) teachSeen[k] = true;
         });
       }
@@ -1815,17 +1865,22 @@ var SnowPulse = (function () {
   refreshBestBox();
 
   /* ===== 昵称排行榜 (Supabase REST) =====
-     V4.9 双榜: scores.game_mode 区分怀旧('classic', 含加字段前
-     的旧行, 旧成绩全归怀旧榜)与超能('super', 新榜)。字段名不用
-     mode(与 Postgres 聚合函数同名, PostgREST 解析会报错)。后端
-     需在 Supabase SQL Editor 执行一次:
+     V4.9 双榜 + V5.0 三榜: scores.game_mode 区分怀旧('classic',
+     含加字段前的旧行, 旧成绩全归怀旧榜)、冰火('frostfire')与
+     超能('super')。字段名不用 mode(与 Postgres 聚合函数同名,
+     PostgREST 解析会报错)。后端需在 Supabase SQL Editor 执行:
        alter table public.scores
          add column if not exists game_mode text not null
-         default 'classic'
-         check (game_mode in ('classic','super'));
-     字段未加时 PostgREST 回 400: 怀旧榜自动退回无过滤查询照常
-     显示, 超能榜显示「即将开启」且超能成绩暂不提交(不混进怀旧
-     榜), 字段加上后自动分开, 无需再改前端。
+         default 'classic';
+       alter table public.scores
+         drop constraint if exists scores_game_mode_check;
+       alter table public.scores
+         add constraint scores_game_mode_check
+         check (game_mode in ('classic','super','frostfire'));
+     字段未加、或 check 还没放行 frostfire 时 PostgREST 回 400:
+     怀旧榜自动退回无过滤查询照常显示, 冰火/超能榜显示「即将
+     开启」且成绩暂不提交(不混进其他榜), SQL 执行后自动分开,
+     无需再改前端。
      Nickname lives in localStorage; scores go to public.scores
      (anyone read/insert via RLS, publishable anon key). Only a real
      settled run submits, exactly once (r.submitted). Network failure
@@ -1855,13 +1910,19 @@ var SnowPulse = (function () {
   var nickname = '';
   try{ nickname = localStorage.getItem(NICK_KEY) || ''; }catch(e){}
   function currentNick(){ return nickname || '无名旅人'; }
-  /* Board mode: anything not 'super' is the classic board, which
-     also owns every row written before the mode column existed. */
-  function lbMode(m){ return m === 'super' ? 'super' : 'classic'; }
-  function lbModeLabel(m){ return lbMode(m) === 'super' ? '超能' : '怀旧'; }
+  /* Board mode: anything not super/frostfire is the classic board,
+     which also owns every row written before the mode column. */
+  function lbMode(m){
+    return (m === 'super' || m === 'frostfire') ? m : 'classic';
+  }
+  function lbModeLabel(m){
+    var mode = lbMode(m);
+    return mode === 'super' ? '超能' : mode === 'frostfire' ? '冰火' : '怀旧';
+  }
   function modeFilter(m){
-    return lbMode(m) === 'super' ? '&game_mode=eq.super'
-                                 : '&or=(game_mode.eq.classic,game_mode.is.null)';
+    return lbMode(m) === 'classic'
+      ? '&or=(game_mode.eq.classic,game_mode.is.null)'
+      : '&game_mode=eq.' + lbMode(m);
   }
   /* 400 from PostgREST here means game_mode is not added yet */
   function isSchemaErr(e){ return !!(e && /lb 400/.test(e.message || '')); }
@@ -1869,7 +1930,7 @@ var SnowPulse = (function () {
      the run was not inserted (it did not beat the name's board
      best): it is what a rename away from the shared default name
      inherits. The pre-V4.9 single record belongs to classic. */
-  var ownBest = {classic: null, super: null};
+  var ownBest = {classic: null, super: null, frostfire: null};
   function validOwn(o){
     return (o && typeof o.nickname === 'string' && o.nickname &&
             isFinite(o.score) && isFinite(o.survival))
@@ -1878,9 +1939,10 @@ var SnowPulse = (function () {
   }
   try{
     var ownRaw = JSON.parse(localStorage.getItem(OWN_KEY) || 'null');
-    if (ownRaw && (ownRaw.classic || ownRaw.super)){
+    if (ownRaw && (ownRaw.classic || ownRaw.super || ownRaw.frostfire)){
       ownBest.classic = validOwn(ownRaw.classic);
       ownBest.super = validOwn(ownRaw.super);
+      ownBest.frostfire = validOwn(ownRaw.frostfire);
     } else if (ownRaw) ownBest.classic = validOwn(ownRaw);
   }catch(e){}
   function setOwnBest(mode, entry){
@@ -2210,9 +2272,9 @@ var SnowPulse = (function () {
       throw err;
     });
   }
-  /* Rename moves both boards. One board failing (e.g. the super
-     board before its mode column exists) stays queued for retry
-     and does not undo the board that landed. */
+  /* Rename moves all three boards. One board failing (e.g. the
+     frostfire board before its check constraint allows it) stays
+     queued for retry and does not undo the boards that landed. */
   function migrateBoth(from, to){
     var out = {score: null, scores: {}, unproven: false}, failures = 0;
     function step(mode){
@@ -2224,9 +2286,10 @@ var SnowPulse = (function () {
         if (r && r.unproven) out.unproven = true;
       }, function(){ failures++; });
     }
-    return step('classic').then(function(){ return step('super'); })
+    return step('classic').then(function(){ return step('frostfire'); })
+      .then(function(){ return step('super'); })
       .then(function(){
-        if (failures === 2) throw new Error('lb migrate');
+        if (failures === 3) throw new Error('lb migrate');
         if (out.score !== null) out.unproven = false;
         return out;
       });
@@ -2303,9 +2366,9 @@ var SnowPulse = (function () {
   function renderLb(container,rows,me,mode){
     container.textContent='';
     if(!Array.isArray(rows)||!rows.length){
-      lbStatus(container, lbMode(mode)==='super'
-        ? '超能榜还空着，等你来留名。'
-        : '雪地上还没有足迹，等你来留名。');return;
+      lbStatus(container, lbMode(mode) === 'classic'
+        ? '雪地上还没有足迹，等你来留名。'
+        : lbModeLabel(mode) + '榜还空着，等你来留名。');return;
     }
     var top=dedupeLb(rows,mode),mine=-1;
     /* The board holds one row per nickname — that name's best — so
@@ -2366,7 +2429,8 @@ var SnowPulse = (function () {
     if (posterLbState.status === 'ok')
       renderLb(list, posterLbState.rows, posterLbState.me, mode);
     else if (posterLbState.status === 'pending')
-      lbStatus(list, '超能排行榜即将开启，这局成绩先记在本机。');
+      lbStatus(list, lbModeLabel(mode) +
+        '排行榜即将开启，这局成绩先记在本机。');
     else if (posterLbState.status === 'err')
       lbStatus(list, '排行榜暂时连不上');
     else
@@ -2403,7 +2467,7 @@ var SnowPulse = (function () {
         }
         return insertScore();
       }, function(e){
-        if (isSchemaErr(e) && me.mode === 'super') throw e;
+        if (isSchemaErr(e) && me.mode !== 'classic') throw e;
         return insertScore();
       })
       .then(function(){ return fetchTop(me.mode); })
@@ -2414,7 +2478,7 @@ var SnowPulse = (function () {
       })
       .catch(function(e){
         if(posterLbState.me!==me)return;
-        posterLbState = {status: (isSchemaErr(e) && me.mode === 'super')
+        posterLbState = {status: (isSchemaErr(e) && me.mode !== 'classic')
                            ? 'pending' : 'err', rows: null, me: me};
         renderPosterLb();
       });
@@ -2458,7 +2522,7 @@ var SnowPulse = (function () {
       nickSaveBtn.textContent = '就用这个';
     }else{
       nickTitle.textContent = '换个名字';
-      nickHint.innerHTML = '原名字在怀旧榜和超能榜的最高分与排名，<br>都会转到新名字下，榜上只显示新名字。';
+      nickHint.innerHTML = '原名字在怀旧榜、冰火榜和超能榜的最高分与排名，<br>都会转到新名字下，榜上只显示新名字。';
       nickSaveBtn.textContent = '改名并继承排名';
     }
     if(!foyer.hidden)foyer.setAttribute('inert','');
@@ -2514,6 +2578,8 @@ var SnowPulse = (function () {
       if (result && result.scores){
         if (result.scores.classic !== undefined)
           parts.push('怀旧榜 ' + result.scores.classic + ' 分');
+        if (result.scores.frostfire !== undefined)
+          parts.push('冰火榜 ' + result.scores.frostfire + ' 分');
         if (result.scores.super !== undefined)
           parts.push('超能榜 ' + result.scores.super + ' 分');
       }
@@ -2557,6 +2623,8 @@ var SnowPulse = (function () {
     var list = document.getElementById('menuLbList');
     document.getElementById('lbTabClassic')
       .setAttribute('aria-selected', lbBoardMode === 'classic');
+    document.getElementById('lbTabFrostfire')
+      .setAttribute('aria-selected', lbBoardMode === 'frostfire');
     document.getElementById('lbTabSuper')
       .setAttribute('aria-selected', lbBoardMode === 'super');
     document.getElementById('lbLayerTitle').textContent =
@@ -2570,8 +2638,8 @@ var SnowPulse = (function () {
       })
       .catch(function(e){
         if (myToken === openCloudBoard44.token)
-          lbStatus(list, (isSchemaErr(e) && lbBoardMode === 'super')
-            ? '超能排行榜即将开启，先去怀旧榜看看。'
+          lbStatus(list, (isSchemaErr(e) && lbBoardMode !== 'classic')
+            ? lbModeLabel(lbBoardMode) + '排行榜即将开启，先去怀旧榜看看。'
             : '排行榜暂时连不上');
       });
   }
@@ -2583,6 +2651,9 @@ var SnowPulse = (function () {
   }
   document.getElementById('lbTabClassic').addEventListener('click',function(){
     loadCloudBoard44('classic');
+  });
+  document.getElementById('lbTabFrostfire').addEventListener('click',function(){
+    loadCloudBoard44('frostfire');
   });
   document.getElementById('lbTabSuper').addEventListener('click',function(){
     loadCloudBoard44('super');
@@ -2599,16 +2670,23 @@ var SnowPulse = (function () {
   ensureMigrations();
 
   var S = null;
-  /* V4.8 双模式: 'classic' 怀旧(无技能球/无回燃) / 'super' 超能
-     (V4.7 全机制)。gameMode 是菜单选定的模式，reset 时快照进
-     S.gameMode，本局内不变；再逃一次/重新开始/挑战上一局都沿用
-     同一模式，回主菜单再点开始游戏可重选。S 无 gameMode 时
-     (旧测试夹具)按超能处理，保持原行为。 */
+  /* V4.8 双模式 + V5.0 冰火: 'classic' 怀旧(无技能球/无回燃) /
+     'frostfire' 冰火两重天(怀旧规则 + 冰火地形, 无技能球/无回燃) /
+     'super' 超能(V4.7 全机制)。gameMode 是菜单选定的模式，reset
+     时快照进 S.gameMode，本局内不变；再逃一次/重新开始/挑战上
+     一局都沿用同一模式，回主菜单再点开始游戏可重选。S 无
+     gameMode 时(旧测试夹具)按超能处理，保持原行为。 */
   var gameMode = 'super';
-  function isSuperMode(){ return !S || S.gameMode !== 'classic'; }
+  function isSuperMode(){
+    return !S || !S.gameMode || S.gameMode === 'super';
+  }
+  function isFrostfireMode(){
+    return !!(S && S.gameMode === 'frostfire');
+  }
   function gameModeName(m){
-    return (m || (S && S.gameMode) || gameMode) === 'classic'
-      ? '怀旧模式' : '超能模式';
+    var mode = m || (S && S.gameMode) || gameMode;
+    return mode === 'classic' ? '怀旧模式'
+      : mode === 'frostfire' ? '冰火两重天' : '超能模式';
   }
   var boardW = 320, boardH = 411, dpr = 1;
   var cellW = 46, cellH = 46; /* cells stretch with the screen; bodies stay round via the unit cell */
@@ -2906,7 +2984,11 @@ var SnowPulse = (function () {
       lights: 0, lightRelocations: 0,
       scoreTime: 0, warmth: WARMTH_EARLY, warmthMax: WARMTH_EARLY,
       warmthEmptyShown: false,
-      reburnUnlocked: gameMode !== 'classic', /* 超能开局就有回燃 */
+      reburnUnlocked: gameMode === 'super', /* 超能开局就有回燃 */
+      /* V5.0 冰火地形: 0普通 1火 2冰; 其余模式 terrain 为 null */
+      terrain: gameMode === 'frostfire' ? generateFrostTerrain() : null,
+      snow: 0, frostPenalty: 0, frostFireHits: 0,
+      terrainEnteredAt: 0, fireTicks: 0, nextFireAt: Infinity,
       reburnCells: [], reburnCooldownUntil: -9,
       reburnHits: 0, reburnPenalty: 0, reburnRefund: 0, reburnDebt: 0,
       reburnRushShown: false,
@@ -2945,7 +3027,9 @@ var SnowPulse = (function () {
     S.previewGhost.preview = true; S.previewGhost.faceX = 1;
     idleChip.textContent = (mode === 'challenge')
       ? '滑动或按方向键开始 · 上一局的你将接连加入'
-      : '滑动或按方向键开始 · 一次一格';
+      : gameMode === 'frostfire'
+        ? '滑动或按方向键开始 · 别在一个格子待太久'
+        : '滑动或按方向键开始 · 一次一格';
     music.step = 0; music.nextAt = 0; music.bpm = BPM_STAGES[0];
     var sm = document.getElementById('shareMsg');
     if (sm){ sm.textContent = ''; sm.classList.remove('err'); }
@@ -2954,9 +3038,12 @@ var SnowPulse = (function () {
       ? '上一局的你，会一个接一个加入追杀'
       : gameMode === 'classic'
         ? '怀旧模式 · 收集光果，逃过一个又一个过去'
-        : '超能模式 · 收集光果，逃过一个又一个过去';
+        : gameMode === 'frostfire'
+          ? '冰火两重天 · 火扣分冰减速，别久站'
+          : '超能模式 · 收集光果，逃过一个又一个过去';
     /* 玩法说明与菜单只展示本模式真有的机制 */
-    var superOn = gameMode !== 'classic';
+    var superOn = gameMode === 'super';
+    var frostOn = gameMode === 'frostfire';
     var gmVal = document.getElementById('gameModeVal');
     if (gmVal) gmVal.textContent = gameModeName(gameMode);
     var helpMode = document.getElementById('helpModeLine');
@@ -2964,12 +3051,18 @@ var SnowPulse = (function () {
     var helpModeText = document.getElementById('helpModeText');
     if (helpModeText) helpModeText.textContent = superOn
       ? '：技能球与回燃火焰都会出现，其余规则与怀旧模式相同。'
-      : '：没有技能球，也没有回燃火焰，其余规则与超能模式相同。';
+      : frostOn
+        ? '：怀旧规则，没有技能球和回燃，但棋盘铺满冰火格。'
+        : '：没有技能球，也没有回燃火焰，其余规则与超能模式相同。';
     ['helpReburn', 'helpSkill', 'legendReburn', 'legendSkill']
       .forEach(function(id){
         var el = document.getElementById(id);
         if (el) el.hidden = !superOn;
       });
+    ['helpFrost', 'legendFire', 'legendIce'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.hidden = !frostOn;
+    });
     hintEl.classList.toggle('danger', mode === 'challenge');
     hudCache = {time:'', score:-1, best:-1, hint:hintEl.textContent,
                 warmth:'', prog:'', progShow:null};
@@ -4158,6 +4251,9 @@ var SnowPulse = (function () {
       S.warmthEmptyShown = false;
       refilled = true;
     }
+    /* 冰火: 吃光果积雪全清 */
+    var snowCleared = isFrostfireMode() && (S.snow || 0) > 5;
+    if (isFrostfireMode()) S.snow = 0;
     var refund = 0;
     if ((S.reburnDebt || 0) > 0){
       refund = Math.floor(S.reburnDebt / 2);
@@ -4170,6 +4266,7 @@ var SnowPulse = (function () {
     S.floaters.push({x:bean.x, y:bean.y,
       text:'+' + value + (bonus ? ' · 雪铃' : '') +
         (refilled ? ' · 加分续满' : '') +
+        (snowCleared ? ' · 积雪全清' : '') +
         (refund > 0 ? ' · 追回' + refund : ''),
       born:performance.now(), scale:1.1, color:'#4CB9B2'});
     vibrate(15);
@@ -4411,6 +4508,275 @@ var SnowPulse = (function () {
   var PULSE_TIPS = ['接下来两颗光果各 +10', '6秒内隔一格自动收光果',
     '5秒内显示最近分身下两步', '9秒内穿一次回燃免扣',
     '加分倒计时至少保留4秒并冻结5秒'];
+  /* ===== V5.0 冰火两重天: 怀旧规则 + 冰火地形 =====
+     慢慢走本来能降低难度(分身复刻的是你的路线, 你慢它们也慢);
+     冰火地形把「在一个格子待太久」变成代价: 火格久站指数扣分,
+     冰格久站积雪减速(步时 130ms -> 220ms), 而分身不受地形影响,
+     照原速复刻——你越慢, 它们相对追得越近。地形每局随机:
+     火24/冰24/普通16, 每象限 6/6/4 均衡, 无四连同类, 外圈至少
+     8冰8火(绕边也躲不开), 出生格与第一颗光果强制普通格。 */
+  var TERRAIN_NORMAL = 0, TERRAIN_FIRE = 1, TERRAIN_ICE = 2;
+  var FROST_FIRE_GRACE = 0.7;   /* 火格站满才扣第一次 */
+  var FROST_FIRE_INTERVAL = 0.7;/* 之后每 0.7s 翻倍: 3/6/12/24 */
+  var FROST_ICE_GRACE = 0.35;   /* 冰格站过才开始积雪 */
+  var FROST_ICE_RATE = 45;      /* 积雪点/秒, 上限 100 */
+  function generateFrostTerrain(){
+    var forced = {};
+    forced[START.x + ',' + START.y] = 1;
+    forced[FIRST_LIGHT.x + ',' + FIRST_LIGHT.y] = 1;
+    function shuffled(arr){
+      for (var i = arr.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+    function cost(a){
+      var c = 0, x, y, i;
+      for (y = 0; y < ROWS; y++) for (x = 0; x + 3 < COLS; x++)
+        if (a[y * COLS + x] === a[y * COLS + x + 1] &&
+            a[y * COLS + x] === a[y * COLS + x + 2] &&
+            a[y * COLS + x] === a[y * COLS + x + 3]) c += 10;
+      for (x = 0; x < COLS; x++) for (y = 0; y + 3 < ROWS; y++)
+        if (a[y * COLS + x] === a[(y + 1) * COLS + x] &&
+            a[y * COLS + x] === a[(y + 2) * COLS + x] &&
+            a[y * COLS + x] === a[(y + 3) * COLS + x]) c += 10;
+      var fire = 0, ice = 0;
+      for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++){
+        if (x !== 0 && y !== 0 && x !== COLS - 1 && y !== ROWS - 1)
+          continue;
+        if (a[y * COLS + x] === TERRAIN_FIRE) fire++;
+        else if (a[y * COLS + x] === TERRAIN_ICE) ice++;
+      }
+      c += Math.max(0, 8 - fire) * 6 + Math.max(0, 8 - ice) * 6;
+      return c;
+    }
+    for (var restart = 0; restart < 200; restart++){
+      var a = new Array(COLS * ROWS);
+      for (var qy = 0; qy < 2; qy++) for (var qx = 0; qx < 2; qx++){
+        var vals = shuffled([0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2]);
+        var vi = 0;
+        for (var dy = 0; dy < 4; dy++) for (var dx = 0; dx < 4; dx++)
+          a[(qy * 4 + dy) * COLS + qx * 4 + dx] = vals[vi++];
+      }
+      /* 出生/首豆强制普通: 与同象限普通格交换, 象限配比不变 */
+      [START, FIRST_LIGHT].forEach(function(cell){
+        if (a[cell.y * COLS + cell.x] === TERRAIN_NORMAL) return;
+        var qx2 = Math.floor(cell.x / 4), qy2 = Math.floor(cell.y / 4);
+        var cands = [];
+        for (var dy2 = 0; dy2 < 4; dy2++)
+          for (var dx2 = 0; dx2 < 4; dx2++){
+            var cx2 = qx2 * 4 + dx2, cy2 = qy2 * 4 + dy2;
+            if (a[cy2 * COLS + cx2] === TERRAIN_NORMAL)
+              cands.push([cx2, cy2]);
+          }
+        var pick = cands[Math.floor(Math.random() * cands.length)];
+        a[pick[1] * COLS + pick[0]] = a[cell.y * COLS + cell.x];
+        a[cell.y * COLS + cell.x] = TERRAIN_NORMAL;
+      });
+      var cur = cost(a);
+      if (cur === 0) return a;
+      /* 同象限内交换爬山: 象限 6/6/4 永远不变, 只修四连与外圈 */
+      for (var it = 0; it < 4000 && cur > 0; it++){
+        var qx3 = Math.floor(Math.random() * 2);
+        var qy3 = Math.floor(Math.random() * 2);
+        var cells = [];
+        for (var dy3 = 0; dy3 < 4; dy3++)
+          for (var dx3 = 0; dx3 < 4; dx3++){
+            var cx3 = qx3 * 4 + dx3, cy3 = qy3 * 4 + dy3;
+            if (!forced[cx3 + ',' + cy3]) cells.push(cy3 * COLS + cx3);
+          }
+        var i1 = cells[Math.floor(Math.random() * cells.length)];
+        var i2 = cells[Math.floor(Math.random() * cells.length)];
+        if (i1 === i2 || a[i1] === a[i2]) continue;
+        var tmp = a[i1]; a[i1] = a[i2]; a[i2] = tmp;
+        var nc = cost(a);
+        if (nc <= cur || Math.random() < 0.02) cur = nc;
+        else { tmp = a[i1]; a[i1] = a[i2]; a[i2] = tmp; }
+      }
+      if (cur === 0) return a;
+    }
+    return a; /* 极端兜底: 配比与强制格仍成立 */
+  }
+  function terrainAt(x, y){
+    if (!S || !S.terrain || !inBoard(x, y)) return TERRAIN_NORMAL;
+    return S.terrain[y * COLS + x] || TERRAIN_NORMAL;
+  }
+  /* 积雪越厚步时越长: 0 雪 130ms, 满雪 220ms。分身复刻的是
+     历史时间戳, 不受此冷却影响。 */
+  function playerStepCd(){
+    if (!isFrostfireMode()) return MOVE_CD;
+    var snow = Math.max(0, Math.min(100, S.snow || 0));
+    return MOVE_CD + 0.09 * snow / 100;
+  }
+  function frostEnterCell(x, y){
+    S.terrainEnteredAt = S.elapsed;
+    S.fireTicks = 0;
+    S.nextFireAt = terrainAt(x, y) === TERRAIN_FIRE
+      ? S.elapsed + FROST_FIRE_GRACE : Infinity;
+  }
+  /* 成功移动一格: 甩掉 20% 积雪; 踏上火格额外化掉 30 点 */
+  function frostOnMove(nx, ny){
+    if (!isFrostfireMode()) return;
+    S.snow = (S.snow || 0) * 0.8;
+    if (terrainAt(nx, ny) === TERRAIN_FIRE)
+      S.snow = Math.max(0, S.snow - 30);
+    frostEnterCell(nx, ny);
+  }
+  function frostFirePenalty(){
+    return Math.min(24, 3 * Math.pow(2, S.fireTicks || 0));
+  }
+  /* 每帧推进地形代价。prev 是本帧开始的 elapsed。 */
+  function updateFrost(prev, dt){
+    if (!isFrostfireMode() || !S || S.phase !== 'playing') return;
+    var type = terrainAt(S.player.x, S.player.y);
+    var dwell = S.elapsed - (S.terrainEnteredAt || 0);
+    if (type === TERRAIN_ICE){
+      var from = Math.max(prev,
+        (S.terrainEnteredAt || 0) + FROST_ICE_GRACE);
+      if (S.elapsed > from)
+        S.snow = Math.min(100, (S.snow || 0) +
+          FROST_ICE_RATE * (S.elapsed - from));
+      if ((S.snow || 0) >= 25)
+        teachOnce('frostIce', '积雪减速了 · 一直前进甩雪，吃光果全清');
+    } else if (type === TERRAIN_FIRE){
+      if (dwell > 0.35)
+        teachOnce('frostFire', '火格别久站 · 扣分会翻倍，离开重置');
+      while (S.elapsed >= (S.nextFireAt || Infinity)){
+        var penalty = frostFirePenalty();
+        /* 分数最低扣到 0, 不欠债 */
+        var deduct = Math.min(penalty, liveScore());
+        S.frostPenalty = (S.frostPenalty || 0) + deduct;
+        S.frostFireHits = (S.frostFireHits || 0) + 1;
+        S.fireTicks = (S.fireTicks || 0) + 1;
+        S.nextFireAt += FROST_FIRE_INTERVAL;
+        S.floaters.push({x:S.player.x,
+          y:Math.max(0, S.player.y - 1),
+          text:'-' + deduct + ' 火格' +
+            (deduct < penalty ? ' · 已扣到0' : ''),
+          born:performance.now(), scale:1.05, color:'#F2A65A'});
+        burst(S.player.x, S.player.y, '#F28C3C', 5, 2.0, 240);
+        doFlash('orange'); popCard(hudScore);
+        sfx.reburnHit(); vibrate(30);
+        if (S.phase !== 'playing') return;
+      }
+    }
+  }
+  function drawFrostTerrain(now, cell){
+    if (!isFrostfireMode() || !S.terrain) return;
+    for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++){
+      var type = S.terrain[y * COLS + x];
+      if (type === TERRAIN_NORMAL) continue;
+      var px = x * cellW, py = y * cellH;
+      var isPlayerCell = S.phase === 'playing' &&
+        S.player.x === x && S.player.y === y;
+      var dwell = isPlayerCell
+        ? S.elapsed - (S.terrainEnteredAt || 0) : 0;
+      ctx.save();
+      if (type === TERRAIN_FIRE){
+        var heat = isPlayerCell
+          ? Math.min(1, dwell / FROST_FIRE_GRACE) : 0;
+        ctx.fillStyle = 'rgba(214,96,38,' +
+          (0.34 + heat * 0.34).toFixed(3) + ')';
+        ctx.fillRect(px + 2, py + 2, cellW - 4, cellH - 4);
+        ctx.strokeStyle = 'rgba(255,178,122,' +
+          (0.55 + heat * 0.45).toFixed(3) + ')';
+        ctx.lineWidth = isPlayerCell ? 3 : 2;
+        ctx.strokeRect(px + 2.5, py + 2.5, cellW - 5, cellH - 5);
+        /* 小火苗: 三层三角, 静态格也认得出 */
+        var fx = px + cellW / 2, fy = py + cellH * 0.72;
+        var flick = REDUCED ? 0
+          : Math.floor(now / 180 + hash2(x, y) * 4) % 2;
+        ctx.fillStyle = '#E06A2C';
+        ctx.beginPath();
+        ctx.moveTo(fx, fy - cell * (0.34 + flick * 0.05));
+        ctx.lineTo(fx + cell * 0.17, fy);
+        ctx.lineTo(fx - cell * 0.17, fy);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#FFD9A0';
+        ctx.beginPath();
+        ctx.moveTo(fx, fy - cell * 0.18);
+        ctx.lineTo(fx + cell * 0.09, fy);
+        ctx.lineTo(fx - cell * 0.09, fy);
+        ctx.closePath(); ctx.fill();
+        if (isPlayerCell && dwell > 0.35){
+          /* 下一扣倒计时环 + 金额, 扣之前看得见 */
+          var frac = Math.max(0, Math.min(1,
+            ((S.nextFireAt || S.elapsed) - S.elapsed) /
+            FROST_FIRE_INTERVAL));
+          ctx.strokeStyle = '#FFB27A'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(fx, py + cellH / 2, cell * 0.42,
+            -Math.PI / 2, -Math.PI / 2 + (1 - frac) * Math.PI * 2);
+          ctx.stroke();
+        }
+      } else {
+        var snowK = isPlayerCell
+          ? Math.min(1, (S.snow || 0) / 100) : 0;
+        ctx.fillStyle = 'rgba(140,205,235,' +
+          (0.30 + snowK * 0.30).toFixed(3) + ')';
+        ctx.fillRect(px + 2, py + 2, cellW - 4, cellH - 4);
+        ctx.strokeStyle = 'rgba(191,233,247,' +
+          (0.55 + snowK * 0.45).toFixed(3) + ')';
+        ctx.lineWidth = isPlayerCell ? 3 : 2;
+        ctx.strokeRect(px + 2.5, py + 2.5, cellW - 5, cellH - 5);
+        /* 冰晶雪花: 六向短线 */
+        var ix = px + cellW / 2, iy = py + cellH / 2;
+        var ir = cell * 0.20;
+        ctx.strokeStyle = 'rgba(234,249,255,0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (var k = 0; k < 6; k++){
+          var ang = k * Math.PI / 3 + hash2(x + 9, y + 4) * 0.5;
+          ctx.moveTo(ix, iy);
+          ctx.lineTo(ix + Math.cos(ang) * ir,
+                     iy + Math.sin(ang) * ir);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#EAF9FF';
+        ctx.fillRect(ix - 2, iy - 2, 4, 4);
+      }
+      ctx.restore();
+    }
+  }
+  /* 积雪附着在主角身上: 雪帽 + 肩雪, 厚度随积雪; >=20 显示百分比 */
+  function drawFrostSnow(now, cell){
+    if (!isFrostfireMode() || S.phase === 'ended') return;
+    var snow = S.snow || 0;
+    if (snow < 3) return;
+    var k = Math.min(1, snow / 100);
+    var cx = (S.player.rx + 0.5) * cellW;
+    var topY = (S.player.ry + 0.5) * cellH - cell * 0.46;
+    ctx.save();
+    ctx.fillStyle = 'rgba(242,250,255,' +
+      (0.55 + k * 0.45).toFixed(3) + ')';
+    var blobs = 2 + Math.round(k * 4);
+    for (var i = 0; i < blobs; i++){
+      var bx = cx + (i - (blobs - 1) / 2) * cell * 0.13;
+      var br = cell * (0.07 + k * 0.075) *
+        (1 - Math.abs(i - (blobs - 1) / 2) * 0.16);
+      ctx.beginPath();
+      ctx.arc(bx, topY + Math.abs(i - (blobs - 1) / 2) * cell * 0.03,
+        Math.max(2, br), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (snow >= 20){
+      var label = '雪 ' + Math.round(snow) + '%';
+      ctx.font = '900 ' + Math.round(cell * 0.30) + 'px sans-serif';
+      var tw = ctx.measureText(label).width + cell * 0.30;
+      var th = cell * 0.46;
+      var lx = Math.max(tw / 2 + 3, Math.min(boardW - tw / 2 - 3, cx));
+      var ly = Math.max(th / 2 + 3, topY - cell * 0.34);
+      ctx.fillStyle = 'rgba(20,42,66,0.92)';
+      ctx.fillRect(lx - tw / 2, ly - th / 2, tw, th);
+      ctx.strokeStyle = '#9FD8EC'; ctx.lineWidth = 2;
+      ctx.strokeRect(lx - tw / 2, ly - th / 2, tw, th);
+      ctx.fillStyle = '#EAF9FF';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx, ly + 1);
+    }
+    ctx.restore();
+  }
   function initPulse(){
     if (!S) return null;
     S.pulse = {orb:SnowPulse.orb(), next:9, seq:0, ready:false,
@@ -4631,8 +4997,9 @@ var SnowPulse = (function () {
       stage.classList.add('playing');
       if (S.mode === 'challenge') showBanner('上一局的你，将接连加入追杀！', 'small');
     }
-    /* input buffer: one slot, newest wins, expires after 150ms */
-    if (S.elapsed - p.lastMoveAt < MOVE_CD){
+    /* input buffer: one slot, newest wins, expires after 150ms
+       (冰火积雪时步时变长, 缓冲有效期随步时放宽) */
+    if (S.elapsed - p.lastMoveAt < playerStepCd()){
       S.pendingDir = dirName; S.pendingAt = S.elapsed; return;
     }
     S.pendingDir = null;
@@ -4682,6 +5049,7 @@ var SnowPulse = (function () {
     sfx.move(dirName);
     if (checkCollision()) return;
     enterReburnCell(nx, ny);
+    frostOnMove(nx, ny); /* 甩雪/化雪 + 新格久站计时从零 */
     /* bean revalidation is event-triggered (statue/clone), never
        on the player's own moves */
     var eaten = (S.beans || []).filter(function(b){
@@ -5279,6 +5647,17 @@ var SnowPulse = (function () {
       else if (warn){
         hint = '第' + warn.clone.id + '个过去即将出现'; danger = true;
       }
+      else if (isFrostfireMode() &&
+               terrainAt(S.player.x, S.player.y) === TERRAIN_FIRE &&
+               S.elapsed - (S.terrainEnteredAt || 0) > 0.35){
+        hint = '火格要扣 ' + frostFirePenalty() + ' 分了 · 快离开';
+        danger = true;
+      }
+      else if (isFrostfireMode() && (S.snow || 0) >= 35){
+        hint = '积雪 ' + Math.round(S.snow) +
+          '% · 步速变慢，前进甩雪或吃光果全清';
+        danger = true;
+      }
       else if (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 0){
         hint = '已停加分 · 吃光果恢复加分'; danger = true;
       }
@@ -5351,14 +5730,16 @@ var SnowPulse = (function () {
     processStatuesDue();
     processStageEvents(prevElapsed);
     if (S.phase !== 'playing') return;
+    updateFrost(prevElapsed, dt);
     checkReburnUnlock();
     updateReburn();
     updatePulse();
     checkBeanMigration();
     checkCollision();
     if (S.phase === 'playing' && S.pendingDir){
-      if (S.elapsed - S.pendingAt > 0.15) S.pendingDir = null;
-      else if (S.elapsed - S.player.lastMoveAt >= MOVE_CD){
+      if (S.elapsed - S.pendingAt > Math.max(0.15, playerStepCd()))
+        S.pendingDir = null;
+      else if (S.elapsed - S.player.lastMoveAt >= playerStepCd()){
         var pd = S.pendingDir; S.pendingDir = null; move(pd);
       }
     }
@@ -5556,6 +5937,7 @@ var SnowPulse = (function () {
     roundRect(0, 0, boardW, boardH, 6); ctx.clip();
 
     iceFloor43();
+    drawFrostTerrain(now, cell);
     /* board-edge micro-light follows the run stage, never competing:
        a touch brighter after 30s, colder after 65s */
     if (S.phase === 'playing' && S.elapsed >= 30){
@@ -5811,7 +6193,10 @@ var SnowPulse = (function () {
       }
     }
 
-    if (!(S.preview && !S.preview.done && S.phase === 'idle')) drawPlayer(now, cell);
+    if (!(S.preview && !S.preview.done && S.phase === 'idle')){
+      drawPlayer(now, cell);
+      drawFrostSnow(now, cell);
+    }
 
     /* opening demo: footprints, traveller, then ghost on the same cells */
     var introAge = S.introFade ? now - S.introFade.born : -1;
@@ -6766,6 +7151,7 @@ var SnowPulse = (function () {
     }
     if(!foyer.hidden){
       if(e.key==='Escape'&&superIntro&&!superIntro.hidden)closeSuperIntro44();
+      else if(e.key==='Escape'&&typeof frostIntro!=='undefined'&&frostIntro&&!frostIntro.hidden)closeFrostIntro44();
       else if(e.key==='Escape'&&!wardrobe.hidden)closeRole44();
       else if(!titleHit.hidden && (e.key==='Enter'||e.key===' ')){e.preventDefault();titleHit.click();}
       return;
@@ -7119,6 +7505,12 @@ var SnowPulse = (function () {
               penalty:c.penalty, spent:!!c.spent}; }),
           hits:S.reburnHits || 0, penalty:S.reburnPenalty || 0,
           refund:S.reburnRefund || 0, debt:S.reburnDebt || 0},
+        frost: {terrain: S.terrain ? S.terrain.slice() : null,
+          snow: +(S.snow || 0).toFixed(2),
+          stepCdMs: Math.round(playerStepCd() * 1000),
+          penalty: S.frostPenalty || 0, fireHits: S.frostFireHits || 0,
+          cellType: terrainAt(S.player.x, S.player.y),
+          nextFirePenalty: isFrostfireMode() ? frostFirePenalty() : 0},
         lights: S.lights, lightRelocations: S.lightRelocations || 0,
         milestoneShown: !!S.milestoneShown,
         spawnedClones: spawnedCloneCount(),
@@ -7191,7 +7583,8 @@ var SnowPulse = (function () {
         teachSeen: {ghost:!!teachSeen.ghost, statue:!!teachSeen.statue,
                     weather:!!teachSeen.weather,
                     reburn:!!teachSeen.reburn,
-                    superIntro:!!teachSeen.superIntro},
+                    superIntro:!!teachSeen.superIntro,
+                    frostfireIntro:!!teachSeen.frostfireIntro},
         teachHint: S.teachHint && S.elapsed < S.teachHint.until
           ? S.teachHint.text : null,
         input: {current: inputTracker.current(),
@@ -7254,7 +7647,10 @@ var SnowPulse = (function () {
       var savedBest = bestScore, savedBestTime = bestTime, out = {};
       var savedTeach = {ghost:!!teachSeen.ghost, statue:!!teachSeen.statue,
         weather:!!teachSeen.weather, warmth:!!teachSeen.warmth,
-        reburn:!!teachSeen.reburn, superIntro:!!teachSeen.superIntro};
+        reburn:!!teachSeen.reburn, superIntro:!!teachSeen.superIntro,
+        frostfireIntro:!!teachSeen.frostfireIntro,
+        frostFire:!!teachSeen.frostFire, frostIce:!!teachSeen.frostIce};
+      var savedGameMode = gameMode;
       var savedLastSurvival = lastSurvival;
       inputGuardUntil = 0; clearHold();
       var seed = 987654321;
@@ -7314,6 +7710,8 @@ var SnowPulse = (function () {
           reburnHits:0, reburnPenalty:0, reburnRefund:0, reburnDebt:0,
           reburnRushShown:false, reburnTrail:[],
           skillBonus:0, pulse:null, pulseFreezeUntil:0,
+          terrain:null, snow:0, frostPenalty:0, frostFireHits:0,
+          terrainEnteredAt:0, fireTicks:0, nextFireAt:Infinity,
           statueIdx:0, nextStatueDue:STATUE_TIMES[0],
           statueDueBase:STATUE_TIMES[0], pendingStatue:false,
           statueCount:0, statueSeq:0, statueShedTotal:0,
@@ -7860,6 +8258,113 @@ var SnowPulse = (function () {
       out.superReburnBack = checkReburnUnlock() && S.reburnUnlocked;
       initPulse();
       out.orbEarly = S.pulse.next === 9;
+      /* --- V5.0 冰火两重天: 地形配比/火指数/冰积雪/减速 --- */
+      var frostGenOk = true, frostOuterOk = true;
+      for (var fgi = 0; fgi < 200; fgi++){
+        var terr = generateFrostTerrain();
+        var counts = [0, 0, 0];
+        terr.forEach(function(v){ counts[v]++; });
+        if (counts[0] !== 16 || counts[1] !== 24 || counts[2] !== 24)
+          frostGenOk = false;
+        if (terr[START.y * COLS + START.x] !== 0 ||
+            terr[FIRST_LIGHT.y * COLS + FIRST_LIGHT.x] !== 0)
+          frostGenOk = false;
+        for (var fqy = 0; fqy < 2; fqy++)
+          for (var fqx = 0; fqx < 2; fqx++){
+            var qc = [0, 0, 0];
+            for (var fdy = 0; fdy < 4; fdy++)
+              for (var fdx = 0; fdx < 4; fdx++)
+                qc[terr[(fqy * 4 + fdy) * COLS + fqx * 4 + fdx]]++;
+            if (qc[0] !== 4 || qc[1] !== 6 || qc[2] !== 6)
+              frostGenOk = false;
+          }
+        for (var fry = 0; fry < 8; fry++)
+          for (var frx = 0; frx < 5; frx++)
+            if (terr[fry * 8 + frx] === terr[fry * 8 + frx + 1] &&
+                terr[fry * 8 + frx] === terr[fry * 8 + frx + 2] &&
+                terr[fry * 8 + frx] === terr[fry * 8 + frx + 3])
+              frostGenOk = false;
+        for (var fcx = 0; fcx < 8; fcx++)
+          for (var fcy = 0; fcy < 5; fcy++)
+            if (terr[fcy * 8 + fcx] === terr[(fcy + 1) * 8 + fcx] &&
+                terr[fcy * 8 + fcx] === terr[(fcy + 2) * 8 + fcx] &&
+                terr[fcy * 8 + fcx] === terr[(fcy + 3) * 8 + fcx])
+              frostGenOk = false;
+        var outerFire = 0, outerIce = 0;
+        for (var foy = 0; foy < 8; foy++)
+          for (var fox = 0; fox < 8; fox++){
+            if (fox !== 0 && foy !== 0 && fox !== 7 && foy !== 7)
+              continue;
+            if (terr[foy * 8 + fox] === 1) outerFire++;
+            else if (terr[foy * 8 + fox] === 2) outerIce++;
+          }
+        if (outerFire < 8 || outerIce < 8) frostOuterOk = false;
+      }
+      out.frostTerrainOk = frostGenOk && frostOuterOk;
+      /* 火格久站: 0.7s 起 -3/-6/-12/-24/-24, 离开重置, 不欠债 */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.gameMode = 'frostfire';
+      S.terrain = new Array(64).fill(0);
+      S.terrain[4 * 8 + 3] = 1; S.terrain[4 * 8 + 4] = 2;
+      S.elapsed = 10; S.scoreTime = 10; S.player.lastMoveAt = 10;
+      frostEnterCell(3, 4);
+      var fireSeq = [];
+      [10.7, 11.4, 12.1, 12.8, 13.5].forEach(function(tt){
+        var pvF = S.elapsed; S.elapsed = tt;
+        var beforeF = S.frostPenalty;
+        updateFrost(pvF, tt - pvF);
+        fireSeq.push(S.frostPenalty - beforeF);
+      });
+      out.frostFireSeq = fireSeq;
+      out.frostFireSeqOk = JSON.stringify(fireSeq) ===
+        JSON.stringify([3, 6, 12, 24, 24]) &&
+        S.frostPenalty === 69 && liveScore() === 100 - 69;
+      frostEnterCell(4, 4); /* 离开火格: 下次从 -3 重新算 */
+      out.frostFireResetOk = S.fireTicks === 0 &&
+        frostFirePenalty() === 3;
+      S.scoreTime = 0; S.frostPenalty = 0; S.fireTicks = 3;
+      S.terrain[4 * 8 + 4] = 1; S.elapsed = 20;
+      frostEnterCell(4, 4); S.fireTicks = 3;
+      S.elapsed = 20.7; updateFrost(20, 0.7);
+      out.frostFireFloorOk = S.frostPenalty === 0 &&
+        liveScore() === 0 && S.phase === 'playing';
+      /* 冰格久站积雪 + 步时 130->220ms; 移动甩雪/踏火化雪/吃豆全清 */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.gameMode = 'frostfire';
+      S.terrain = new Array(64).fill(0);
+      S.terrain[4 * 8 + 3] = 2; S.terrain[4 * 8 + 4] = 1;
+      S.elapsed = 10; S.scoreTime = 10; S.snow = 0;
+      frostEnterCell(3, 4);
+      S.elapsed = 10.35; updateFrost(10, 0.35);
+      var snowGraceOk = S.snow === 0;
+      S.elapsed = 11.35; updateFrost(10.35, 1);
+      out.frostSnow = +S.snow.toFixed(1);
+      out.frostIceOk = snowGraceOk &&
+        Math.abs(S.snow - 45) < 0.01 &&
+        Math.abs(playerStepCd() - (0.13 + 0.09 * 0.45)) < 1e-9;
+      S.snow = 100;
+      out.frostStepCdMaxOk = Math.abs(playerStepCd() - 0.22) < 1e-9;
+      frostOnMove(4, 4); /* 踏火: 100*0.8-30=50 */
+      out.frostMeltOk = Math.abs(S.snow - 50) < 1e-9;
+      frostOnMove(3, 4); /* 普通移动: 50*0.8=40 */
+      out.frostShedOk = Math.abs(S.snow - 40) < 1e-9;
+      S.beans = [{x:3, y:4, bornT:S.elapsed, born:0}];
+      S.light = S.beans[0];
+      collectLight(S.beans[0]);
+      out.frostBeanClearOk = S.snow === 0;
+      /* 冰火无技能球无回燃(怀旧底子) */
+      S.elapsed = 100; S.reburnUnlocked = false;
+      S.reburnCells = [{x:4, y:4, state:'burn', warnUntil:99,
+        burnUntil:104, penalty:30, spent:false, fx:null}];
+      S.pulse.orb.spawn(0, 3, 4, 99300, 8100);
+      out.frostNoSuperOk = !isSuperMode() && isFrostfireMode() &&
+        !checkReburnUnlock() && enterReburnCell(4, 4) === 0 &&
+        !findOrb() && takePulse() === null && !pulseActive(0);
+      S.pulse.orb.o.state = 'idle'; S.reburnCells = [];
+      out.frostLbModeOk = lbMode('frostfire') === 'frostfire' &&
+        lbModeLabel('frostfire') === '冰火' &&
+        modeFilter('frostfire') === '&game_mode=eq.frostfire' &&
+        gameModeName('frostfire') === '冰火两重天';
       S.reburnUnlocked = false;
       S.elapsed = 29.9; S.milestoneShown = false;
       var pvM = S.elapsed;
@@ -8105,7 +8610,7 @@ var SnowPulse = (function () {
             (out.botKillerIds[r.killerId] || 0) + 1; });
 
       if (posterTimer){ clearTimeout(posterTimer); posterTimer = null; }
-      S = savedS; prevRoute = savedPrev;
+      S = savedS; prevRoute = savedPrev; gameMode = savedGameMode;
       bestScore = savedBest; bestTime = savedBestTime;
       teachSeen = savedTeach; lastSurvival = savedLastSurvival;
       inputGuardUntil = 0; clearHold();
@@ -8136,7 +8641,8 @@ var SnowPulse = (function () {
   }
   function showModeMenu44(){
     mainNav.hidden=true; frontTeach.hidden=true; modeMenu.hidden=false;
-    document.getElementById(gameMode==='classic'?'modeClassic':'modeSuper')
+    document.getElementById(gameMode==='classic'?'modeClassic'
+      :gameMode==='frostfire'?'modeFrostfire':'modeSuper')
       .focus({preventScroll:true});
   }
   function showHall44(){
@@ -8161,8 +8667,8 @@ var SnowPulse = (function () {
   });
   enterGame.addEventListener('click',function(){
     if(crossing || !wardrobe.hidden)return;
-    /* 开始游戏先选模式: 怀旧(无技能/无回燃) / 超能(V4.7全机制)。
-       昵称仍是死后才问，新玩家两下进游戏。 */
+    /* 开始游戏先选模式: 怀旧 / 冰火两重天(怀旧+冰火地形) /
+       超能(V4.7全机制)。昵称仍是死后才问，新玩家两下进游戏。 */
     unlockAudio();
     showModeMenu44();
   });
@@ -8197,6 +8703,35 @@ var SnowPulse = (function () {
   document.getElementById('introBack').addEventListener('click',closeSuperIntro44);
   superIntro.addEventListener('click',function(e){
     if(e.target===superIntro)closeSuperIntro44();
+  });
+  var frostIntro=document.getElementById('frostIntro');
+  function openFrostIntro44(){
+    frostIntro.hidden=false;
+    frontMenu.setAttribute('inert','');
+    document.getElementById('frostIntroStart').focus({preventScroll:true});
+  }
+  function closeFrostIntro44(){
+    /* 返回选模式不算看过: 下次点冰火还会再弹，确认开始才记 seen */
+    frostIntro.hidden=true;
+    frontMenu.removeAttribute('inert');
+    document.getElementById('modeFrostfire').focus({preventScroll:true});
+  }
+  document.getElementById('modeFrostfire').addEventListener('click',function(){
+    if(crossing)return;
+    gameMode='frostfire';
+    /* 初次进冰火先看冰火规则，之后直接开局 */
+    if(!teachSeen.frostfireIntro){ unlockAudio(); openFrostIntro44(); return; }
+    startFromHall44();
+  });
+  document.getElementById('frostIntroStart').addEventListener('click',function(){
+    teachSeen.frostfireIntro=true; saveStore();
+    frostIntro.hidden=true;
+    frontMenu.removeAttribute('inert');
+    gameMode='frostfire'; startFromHall44();
+  });
+  document.getElementById('frostIntroBack').addEventListener('click',closeFrostIntro44);
+  frostIntro.addEventListener('click',function(e){
+    if(e.target===frostIntro)closeFrostIntro44();
   });
   document.getElementById('modeBack').addEventListener('click',function(){
     showMainMenu44(); enterGame.focus({preventScroll:true});
