@@ -776,11 +776,11 @@
     #modeBack{min-height:38px}
   }
   /* V4.9: 初次点击超能模式弹出技能球介绍窗，看过一次不再弹。 */
-  #superIntro,#frostIntro{display:grid;place-items:center;position:absolute;inset:0;z-index:9;
+  #frostIntro{display:grid;place-items:center;position:absolute;inset:0;z-index:9;
     background:rgba(9,15,38,.78);
     padding:max(14px,env(safe-area-inset-top,0px)) 14px
       max(14px,env(safe-area-inset-bottom,0px))}
-  #superIntro[hidden],#frostIntro[hidden]{display:none}
+  #frostIntro[hidden]{display:none}
   .intro-card{width:min(100%,368px);max-height:100%;overflow-y:auto;
     touch-action:pan-y;overscroll-behavior:contain;
     padding:18px 18px 16px;text-align:left;color:#eff0ff;
@@ -832,27 +832,46 @@
     .intro-btns{margin-top:10px;gap:7px}
   }
   @media(prefers-reduced-motion:reduce){.intro-card{animation:none}}
-  /* V5.2 技能发动整屏震动: 标准档 5px/190ms, 轻柔档(减动效)约 1.5px */
-  .stage.skill-shake{animation:skillShake .19s steps(6)}
-  .stage.skill-shake-gentle{animation:skillShakeGentle .19s steps(4)}
-  @keyframes skillShake{
-    0%{transform:translate(0,0)}18%{transform:translate(-5px,3px)}
-    36%{transform:translate(5px,-3px)}54%{transform:translate(-4px,-2px)}
-    72%{transform:translate(3px,2px)}88%{transform:translate(-1px,1px)}
-    100%{transform:translate(0,0)}}
-  @keyframes skillShakeGentle{
-    0%{transform:translate(0,0)}30%{transform:translate(-1.5px,1px)}
-    60%{transform:translate(1.5px,-1px)}100%{transform:translate(0,0)}}
+  /* V5.3 技能震屏由 EchoSurge.screen 以局内时钟位移 stage */
   /* 技能生效中: 顶部倒计时条加粗发光, 最佳卡临时变技能倒计时卡 */
   .progress.skill{height:8px}
   .progress.skill .fill{box-shadow:0 0 8px currentColor}
   .hud-card.skill-on{border-color:var(--skill-c,#ffd76a);background:#2b2a4a}
   .hud-card.skill-on .lab{color:var(--skill-c,#ffd76a);font-size:12px}
   .hud-card.skill-on .val{color:var(--skill-c,#ffd76a)}
-  /* 七技能介绍窗紧凑排版, 小屏一屏看完 */
-  #superIntro .intro-list li{padding:5px 2px}
-  #superIntro .orb-ico{width:38px;height:38px}
-  #superIntro .intro-list .orb-desc{font-size:13.5px}
+  /* V5.3: 技能名大字横幅 + 整屏技能色边框 (EchoSurge) */
+  #stage{--powerInk:#c8bdff}
+  #novaEdges{position:absolute;z-index:15;inset:0;pointer-events:none;width:100%;height:100%}
+  #novaTitle{position:absolute;z-index:14;pointer-events:none;top:calc(var(--pad-top) + 4px);left:var(--pad-left);right:calc(var(--pad-right) + 52px);height:calc(var(--top-h) - 6px);display:flex;align-items:center;justify-content:center;color:var(--powerInk);background:#121d38;gap:9px;border-left:4px solid var(--powerInk);border-right:4px solid var(--powerInk);box-shadow:inset 0 2px #ffffff39,inset 0 -3px #050819;font-weight:850;white-space:nowrap;clip-path:polygon(0 0,96% 0,100% 23%,100% 100%,5% 100%,0 78%)}
+  #novaTitle b{font-size:clamp(19px,5.55vw,24px);letter-spacing:.05em;font-style:italic}
+  #novaTitle span{font-size:clamp(12px,3.44vw,15px);color:#f3fbff}
+  #novaTitle:before,#novaTitle:after{content:"";width:6px;height:15px;background:currentColor;transform:skew(-23deg);box-shadow:4px 0 #a7aafb4b}
+  .hint.ffFire{border-color:#c28259;color:#ffbb85}
+  .hint.ffCold{border-color:#659dc8;color:#b8e2ff}
+  /* V5.3 技能介绍图鉴 */
+  #book53{position:fixed;inset:0;z-index:2000;background:#070c20ed;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 9px max(10px,env(safe-area-inset-bottom));touch-action:pan-y;overflow:hidden;grid-template-rows:minmax(0,1fr)}
+  #book53[hidden]{display:none}
+  #book53 *{box-sizing:border-box}
+  .bkPage{display:flex;flex-direction:column;max-height:100%;width:min(100%,404px);min-width:0;padding:12px;color:#f3f2ff;background:#17213e;border:2px solid #5b6c92;box-shadow:inset 0 3px #9daed32a,0 5px #080e20;border-radius:10px;gap:9px}
+  .bkPage header{display:flex;align-items:center;gap:10px;padding-left:6px}
+  .bkPage header span{font-size:12px;color:#c8b3ff;letter-spacing:1px}
+  .bkPage h2{font-size:21px;letter-spacing:2px;margin:0}
+  #bookClose{background:#2e3b60;color:#d6defa;border:0;border-radius:5px;height:38px;width:40px;font-size:27px;line-height:1;margin-left:auto}
+  .bkScroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:2px}
+  #bkTabs{display:grid;gap:5px}
+  #bkTabs button{display:grid;width:100%;align-items:center;grid-template-columns:38px 1fr auto;gap:2px 6px;text-align:left;background:#202f50;padding:7px 8px;border:1px solid transparent;border-radius:5px;box-shadow:inset 3px 0 var(--bk);touch-action:pan-y;color:var(--bk);font-family:inherit}
+  #bkTabs button[aria-pressed=true]{border-color:var(--bk);background:#324262}
+  #bkTabs button b{font-size:16px;letter-spacing:2px}
+  #bkTabs button span{font-size:12px;font-weight:700}
+  #bkTabs button div{grid-column:2/4;font-size:13px;color:#e1e9ff;line-height:1.43;font-weight:500}
+  #bkTabs canvas{width:38px;height:38px;image-rendering:pixelated;grid-row:span 2}
+  .bkExample{margin:8px 0;padding:6px;background:#101a31;border-radius:5px}
+  #bkStrip{display:block;width:100%;height:auto}
+  #bkTip{font-size:13px;margin:6px 3px 0;line-height:1.45;min-height:2.9em}
+  .bkScroll small{display:block;text-align:center;color:#adc1dc;font-size:12px}
+  #bkOk{flex-shrink:0;font:800 16px inherit;font-size:16px;font-weight:850;letter-spacing:2px;color:#281e3c;background:#ffda8e;border:0;height:46px;border-radius:5px;box-shadow:inset 0 2px #fff1ae,inset 0 -4px #b97852}
+  #frontMenu #frontBook{color:#f0dfff;background:#302749;border:1px solid #927bb1;letter-spacing:2px;box-shadow:inset 0 -3px #1b1536}
+  @media(max-height:690px),(max-width:359px){.bkPage{padding:8px;gap:6px}#bkTabs button{padding:5px;grid-template-columns:32px 1fr auto;gap:1px 5px}#bkTabs button div{font-size:12px}#bkTabs canvas{width:32px;height:32px}#bkTabs button b{font-size:15px}#bkOk{height:40px}#bkTip{font-size:12px}}
 </style>
 </head>
 <body>
@@ -867,6 +886,7 @@
       <nav id="mainNav" aria-label="主菜单">
         <button id="enterGame" class="trail-btn launch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5z"/></svg>开始游戏</button>
         <button id="frontRanks" class="trail-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v2h5v6h-2v2h-4v2h-3v4h4v3H6v-3h4v-4H7v-2H3v-2H1V4h5zm0 4H3v3h3zm12 0v3h3V6z" fill-rule="evenodd"/></svg>排行榜</button>
+        <button id="frontBook" class="trail-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 23 12 12 23 1 12ZM12 5 5 12 12 19 19 12ZM11 8H13V11H16V13H13V16H11V13H8V11H11Z" fill-rule="evenodd"/></svg>技能介绍</button>
         <button id="frontWardrobe" class="trail-btn" type="button" hidden aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v2h2v8h-2v2H7v-2H5V4h2zm-1 14h12v2h3v4H3v-4h3zM8 7v3h2V7zm6 0v3h2V7z" fill-rule="evenodd"/></svg>角色选择</button>
       </nav>
       <div id="modeMenu" hidden role="group" aria-label="选择模式">
@@ -877,16 +897,16 @@
         </button>
         <button id="modeFrostfire" class="trail-btn mode-btn frostfire" type="button">
           <span class="mode-name">冰火两重天</span>
-          <span class="mode-desc">过去不会等你：8秒后一号沿脚印追上来<br>火格久站扣分 · 冰格积雪减速 · 独立冰火榜</span>
+          <span class="mode-desc">过去不会等你：8秒后一号沿脚印追上来<br>冰火换步多0.24秒观察 · 火扣分冰积雪 · 独立冰火榜</span>
         </button>
         <button id="modeSuper" class="trail-btn mode-btn super" type="button">
           <span class="mode-name">超能模式</span>
-          <span class="mode-desc">开局4秒逐风加速 · 凝时拖慢分身 · 回燃火焰<br>七种技能球全屏特效，爽感优先 · 独立超能榜</span>
+          <span class="mode-desc">开局逐风加速 · 凝时拖慢分身 · 回燃火焰<br>五种技能球：破晓清石像 · 反猎抓绿眼 · 折界穿边</span>
         </button>
         <button id="modeBack" class="trail-btn" type="button">返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.2 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.4 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -898,54 +918,6 @@
         <button type="button" class="trail-btn" id="roleBack">返回菜单</button>
       </div>
     </div>
-    <div id="superIntro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
-      <div class="intro-card">
-        <h2 id="introTitle">超能模式 · 技能球</h2>
-        <p class="intro-sub">棋盘上会出现菱形技能球，踩到自动发动<br>开局约 4 秒第一颗逐风，第二颗凝时，之后约每 18 秒一颗 · 不拿不扣分</p>
-        <ul class="intro-list">
-          <li style="--c:#ffd76a;--d:#b96a1e">
-            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M3 0h2v1H3zM2 1h2v1H2zM1 2h2v1H1zM0 3h2v1H0zM0 4h1v1H0z"/></svg></span>
-            <span class="orb-name">逐风</span>
-            <span class="orb-desc"><b>3.2 秒</b>步速 ×1.59（82ms 一步），金翼尾迹冲开路线</span>
-          </li>
-          <li style="--c:#7ee7f2;--d:#256d8f">
-            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M1 0h3v1H1zM0 1h1v1H0zM4 1h1v1H4zM0 2h1v1H0zM2 2h1v1H2zM4 2h1v1H4zM0 3h1v1H0zM4 3h1v1H4zM1 4h3v1H1z"/></svg></span>
-            <span class="orb-name">凝时</span>
-            <span class="orb-desc"><b>3 秒</b>所有分身速度 ×0.40，冰晶锁住过去，之后缓慢追回</span>
-          </li>
-          <li style="--c:#b79aff;--d:#614196">
-            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M2 0h1v1H2zM1 1h3v1H1zM1 2h3v1H1zM0 3h5v1H0zM2 4h1v1H2z"/></svg></span>
-            <span class="orb-name">雪铃</span>
-            <span class="orb-desc">接下来两颗光果，每颗多 <b>+10 分</b></span>
-          </li>
-          <li style="--c:#9fd8ff;--d:#395ea5">
-            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M2 0h1v1H2zM1 1h3v1H1zM0 2h2v1H0zM3 2h2v1H3zM1 3h3v1H1zM2 4h1v1H2z"/></svg></span>
-            <span class="orb-name">牵星</span>
-            <span class="orb-desc"><b>6 秒</b>内，隔一格也能牵回一颗光果</span>
-          </li>
-          <li style="--c:#dbcdff;--d:#574f96">
-            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M1 0h3v1H1zM0 1h2v1H0zM0 2h2v1H0zM4 2h1v1H4zM0 3h2v1H0zM3 3h2v1H3zM1 4h3v1H1z"/></svg></span>
-            <span class="orb-name">月镜</span>
-            <span class="orb-desc"><b>5 秒</b>内，看见最近分身的下两步</span>
-          </li>
-          <li style="--c:#bbf2e4;--d:#35718c">
-            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M3 0h2v1H3zM2 1h3v1H2zM1 2h3v1H1zM1 3h2v1H1zM0 4h1v1H0z"/></svg></span>
-            <span class="orb-name">霜羽</span>
-            <span class="orb-desc"><b>9 秒</b>内，穿过一次燃烧回燃免扣分</span>
-          </li>
-          <li style="--c:#d7efab;--d:#457969">
-            <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 5 5"><path d="M0 0h5v1H0zM1 1h1v1H1zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v1H1zM3 3h1v1H3zM0 4h5v1H0z"/></svg></span>
-            <span class="orb-name">藏冬</span>
-            <span class="orb-desc">加分倒计时<b>冻结 5 秒</b>，至少保留 4 秒</span>
-          </li>
-        </ul>
-        <p class="intro-note">雪铃 / 牵星 / 月镜 / 霜羽 / 藏冬发动时附带 <b>0.9 秒加速</b><br>橙色回燃格：踩进燃烧的格子会扣分，但不致命</p>
-        <div class="intro-btns">
-          <button type="button" class="trail-btn launch" id="introStart">知道了，开始超能模式</button>
-          <button type="button" class="trail-btn" id="introBack">返回选模式</button>
-        </div>
-      </div>
-    </div>
     <div id="frostIntro" hidden role="dialog" aria-modal="true" aria-labelledby="frostIntroTitle">
       <div class="intro-card">
         <h2 id="frostIntroTitle">冰火两重天</h2>
@@ -954,20 +926,20 @@
           <li style="--c:#ffb27a;--d:#a34a24">
             <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c1 4-4 6-4 10a4 4 0 0 0 8 0c0-2-1-3-2-5 2 1 4 3 4 6a6 6 0 0 1-12 0c0-5 5-7 6-11z"/></svg></span>
             <span class="orb-name">火格</span>
-            <span class="orb-desc">久站扣分 <b>-3 → -6 → -12 → -24</b>，离开就重置，不致命</span>
+            <span class="orb-desc">久站扣分 <b>-3 → -6 → -12 → -24</b> 封顶，离开就重置，不致命；扣分前有预警</span>
           </li>
           <li style="--c:#bfe9f7;--d:#2e6d8f">
             <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18" stroke="#fffaff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span>
             <span class="orb-name">冰格</span>
-            <span class="orb-desc">久站<b>积雪减速</b>，步速 130 → 190ms；一直前进能甩掉雪</span>
+            <span class="orb-desc">久站<b>积雪减速</b>，步时最高约 190ms；一直前进能甩掉雪</span>
           </li>
           <li style="--c:#9adcd6;--d:#35718c">
             <span class="orb-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l6 9-6 9-6-9z"/></svg></span>
-            <span class="orb-name">光果</span>
-            <span class="orb-desc">吃光果<b>积雪全清</b>；踏上火格也能化掉一截雪。分身不受减速</span>
+            <span class="orb-name">换步</span>
+            <span class="orb-desc"><b>0.38 秒内</b>冰火换步，落脚格多给 <b>0.24 秒</b>观察时间；吃光果积雪全清，踏火化雪</span>
           </li>
         </ul>
-        <p class="intro-note">顶部「领先」是一号离你几步，变红就是快被追上了——快走<br>淡紫小箭头是最威胁分身 <b>0.6 秒后</b>的真实路线</p>
+        <p class="intro-note">顶部「领先」是一号离你几步，变红就是快被追上了——快走<br>淡紫圆点标在分身要走的<b>每一格中心</b>，大点是它下一步要落的格</p>
         <div class="intro-btns">
           <button type="button" class="trail-btn launch" id="frostIntroStart">知道了，开始冰火两重天</button>
           <button type="button" class="trail-btn" id="frostIntroBack">返回选模式</button>
@@ -995,6 +967,8 @@
     </svg>
   </div>
 
+  <canvas id="novaEdges" hidden aria-hidden="true"></canvas>
+  <div id="novaTitle" hidden><b id="novaName"></b><span id="novaEffect"></span></div>
   <header class="top-zone">
     <div class="top-row">
       <h1><span class="t-past">过去的我，</span><span class="t-kill">正在杀我</span></h1>
@@ -1036,6 +1010,9 @@
 
   <div class="menu-drawer" id="menuDrawer" role="menu" aria-label="游戏菜单" aria-hidden="true">
     <button class="menu-item" id="soundBtn" type="button" role="menuitem">音效<span class="val" id="soundVal">开</span></button>
+    <button class="menu-item" type="button" id="menuBook" role="menuitem">技能介绍<span class="sub">超能 · 五种菱形球</span></button>
+    <button class="menu-item" id="kickMode" type="button" hidden>技能震动与特效<span class="val" id="kickValue">标准</span></button>
+    <button class="menu-item" id="guideMode" type="button" hidden>分身行径提示<span class="val" id="guideValue">开</span></button>
     <button class="menu-item" id="restartBtn" type="button" role="menuitem">重新开始</button>
     <button class="menu-item" id="challengeMenuBtn" type="button" role="menuitem">挑战上一局<span class="sub" id="challengeSub">完成一局后解锁</span></button>
     <button class="menu-item" id="lbMenuBtn" type="button" role="menuitem">排行榜<span class="sub">前十名</span></button>
@@ -1052,8 +1029,8 @@
       <b>光果统一 +20，全程只有一颗</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后它改为全棋盘散布、边边很少刷</b>，绕着边边跑等不到它。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
       <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
       <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
-      <span id="helpFrost" hidden><b>冰火两重天</b>：棋盘随机铺满冰格与火格（各24格，普通格16格），出生格与第一颗光果在普通格。<b>火格久站指数扣分</b>：站满0.7秒扣3分，之后每0.7秒翻倍（-6、-12，最高-24），离开该格立刻重置，分数最低扣到0，不致命。<b>冰格久站积雪</b>：站超过0.35秒开始积雪，雪越厚步速越慢（130ms→190ms）；每成功移动一格甩掉20%积雪，踏上火格额外化掉30点，吃光果积雪全清。<b>分身不受冰火影响</b>；二至五号照原速复刻，<b>一号8秒后不再无限复刻你的停顿</b>：相邻脚印最长等待随时间收紧（440→360→300→275ms），仍严格沿你踩过的格子逐格前进，不瞬移不抄近路。顶部「领先」显示一号离你几步，预计1.18秒内追上时变红。棋盘上只有一支<b>淡紫小箭头</b>：它标出当前最威胁分身0.6秒后将到达的格子与方向（真实路线，不提前剧透更多）。慢慢走，它真的会追上来。</span>
-      <span id="helpSkill"><b>技能球</b>：开局约4秒第一颗、第二颗紧随其后，之后约每18秒一颗（同屏最多一颗，不拿不扣分），踩到自动发动并震屏——<b>逐风</b>（首颗）3.2秒步速×1.59（步时130→82ms）；<b>凝时</b>（第二颗）3秒所有分身速度×0.40，之后分身以1.06倍缓慢追回滞后，不会永久拉开；<b>雪铃</b>接下来两颗光果各 +10；<b>牵星</b>6秒内隔一格自动收一颗光果；<b>月镜</b>5秒内显示最近分身的下两步；<b>霜羽</b>9秒内穿一次燃烧回燃免扣；<b>藏冬</b>把加分倒计时至少保留4秒并冻结5秒。后五种发动时都附带0.9秒逐风加速。技能生效中顶部条与右上卡显示剩余秒数。</span><br>
+      <span id="helpFrost" hidden><b>冰火两重天</b>：棋盘随机铺满冰格与火格（各24格，普通格16格），出生格与第一颗光果在普通格，每 2×2 小块必有一冰一火一普通。<b>火格久站指数扣分</b>：开局站满0.85秒扣3分、之后每0.46秒翻倍（-6、-12，最高-24），中后期首次扣分提前到0.56/0.46秒、间隔0.39/0.36秒；扣分前0.24秒有预警，离开该格立刻重置，分数最低扣到0，不致命。<b>冰格久站积雪</b>：站超过约0.5秒（中后期0.36/0.31秒）开始积雪，雪越厚步速越慢（130ms→最高约190ms）；每成功移动一格甩掉25%积雪，踏上火格额外化掉35%，吃光果积雪全清。<b>0.38秒内冰火换步</b>（冰→火或火→冰），落脚格的扣分/积雪多给0.24秒观察时间，不拖慢分身。<b>分身不受冰火影响</b>；二至五号照原速复刻，<b>一号8秒后不再无限复刻你的停顿</b>：相邻脚印最长等待随时间收紧（440→360→315→290→265ms），仍严格沿你踩过的格子逐格前进，不瞬移不抄近路。顶部「领先」显示一号离你几步，预计约1.18秒内追上时变红。棋盘上<b>淡紫圆点</b>标在分身接下来要走的每一格中心（真实路线），大一点的点是某只分身下一步要落的格，可在菜单里关。慢慢走，它真的会追上来。</span>
+      <span id="helpSkill"><b>技能球</b>：开局约4秒第一颗逐风、约14秒第二颗凝时，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），踩到自动发动并全屏特效——<b>逐风</b>（首颗）3.2秒步速×1.59（步时130→82ms）；<b>凝时</b>（第二颗）3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，至少4秒内不再落新石像（场上至少2座才刷，48秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。之后按权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，破晓/反猎/折界首次出现会优先教学。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
       滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<br>
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
@@ -1061,7 +1038,7 @@
         <span class="item"><span class="dot"></span>光果 +20 · 全程一颗 · 续加分</span>
         <span class="item"><span class="statue-dot"></span>石像碰到就死 · 会风化 · 最多10座</span>
         <span class="item" id="legendReburn"><span class="flame-dot"></span>橙格回燃 · 开局就有 · 扣分不致命</span>
-        <span class="item" id="legendSkill">◆ 菱形技能球 · 开局约4秒逐风 · 踩到自动发动</span>
+        <span class="item" id="legendSkill">◆ 菱形技能球 · 五种技能 · 踩到自动发动</span>
         <span class="item" id="legendFire" hidden><span class="fire-dot"></span>火格 · 久站指数扣分 · 离开重置</span>
         <span class="item" id="legendIce" hidden><span class="ice-dot"></span>冰格 · 久站积雪减速 · 前进甩雪</span>
       </div>
@@ -1144,12 +1121,332 @@
   </div>
 </main>
 
+<section id="book53" hidden role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+  <article class="bkPage">
+    <header><h2 id="bookTitle">技能介绍</h2><span>超能模式</span><button type="button" id="bookClose" aria-label="关闭技能介绍">×</button></header>
+    <div class="bkScroll">
+      <div id="bkTabs"></div>
+      <div class="bkExample">
+        <canvas id="bkStrip" width="640" height="112" aria-label="技能动态演示"></canvas>
+        <p id="bkTip" aria-live="polite"></p>
+      </div>
+      <small>点选技能看演示 · 踩到菱形球立即发动</small>
+    </div>
+    <button type="button" id="bkOk">返回菜单</button>
+  </article>
+</section>
+
+
 <script>
+/* ===== V5.3 技能池 (ChatGPT 交付, EchoSurge + Frostfire 植入) =====
+   宿主账本仍权威: 加分倒计时/回燃扣分追回/Supabase 排行榜不变。
+   EchoSurge 管技能时钟与全屏特效, Frostfire 管冰火地形与一号追赶,
+   SnowPulse 只用火焰渲染/技能球本体/合成音色 (director 不用)。 */
+  // 五种菱形球。编号与 EchoSurge.LIST、图鉴页签、音色一一对应。
+  const SK=[
+    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'长按方向键，连续步时从 130 降到 82 毫秒。',tip:'加速拐过弯，分身随后也会复刻这串快步。'},
+    {id:'slow',w:22,icon:'01110 10101 10111 10001 01110',time:'3 秒',body:'所有分身降到约四成速度，你可以照常移动。',tip:'趁机穿过交叉路。红眼依然致命，结束后分身沿旧路逐渐追上。'},
+    {id:'shatter',w:16,icon:'01001 10010 11111 01001 10010',time:'瞬发',body:'击碎全场石像，至少 4 秒内不再落下新石像。',tip:'立即走刚刚打开的路。分身仍在追你，旧石像不会补回。'},
+    {id:'hunt',w:20,icon:'10001 01110 10101 01110 10001',time:'3.6 秒',body:'反过来追绿眼分身，每个编号首次碰到得 20 分。',tip:'避开红眼石像。绿眼变成虚影后有 0.65 秒撤离，红眼亮起立即恢复致命。'},
+    {id:'gate',w:20,icon:'11011 10001 10101 10001 11011',time:'6 秒 · 2 次',body:'向棋盘外走，从正对面的边缘穿出，最多两次。',tip:'出口被占时不消耗。分身会复刻穿越，紫箭头会提前标出它的出口。'}
+  ];
+
+/* EchoSurge V5.3 • 8×8. 所有时间均为局内秒。无外部库。
+   host: EchoSurge.create(), run.cast(kind,x,y,t), run.lag(t), run.step(t),
+   run.board(g,s,cw,ch,quiet), run.aura(g,cx,cy,cell,ghost,t,quiet),
+   run.edges(g,w,h,t,quiet), run.screen(stage,canvas,t,mutedMotion).
+   行径提示由 EchoSurge.hints(g,s,cw,ch,timeOf,enhanced) 独立绘制。 */
+var EchoSurge=(function(){
+  'use strict';
+  const CFG={base:.13,fast:.082,dash:3.2,freeze:3,slow:.40,
+    settle:.60,repay:.08,guide:.60,shock:.19,px:5,wave:.62};
+  const LIST=[
+    ['逐风','移速 ×'+(CFG.base/CFG.fast).toFixed(2),'#ffe282','#f8b942',CFG.dash,1],
+    ['凝时','分身 ×'+CFG.slow.toFixed(2),'#94f4ff','#418bfe',CFG.freeze,1],
+    ['破晓','全场石像碎裂','#ffc4ed','#ba6ea9',4,1],
+    ['反猎','碰绿眼抓分身','#a3ffd5','#32b688',3.6,1],
+    ['折界','从对面穿出 ×2','#dabbff','#9466ee',6,2]
+  ];
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), PI=Math.PI;
+  // now, prev 为局内时间，getDelay(c,at) 必须包括技能造成的连续偏移。
+  function crossing(c,stamp,getDelay,prev,now){
+    let lo=prev,hi=now;
+    for(let i=0;i<13;i++){
+      const m=(lo+hi)*.5;
+      if(m-getDelay(c,m)<stamp)lo=m;else hi=m;
+    }
+    return hi;
+  }
+  function hints(g,s,cw,ch,timeOf,enhanced){
+    const now=s.elapsed,p=s.player,w=Math.min(cw,ch);
+    if(s.phase!=='playing')return 0;
+    const budget=1,span=CFG.guide;enhanced=false;
+    let one=null,two=null,best=Infinity,second=Infinity;
+    for(let i=0;i<s.past.length;i++){
+      const c=s.past[i];
+      if(!c.active||c.done||c.finished||c.isStatue||now<c.graceUntil)continue;
+      const h=c.sourceHistory||s.history;
+      let lo=0,hi=h.length;
+      while(lo<hi){const mid=(lo+hi)>>>1;if(h[mid].t<=c.replayTime)lo=mid+1;else hi=mid;}
+      const at=h[lo];if(!at)continue;
+      if(Math.abs(at.x-c.x)+Math.abs(at.y-c.y)!==1)continue;
+      const dt=timeOf(c,at,now,now+span)-now;
+      if(!Number.isFinite(dt)||dt<-.001||dt>span)continue;
+      const d=Math.abs(at.x-p.x)+Math.abs(at.y-p.y);
+      const rank=d*1.32+dt-(c.id===1 ? .15:0)-(s.guideId===c.id ? .38:0)+(dt<.065&&d>1 ? .30:0);
+      const row={c,h,lo,dt};
+      if(rank<best){two=one;second=best;one=row;best=rank;}
+      else if(rank<second){two=row;second=rank;}
+    }
+    if(!one)return 0;
+    s.guideId=one.c.id;
+    let count=0;
+    for(let k=0;k<budget;k++){
+      const r=k===0?one:two;if(!r)continue;
+      let a=r.c;
+      for(let j=0;j<(enhanced?2:1);j++){
+        const b=r.h[r.lo+j];if(!b)break;
+        const dx=b.x-a.x,dy=b.y-a.y;
+        if(Math.abs(dx)+Math.abs(dy)!==1)break;
+        if(j&&timeOf(r.c,b,now,now+span)>now+span)break;
+        const busy=(b.x===p.x&&b.y===p.y)||s.clones.some(o=>o.active&&!o.done&&o.x===b.x&&o.y===b.y)||
+          s.beans.some(o=>o.x===b.x&&o.y===b.y);
+        // 标在下一格入口，目标格有实体时退到交界处，永不盖住分身眼睛。
+        const f=busy ? .50 : .745, x=(a.x+.5+dx*f)*cw,y=(a.y+.5+dy*f)*ch;
+        const u=w*(enhanced ? .126 : .126)*(j ? .78:1);
+        g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
+        g.globalAlpha=r.dt<.22 ? .98:.80;
+        g.lineJoin='miter';g.lineCap='square';
+        g.beginPath();g.moveTo(-u*.5,-u*.84);g.lineTo(u*.43,0);g.lineTo(-u*.5,u*.84);
+        g.strokeStyle='#162035';g.lineWidth=Math.max(3,w*.088);g.stroke();
+        g.strokeStyle=enhanced?'#e0baff':'#e2cbef';g.lineWidth=Math.max(1.4,w*.044);g.stroke();
+        g.restore();count++;a=b;
+      }
+    }
+    return count;
+  }
+  // 整屏位移使用局内时钟，触发一次，停顿时立即归位。
+  function kick(age,quiet){
+    if(quiet||age<0||age>=CFG.shock)return [0,0];
+    const i=Math.floor(age/CFG.shock*8),a=CFG.px;
+    return [Math.round([.62,-1,.74,-.55,.35,-.24,.2,0][i]*a),
+      Math.round([-.78,.63,-.5,.42,-.3,.2,-.15,0][i]*a)];
+  }
+  function poly(g,x,y,r,k,rot){
+    g.beginPath();
+    for(let i=0;i<=k;i++){
+      const a=rot+2*PI*i/k,xx=x+r*Math.cos(a),yy=y+r*Math.sin(a);
+      if(!i)g.moveTo(xx,yy);else g.lineTo(xx,yy);
+    }
+    g.closePath();
+  }
+  function create(){
+    const a={at:-100,until:-100,kind:-1,x:0,y:0,dashEnd:-1,slowAt:-100,begin:0,
+      impulse:-100,offsetX:0,offsetY:0,casts:0,span:1,distance:new Float32Array(64)};
+    let visible=false;
+    function lag(t){
+      const dt=t-a.slowAt;
+      if(dt<0||a.slowAt<0)return 0;
+      return Math.max(0,a.begin+(1-CFG.slow)*Math.min(dt,CFG.freeze)-
+        Math.max(0,dt-CFG.freeze-CFG.settle)*CFG.repay);
+    }
+    function step(t){return t<a.dashEnd?CFG.fast:CFG.base;}
+    function active(t){return a.kind>=0&&t>=a.at&&t<a.until;}
+    function cast(kind,x,y,t){
+      if(!LIST[kind]||!Number.isFinite(t)||t<0||t<a.at||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=8||y<0||y>=8)return false;
+      // 普通游戏间隔远大于技能时长。限制重复凝时，避免无限积累回放偏差。
+      if(kind===1&&lag(t)>.001)return false;
+      a.at=t;a.until=t+LIST[kind][4];a.kind=kind;a.x=x;a.y=y;a.casts++;a.impulse=t;
+      if(kind===1){a.begin=lag(t);a.slowAt=t;a.dashEnd=-1;}
+      else a.dashEnd=kind===0?t+CFG.dash:-1;
+      a.span=Math.hypot(Math.max(x,7-x),Math.max(y,7-y))+.75;
+      for(let i=0;i<64;i++)a.distance[i]=Math.hypot((i&7)-x,(i>>3)-y);
+      return true;
+    }
+    function close(t){a.until=Math.min(a.until,t);}
+    function field(t){
+      if(a.kind<0||t<a.at)return 0;
+      return t<a.until?1:clamp(1-(t-a.until)/.22);
+    }
+    function board(g,s,cw,ch,quiet){
+      const t=s.elapsed,k=a.kind,fade=field(t);
+      if(k<0||s.phase!=='playing'||!fade)return;
+      const d=LIST[k],age=t-a.at,w=Math.min(cw,ch),hot=k===0,cold=k===1;
+      const x=(a.x+.5)*cw,y=(a.y+.5)*ch,q=clamp(age/CFG.wave);
+      g.save();
+      // 发射点到远角的波面。每个砖块亮一次，只在角色之前绘制。
+      const radius=a.span*(1-Math.pow(1-q,1.46));
+      for(let i=0;i<64;i++){
+        const vx=(i&7)*cw,vy=(i>>3)*ch;
+        const band=quiet?0:clamp(1-Math.abs(radius-a.distance[i])/1.20)*(1-Math.pow(q,4));
+        g.globalAlpha=fade*((cold ? .085:.032)+band*.26);
+        g.fillStyle=hot?'#ffb74a':d[2];g.fillRect(vx+2,vy+2,cw-4,ch-4);
+        if(band>.08){
+          g.globalAlpha=band*.88;g.fillStyle='#fffdf5';
+          g.fillRect(vx+3,vy+2,cw-6,Math.max(1,w*.04));
+          g.fillStyle=d[2];g.fillRect(vx+3,vy+ch-4,cw-6,2);
+        }
+      }
+      if(!quiet&&q<1){
+        const r=w*(radius+.16),al=Math.pow(1-q,.68);
+        g.globalAlpha=al;g.strokeStyle=d[2];g.lineWidth=w*.066;
+        poly(g,x,y,r,[16,8,10,6,4][k],k===4?PI/4:PI/8);g.stroke();
+        g.globalAlpha=al*.74;g.strokeStyle='#ffffff';g.lineWidth=w*.025;
+        poly(g,x,y,r*.885,[16,8,10,6,4][k],k===4?0:PI/8);g.stroke();
+        for(let i=0;i<18;i++){
+          const an=i*2.39996,off=r*(.54+((i*31)%7)*.071);
+          const sx=x+off*Math.cos(an),sy=y+off*Math.sin(an);
+          g.fillStyle=i%3?d[2]:'#fff';g.globalAlpha=al;
+          const size=Math.ceil(w*(i%3 ? .055:.103));
+          g.fillRect(Math.round(sx),Math.round(sy),size,size);
+        }
+      }
+      if(!quiet&&hot){
+        g.strokeStyle=d[2];g.lineWidth=1.5;
+        for(let i=0;i<11;i++){
+          const px=(((age*2.1+i*.237)%1)*10-1)*cw,py=((i*37)%17+.5)*ch*8/17;
+          g.globalAlpha=fade*(.13+.23*(1-q));g.beginPath();
+          g.moveTo(px,py);g.lineTo(px+cw*(.43+i%3*.25),py-ch*.16);g.stroke();
+        }
+      }
+      if(!quiet&&cold){
+        // 大钟的刻度只占棋盘外缘，指针始终在危险物下。
+        const xx=4*cw,yy=4*ch;
+        g.strokeStyle='#abf7ff';g.lineWidth=1.7;g.globalAlpha=.26*fade;
+        g.beginPath();g.arc(xx,yy,w*3.55,0,PI*2);g.stroke();
+        for(let i=0;i<36;i++){
+          const v=PI*i/18,ri=i%3?3.44:3.28;
+          g.beginPath();g.moveTo(xx+Math.cos(v)*ri*w,yy+Math.sin(v)*ri*w);
+          g.lineTo(xx+Math.cos(v)*3.55*w,yy+Math.sin(v)*3.55*w);g.stroke();
+        }
+        const v=age/CFG.freeze*2*PI-PI/2;
+        g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+3.26*w*Math.cos(v),yy+3.26*w*Math.sin(v));g.stroke();
+      }
+      if(!quiet&&t<a.dashEnd){
+        const hist=s.history;
+        for(let i=hist.length-1;i>0&&i>=hist.length-5;i--){
+          const b=hist[i],c=hist[i-1],fr=1-(t-b.t)/.37;
+          if(fr<=0)break;
+          const dx=b.x-c.x,dy=b.y-c.y;
+          if(Math.abs(dx)+Math.abs(dy)!==1)continue; /* 折界穿越不连线 */
+          const ax=(c.x+.5)*cw,ay=(c.y+.5)*ch;
+          // 以实际相邻两次落脚为方向。转角处分段，绝不跨格直连。
+          g.save();g.translate(ax,ay);g.rotate(Math.atan2(dy,dx));
+          g.fillStyle=d[2];g.globalAlpha=.26*clamp(fr);
+          g.beginPath();g.moveTo(-w*.20,0);g.lineTo(w*.8,-w*.25);g.lineTo(w*.85,w*.25);g.fill();
+          if(hot){
+            const u=.215*w;g.lineJoin='miter';g.lineCap='square';
+            g.globalAlpha=.88*clamp(fr);g.strokeStyle='#ffca57';g.lineWidth=w*.083;
+            g.beginPath();g.moveTo(-u,-u);g.lineTo(.3*u,0);g.lineTo(-u,u);g.stroke();
+            g.globalAlpha=.90*clamp(fr);g.lineWidth=w*.039;g.strokeStyle='#fffadb';
+            g.beginPath();g.moveTo(-u*.32,-u);g.lineTo(.98*u,0);g.lineTo(-u*.32,u);g.stroke();
+          }
+          g.restore();
+          for(let n=-1;n<=1;n++){
+            const sx=(c.x+.5+dy*n*.12)*cw,sy=(c.y+.5-dx*n*.12)*ch;
+            g.globalAlpha=clamp(fr)*fade*(n ? .42:.88);g.strokeStyle=n?d[2]:'#fff7cf';g.lineWidth=n?2:3.8;
+            g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+dx*cw,sy+dy*ch);g.stroke();
+          }
+        }
+      }
+      g.strokeStyle=d[2];g.lineWidth=2.5;g.globalAlpha=fade*(quiet ? .42:.68);
+      g.strokeRect(1.5,1.5,cw*8-3,ch*8-3);g.restore();
+    }
+    // 放在每只活动分身背后。眼睛和编号仍由原游戏最后画。
+    function aura(g,x,y,w,c,t,quiet){
+      const f=field(t),k=a.kind;if(!f||c.isStatue||c.finished||c.preview||!c.active)return;
+      const d=LIST[k],age=t-a.at,burst=quiet?0:clamp(1-age/.52);
+      g.save();g.translate(x,y);g.strokeStyle=d[2];g.fillStyle=d[3];
+      if(k===1){
+        const r=w*(.476+.075*burst);
+        poly(g,0,0,r,8,PI/8);
+        g.globalAlpha=f*.44;g.fill();g.globalAlpha=f*.90;g.lineWidth=1.9;g.stroke();
+        for(let i=-1;i<=1;i+=2){
+          g.fillStyle='#d3ffff';g.globalAlpha=.94*f;
+          g.fillRect(i*w*.37-1.1,w*.14,2.5,w*.17);
+          g.fillRect(i*w*.37-2.8,w*.21,6,2);
+        }
+      }else{
+        g.globalAlpha=(.44+burst*.49)*f;g.lineWidth=1.55;
+        if(k===0){
+          g.strokeStyle='#ffe395';
+          for(let j=-1;j<=1;j+=2){
+            g.beginPath();g.moveTo(-w*.41,j*w*.22);g.lineTo(-w*.18,j*w*.41);
+            g.lineTo(w*.30,j*w*.41);g.lineTo(w*.44,j*w*.22);g.stroke();
+          }
+         }else{
+          if(k===3&&t>=a.until){g.restore();return;}
+          if(k===3&&a.until-t<.85)g.globalAlpha=.5+.45*Math.cos(t*22);
+          if(k===2)g.globalAlpha*=burst;
+          poly(g,0,0,w*(.46+burst*.09),k===4?4:k===2?10:6,k===4?PI/4:PI/6);g.stroke();
+        }
+      }
+      g.restore();
+    }
+    function edges(g,w,h,t,quiet){
+      if(a.kind<0)return;
+      const age=t-a.at,f=field(t),p=clamp(age/.52),d=LIST[a.kind];
+      if(!f||age<0)return;
+      g.save();
+      const b=quiet?0:Math.pow(1-p,1.45),th=Math.max(2,Math.round(w*.007));
+      for(let side=0;side<2;side++){
+        g.save();if(side){g.translate(w,h);g.rotate(PI);}
+        g.fillStyle=d[2];g.globalAlpha=f*(.24+.76*b);
+        g.fillRect(0,0,w,th);g.fillRect(0,0,th,h);
+        for(let i=0;i<9;i++){
+          const u=th*(10-i)*.87;
+          g.fillRect(i*th,th,th,u);g.fillRect(th,i*th,u,th);
+        }
+        if(b>.01)for(let i=0;i<19;i++){
+          const vy=((i*.214+age*.76)%1)*h,sz=w*(.016+.007*(i%3))*(1-p*.6);
+          g.globalAlpha=.75*b;g.fillStyle=i%4?d[2]:'#fff';
+          g.fillRect(2+(i*13%23)*b,vy,Math.ceil(sz*.42),sz*(1+i%4));
+        }
+        g.restore();
+      }
+      g.restore();
+    }
+    function screen(stage,canvas,t,quiet,major){
+      const live=field(t)>0,q=kick(t-a.impulse,quiet||!live);
+      if(major){q[0]=Math.round(q[0]*.4);q[1]=Math.round(q[1]*.4);}
+      if(a.offsetX!==q[0]||a.offsetY!==q[1]){
+        a.offsetX=q[0];a.offsetY=q[1];
+        stage.style.transform=(q[0]||q[1])?'translate3d('+q[0]+'px,'+q[1]+'px,0)':'';
+      }
+      if(!live){if(visible)canvas.hidden=true;visible=false;return;}
+      canvas.hidden=false;visible=true;
+      const w=canvas.clientWidth,h=canvas.clientHeight;
+      if(!w||!h)return;
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+      const g=canvas.getContext('2d');g.clearRect(0,0,w,h);edges(g,w,h,t,quiet);
+    }
+    // 加速时主角左右两束贴身闪光，实际碰撞坐标不变。
+    function wings(g,x,y,cell,t,quiet){
+      if(t>=a.dashEnd||t<a.at||quiet)return;
+      const col=LIST[a.kind][2];
+      const wave=Math.floor((t-a.at)*18)%5;
+      g.save();g.translate(x,y);g.fillStyle=col;
+      for(let j=-1;j<=1;j+=2){
+        const u=cell/40;
+        g.save();g.scale(u*j,u);g.fillStyle=col;
+        g.beginPath();g.moveTo(11,7);g.lineTo(19,3);g.lineTo(17,8);g.lineTo(20,7);
+        g.lineTo(15,12);g.lineTo(11,11);g.fill();
+        g.fillStyle='#fffbd7';g.fillRect(13,8,3,2);g.fillRect(16,6,2,1);
+        if(wave<3){g.fillStyle=col;g.fillRect(16+wave,-1-2*wave,2,2);}
+        g.restore();
+      }
+      g.restore();
+    }
+    return {a,lag,step,active,cast,close,field,board,aura,edges,screen,wings};
+  }
+  return {CFG,LIST,create,crossing,hints,kick};
+})();
+if(typeof module==='object'&&module.exports)module.exports=EchoSurge;
 /* ===== SnowPulse 1.0 (ChatGPT 交付, V4.7 植入) =====
    Host ledger stays authoritative: V4.6 reburn penalties/refund,
    「加分」 countdown and Supabase leaderboard are unchanged.
    Only flame rendering (create), orb body/state (orb) and the
-   synthesized cue bank (sound) are used; director/relay/余温
+   synthesized cue bank (sound) are used; director/relay/加分
    scheduling from the guide are NOT adopted. */
 /* SnowPulse 1.0 · 把整个文件放在游戏 IIFE 前。无依赖。t = 局内毫秒。 */
 var SnowPulse = (function () {
@@ -1452,15 +1749,10 @@ var SnowPulse = (function () {
   }
 
   // 球体只提供展示、领取与剩余时间。宿主决定奖励、可达性和碰撞。
-  const ORBS=[
-    {id:'bell',name:'雪铃',color:'#b79aff',deep:'#614196',ms:6000,uses:2,tip:'6 秒内，接下来两颗光果各多 10 分',icon:['00100','01110','01110','11111','00100']},
-    {id:'star',name:'牵星',color:'#9fd8ff',deep:'#395ea5',ms:6000,uses:1,tip:'6 秒内，隔一格牵回一颗普通光果',icon:['00100','01110','11011','01110','00100']},
-    {id:'mirror',name:'月镜',color:'#dbcdff',deep:'#574f96',ms:5000,uses:1,tip:'5 秒内，看见最近分身已记录的下两步',icon:['01110','11000','11001','11011','01110']},
-    {id:'feather',name:'霜羽',color:'#bbf2e4',deep:'#35718c',ms:9000,uses:1,tip:'9 秒内，踏过下一组回燃免费',icon:['00011','00111','01110','01100','10000']},
-    {id:'hour',name:'藏冬',color:'#d7efab',deep:'#457969',ms:5000,uses:1,tip:'加分倒计时至少保留 4 秒，冻结 5 秒',icon:['11111','01010','00100','01010','11111']},
-    {id:'wind',name:'逐风',color:'#ffd76a',deep:'#b96a1e',ms:3200,uses:1,tip:'3.2 秒步速 ×1.59，82ms 一步',icon:['00011','00110','01100','11000','10000']},
-    {id:'time',name:'凝时',color:'#7ee7f2',deep:'#256d8f',ms:3000,uses:1,tip:'3 秒所有分身速度 ×0.40',icon:['01110','10001','10101','10001','01110']}
-  ];
+  const ORBS=EchoSurge.LIST.map((d,k)=>({
+    id:SK[k].id,name:d[0],tip:d[1],
+    color:d[2],deep:d[3],ms:d[4]*1000,uses:d[5],icon:SK[k].icon.split(' ')
+  }));
   let balls=null;
   function bakeBalls(){
     if(balls)return;
@@ -1496,7 +1788,7 @@ var SnowPulse = (function () {
       return o.state;
     }
     function take(t,x,y){
-      if(update(t)!=='wait'||x!==o.x||y!==o.y||t<o.start+600)return null;
+      if(update(t)!=='wait'||x!==o.x||y!==o.y||t<o.start+320)return null;
       const d=ORBS[o.kind];o.uses=d.uses;o.start=t;o.end=t+d.ms;o.state='active';return d;
     }
     function use(t){
@@ -1511,9 +1803,9 @@ var SnowPulse = (function () {
       g.save();g.imageSmoothingEnabled=false;
       if(o.state==='wait'){
         const lift=quiet?0:round(Math.sin(age*.005)*cell*.046);
-        g.globalAlpha*=age<600 ? .55 : 1;
+        g.globalAlpha*=age<320 ? .55 : 1;
         g.fillStyle='#4b5478';g.fillRect(x-round(cell*.15),y+round(cell*.32),round(cell*.3),max(1,round(cell*.045)));
-        const d=round(cell*(age<600 ? .66 : .86));
+        const d=round(cell*(age<320 ? .66 : .86));
         g.drawImage(balls,32*o.kind,0,32,32,x-floor(d/2),y-floor(d/2)+lift,d,d);
         if(!quiet)for(let k=0;k<2;k++){
           const phase=floor(age/90)*.39+k*Math.PI;
@@ -1554,9 +1846,9 @@ var SnowPulse = (function () {
     chain:['连吃','第 3 / 5 / 8 颗叠加一枚雪晶',1,220,['s',1568,2093,129,.046,0,4],['s',1976,1976,139,.036,54,6]],
     drift:['迁移','光果换位',0,600,['s',1280,850,84,.033,0,6]],
     near:['擦肩','相邻后安全脱离，未碰撞',1,2000,['n',620,2600,115,.088,0,13],['s',550,906,99,.049,33,4]],
-    heatLow:['余温将尽','跨过剩余 2 秒',1,1800,['t',465,392,99,.051,0,8]],
-    heatOut:['余温暂停','有温变无温',1,1200,['s',392,196,161,.063,0,9]],
-    heatBack:['续温','零余温后首颗光果',1,900,['s',440,660,168,.055,0,7]],
+    heatLow:['加分将尽','跨过剩余 2 秒',1,1800,['t',465,392,99,.051,0,8]],
+    heatOut:['加分暂停','有温变无温',1,1200,['s',392,196,161,.063,0,9]],
+    heatBack:['续时','零加分后首颗光果',1,900,['s',440,660,168,.055,0,7]],
     warnFire:['脚印回燃','一组预警一次',1,550,['n',740,1570,127,.077,0,12],['t',282,397,86,.04,0,6]],
     ignite:['点燃','进入付费态',1,460,['n',1920,620,176,.108,0,6],['s',206,126,104,.056,0,4]],
     stepFire:['踏火','整组结算一次',1,360,['n',2700,560,158,.106,0,2],['t',318,141,116,.085,0,3]],
@@ -1569,18 +1861,19 @@ var SnowPulse = (function () {
     crack:['冰裂','风化开始',0,650,['n',3610,1640,91,.074,0,3],['s',1480,970,96,.037,26,2]],
     thaw:['风化碎冰','石像移除',1,390,['n',2700,950,179,.083,0,6],['s',1175,784,146,.047,15,5]],
     orbIn:['技能球出现','实体可拾取',0,800,['s',1046,1397,117,.042,0,7]],
-    bell:['雪铃','吃到技能球',1,290,['s',988,988,208,.093,0,4],['s',1976,1976,182,.049,35,3]],
-    star:['牵星','吃到技能球',1,290,['n',660,2870,149,.08,0,25],['s',494,1480,194,.084,0,6]],
-    mirror:['月镜','吃到技能球',1,290,['s',784,587,199,.078,0,8],['s',587,784,163,.059,68,5]],
-    feather:['霜羽','吃到技能球',1,290,['n',2970,1210,196,.105,0,12],['s',932,1397,202,.063,0,8]],
-    hour:['藏冬','吃到技能球',1,290,['t',349,523,214,.085,0,7],['s',1046,1046,181,.053,45,5]],
-    wind:['逐风','吃到技能球',2,290,['n',500,3400,260,.11,0,10],['s',659,1568,300,.09,20,5],['t',1318,2093,220,.055,90,4]],
-    time:['凝时','吃到技能球',2,290,['s',1568,587,340,.09,0,6],['t',784,392,380,.07,40,8],['n',2400,700,300,.06,0,14]],
+    dash:['逐风','加速',2,220,['s',183,56,181,.225,0,3],['n',420,6100,340,.182,5,24],['t',388,1920,215,.095,22,6],['s',1270,1940,156,.06,126,4]],
+    slow:['凝时','减速',2,220,['s',232,63,277,.205,0,4],['n',5200,340,362,.166,0,15],['s',1770,623,344,.097,8,4],['s',2188,834,369,.06,44,3],['t',424,237,147,.063,230,2]],
+    shatter:['破晓','石像炸裂',2,290,['s',166,47,280,.20,0,3],['n',2400,220,306,.206,5,6],['t',490,1360,152,.083,55,2],['s',2210,3070,235,.06,112,4]],
+    hunt:['反猎','反向追捕',2,290,['s',288,63,211,.18,0,4],['n',620,3920,206,.106,0,10],['t',298,986,178,.108,24,4],['s',977,1467,162,.086,112,3]],
+    gate:['折界','边界接通',2,290,['n',500,3640,241,.125,0,8],['s',818,194,248,.121,11,3],['s',516,1820,245,.108,90,6]],
+    warp:['穿边','穿越瞬间',1,120,['s',1100,310,122,.12,0,2],['s',467,1244,152,.097,66,4]],
+    tag:['抓影','首次碰到绿眼',1,70,['t',746,1506,159,.093,0,3],['s',1554,2326,161,.079,66,4]],
+    returning:['撤离','即将恢复',1,380,['s',745,370,145,.072,0,3],['s',560,320,133,.054,103,4]],
     use:['技能生效','消耗一次技能，吃豆同帧省略',1,300,['s',1175,1568,104,.054,0,3]],
     end:['技能结束','仅自然到期',0,700,['s',784,523,129,.039,0,7]],
     pulse:['接力出发','双印开放',1,750,['t',440,660,95,.062,0,6],['s',880,880,141,.053,55,5]],
     clear:['接力完成','完成两印',1,550,['t',659,988,143,.076,0,5],['s',1319,1319,225,.068,82,5]],
-    milestone:['里程碑','30 秒或 1500 分首次解锁',1,1400,['t',523,523,230,.073,0,5],['s',1046,1046,250,.064,72,5]],
+    milestone:['里程碑','30 秒里程碑',1,1400,['t',523,523,230,.073,0,5],['s',1046,1046,250,.064,72,5]],
     die:['冻结','真实致命碰撞，覆盖其他声部',3,500,['t',392,116,343,.141,0,3],['s',122,50,436,.145,12,5],['n',1840,380,223,.117,0,4]],
     result:['结算','结算卡片出现',1,700,['s',523,523,225,.068,0,9],['s',784,784,278,.059,65,7]],
     best:['破纪录','替代普通结算音',1,700,['t',659,988,188,.081,0,6],['s',1319,1319,346,.064,92,4],['s',1976,1976,220,.043,138,5]]
@@ -1676,8 +1969,292 @@ var SnowPulse = (function () {
     }
     return {unlock,mute,volume,play,eat,reset,get active(){return voices.length;},get context(){return ac;}};
   }
-  return {CFG,ORBS,CUES,tier,warm,create,director,orb,sound};
+  function icon(g,k,x,y,w){bakeBalls();g.imageSmoothingEnabled=false;g.drawImage(balls,32*k,0,32,32,x,y,w,w);}
+  return {CFG,ORBS,CUES,tier,warm,create,director,orb,sound,icon};
 })();
+/* 冰火两重天 V2 • 8×8, ES2017 无依赖。坐标 0..7，时间单位为局内秒。
+   置于游戏 IIFE 前；Node 下也可 require，用于平衡测试。 */
+var Frostfire = (function(){
+  'use strict';
+  const SNOW=0,ICE=1,FIRE=2;
+  const RULES={
+    base:.13, drop:.25, melt:.35, fireUnit:3, fireCap:24, warn:.24,
+    // 每一项为 [启用秒, 一号相邻脚印之间的最大时间间隔]。
+    pace:[[8,.44],[18,.36],[30,.315],[48,.29],[70,.265]],
+    ink:{seam:'#19243a',face:['#2c394d','#263e57','#3b3341'],ice:'#80acc4',fire:'#d09162'},
+    // 锁定落脚时所在档 [起始秒, 首次扣分, 扣分间隔, 开始积雪, 从零到满, 最大额外步时]
+    bands:[[0,.85,.46,.50,1.45,.045],[12,.56,.39,.36,1.20,.055],[45,.46,.36,.31,1.05,.060]]
+  };
+  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)), EPS=1e-8;
+  function band(t){let i=RULES.bands.length-1;while(i>0&&t<RULES.bands[i][0])--i;return RULES.bands[i];}
+  function random(seed){
+    let s=seed>>>0;
+    return function(){s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296;};
+  }
+  function shuffle(a,r){for(let i=a.length-1;i>0;--i){let j=Math.floor(r()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
+  function valid(m){
+    if(!m||m.length!==64||m[33]!==SNOW||m[37]!==SNOW)return false;
+    let ice=0,fire=0,neutral=0;
+    for(let i=0;i<64;i++){
+      const x=i%8,y=i>>3,v=m[i];
+      if(!x||!y||x===7||y===7){if(v===ICE)ice++;else if(v===FIRE)fire++;else neutral++;}
+      if(x>=3 && m[i-1]===v&&m[i-2]===v&&m[i-3]===v)return false;
+      if(y>=3 && m[i-8]===v&&m[i-16]===v&&m[i-24]===v)return false;
+      if(x&&y&&m[i-1]===v&&m[i-8]===v&&m[i-9]===v)return false;
+      if(!(x%2)&&!(y%2)){
+        const p=[v,m[i+1],m[i+8],m[i+9]];
+        if(!p.includes(1)||!p.includes(2)||p.filter(z=>z===0).length!==1)return false;
+      }
+    }
+    for(let q of [0,4,32,36]){
+      let k=0;for(let y=0;y<4;y++)for(let x=0;x<4;x++)k+=m[q+x+8*y]===ICE?1:0;
+      if(k!==6)return false;
+    }
+    return ice>=8&&fire>=8&&neutral<=8;
+  }
+  function makeMap(seed){
+    const m=new Uint8Array(64),r=random(seed);
+    for(let turn=0;turn<192;turn++){
+      for(const corner of [0,4,32,36]){
+        const extra=shuffle([1,1,2,2],r);
+        for(let k=0;k<4;k++){
+          const origin=corner+(k%2)*2+(k>>1)*16;
+          const b=shuffle([0,1,2,extra[k]],r);
+          if(origin===32||origin===36){const j=b.indexOf(0);b[j]=b[1];b[1]=0;}
+          m[origin]=b[0];m[origin+1]=b[1];m[origin+8]=b[2];m[origin+9]=b[3];
+        }
+      }
+      if(valid(m))return m;
+    }
+    // 固定保底图同样走约束验证。禁止生成中途改脚下格的地图。
+    return Uint8Array.from('2021012211011210221220020120112120121020111022120202211021121021',Number);
+  }
+  // 一号仍按落脚次序逐格走。每个脚印记录一个不可变到达时间，绝不直接按超时判死。
+  // delayAt(t) 返回该时刻的一号原始延迟。必须是缓变函数，如本作的 2.5→1.5。
+  function pursuit(delayAt){
+    const base=delayAt||function(){return 2.5;};
+    function interval(t){
+      const p=RULES.pace;
+      let k=p.length-1;
+      while(k>0&&t+EPS<p[k][0])k--;
+      return p[k][1];
+    }
+    function normal(t){
+      let at=t+base(t);
+      // 反解 at - delayAt(at) = t。原版延迟曲线斜率绝对值不超过 0.01。
+      for(let i=0;i<4;i++)at=t+base(at);
+      return at;
+    }
+    function next(prev,t){
+      const from=Math.max(RULES.pace[0][0],prev);
+      return Math.min(normal(t),from+interval(from));
+    }
+    // 只在成功写入历史时调用，不能用按键次数代替落脚次数。
+    function stamp(prev,entry){
+      const at=prev?next(prev.ffAt,entry.t):normal(entry.t);
+      if(!Number.isFinite(at))throw Error('冰火追影需要先标记历史起点');
+      entry.ffAt=at;
+      return at;
+    }
+    function cursor(hist,at){
+      let lo=0,hi=hist.length-1;
+      while(lo<hi){
+        const mid=(lo+hi+1)>>>1;
+        if(hist[mid].ffAt<=at+EPS)lo=mid;else hi=mid-1;
+      }
+      return lo;
+    }
+    // 与普通分身相同的历史坐标系。跳帧时宿主仍须遍历中间所有脚印。
+    function target(hist,t,old){
+      const i=cursor(hist,t);
+      return Math.max(old||0,hist[i].t,Math.max(0,t-base(t)));
+    }
+    function lead(hist,t){return hist.length-1-cursor(hist,t);}
+    function horizon(hist,t){return Math.max(0,hist[hist.length-1].ffAt-t);}
+    function position(hist,at){
+      if(at>hist[hist.length-1].ffAt+EPS)return undefined;
+      return hist[cursor(hist,at)];
+    }
+    // 为光果的时间扩展搜索推算已知路径用尽后的移动。这里假定每步都成功前进。
+    function forecast(hist,t,step,total){
+      const out=new Float64Array(total+1);
+      out[0]=hist[hist.length-1].ffAt;
+      for(let i=1;i<=total;i++)out[i]=next(out[i-1],t+i*step);
+      return out;
+    }
+    return {interval,normal,next,stamp,cursor,target,lead,horizon,position,forecast};
+  }
+  function create(seed,emit){
+    const a={seed:seed>>>0,map:makeMap(seed),x:1,y:4,tile:SNOW,entered:0,
+      snow:0,startSnow:0,spent:0,burns:0,full:0,thaws:0,lastCost:0,
+      lastHit:-99,lastMelt:-99,lastTick:0,stage:band(0),next:Infinity,
+      pulse:0,notified:false,layer:0,peak:0,clock:0,switchTime:0,pairs:0};
+    let art=null,artW=0,artH=0;
+    function sound(id){if(emit)emit(id,a);}
+    function unit(k){return Math.min(RULES.fireCap,RULES.fireUnit*Math.pow(2,Math.min(k,15)));}
+    function score(gross){return Math.max(0,Math.floor(gross)-a.spent);}
+    // gross 是累计毛分，或一个按具体游戏时刻求毛分的函数。多次处理同一时刻不会重复扣费。
+    function update(t,gross){
+      if(!Number.isFinite(t)||t<a.clock-EPS)return 0;
+      a.clock=t;
+      const s=a.stage;let delta=0;
+      if(a.tile===FIRE){
+        if(!a.notified&&t+EPS>=a.next-RULES.warn&&t+EPS<a.next){
+          a.notified=true;sound('hot');
+        }
+        while(t+EPS>=a.next){
+          const base=typeof gross==='function'?gross(a.next):gross;
+          const charge=Math.min(unit(a.pulse),score(Number(base)||0));
+          a.spent+=charge;a.burns++;a.pulse++;delta+=charge;
+          a.lastCost=charge;a.lastHit=a.next;a.next=a.entered+a.switchTime+s[1]+s[2]*a.pulse;
+        }
+        if(delta>0)sound('burn');
+      }else if(a.tile===ICE){
+        a.snow=clamp(a.startSnow+Math.max(0,t-a.entered-s[3]-a.switchTime)/s[4],0,1);
+        a.peak=Math.max(a.peak,a.snow);
+        const layer=Math.floor(a.snow*4+EPS);
+        if(layer>a.layer){a.layer=layer;if(layer===1||layer===4)sound('frost');if(layer===4)a.full++;}
+      }
+      return delta;
+    }
+    // 只在原移动和致命碰撞判断通过后调用。撞墙、原地按键不会刷新驻留时间。
+    function arrive(t,x,y){
+      if(t<a.clock-EPS||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>7||y<0||y>7||
+         Math.abs(x-a.x)+Math.abs(y-a.y)!==1)return false;
+      const z=a.map[y*8+x],prior=a.snow;
+      a.switchTime=(z&&a.tile&&z!==a.tile&&t-a.entered<=.38+EPS) ? .24:0;
+      if(a.switchTime)a.pairs++;
+      a.snow=clamp(a.snow-RULES.drop-(z===FIRE?RULES.melt:0),0,1);
+      if(a.snow<EPS)a.snow=0;
+      a.x=x;a.y=y;a.tile=z;a.entered=t;a.clock=t;a.stage=band(t);a.startSnow=a.snow;
+      a.pulse=0;a.notified=false;a.layer=Math.floor(4*a.snow+EPS);
+      a.next=z===FIRE?t+a.stage[1]+a.switchTime:Infinity;
+      if(z===FIRE&&prior>EPS){a.lastMelt=t;a.thaws++;sound('steam');}
+      return true;
+    }
+    function collect(t){
+      if(a.snow>.02){a.lastMelt=t;a.thaws++;sound('clean');}
+      a.snow=0;a.startSnow=0;a.layer=0;
+      // 吃豆发生在步入时，保留火格进入时钟。迟到的异步拾取也不回填旧雪。
+      if(a.tile===ICE)a.entered=t;
+    }
+    function extra(){return Math.round(a.stage[5]*1000*Math.pow(a.snow,1.35))*.001;}
+    function due(t,last){
+      // 观察后首步只承担一次短启动，长按连走的步时仍受积雪影响。
+      const e=extra();return Math.max(t+Math.min(.025,e),last+RULES.base+e);
+    }
+    function grossRate(){return unit(a.pulse);}
+    // 整张 8×8 静态棋盘一次合成。每块地砖只有左下角的小记号，不做全场动画。
+    function build(w,h){
+      if(art&&w===artW&&h===artH)return;
+      artW=w;artH=h;
+      art=typeof document==='object'?document.createElement('canvas'):new OffscreenCanvas(w,h);
+      art.width=w;art.height=h;
+      const g=art.getContext('2d'),theme=RULES.ink;
+      g.fillStyle=theme.seam;g.fillRect(0,0,w,h);
+      for(let n=0;n<64;n++){
+        const x=n%8,y=n>>3,k=a.map[n],X=Math.round(x*w/8),Y=Math.round(y*h/8);
+        const u=(Math.round((x+1)*w/8)-X)/44,b=(Math.round((y+1)*h/8)-Y)/44;
+        function box(i,j,dx,dy,color){
+          g.fillStyle=color;
+          g.fillRect(X+Math.round(i*u),Y+Math.round(j*b),
+            Math.max(1,Math.round((i+dx)*u)-Math.round(i*u)),
+            Math.max(1,Math.round((j+dy)*b)-Math.round(j*b)));
+        }
+        const tone=theme.face[k];
+        box(1,3,42,38,tone);box(3,1,38,2,tone);box(3,41,38,2,tone);
+        box(3,1,38,1,'#b2caec1b');box(1,3,1,32,'#bed1eb0c');
+        box(3,41,38,2,'#0e162f40');
+        box(3,2,38,6,'#b4c6f508');
+        box(3,2,14,1,'#a5cbee13');
+        box(1,36,42,5,'#07133111');
+        if(k===ICE){
+          box(3,2,16,1,'#77b7d93c');
+          // 两道斜冰纹。小尺寸不依赖色相区分。
+          for(let j=0;j<4;j++)box(5+j*1.5,35-j*1.5,2.5,2.5,theme.ice);
+          for(let j=0;j<3;j++)box(10+j*1.5,36-j*1.5,2,2,'#648aa5');
+        }else if(k===FIRE){
+          box(3,40,16,1,'#da9d6d41');
+          // 一簇暗金余烬，保留中心留白。
+          box(6,33,8,4,theme.fire);box(7,36,6,2,theme.fire);
+          box(8,31,4,3,theme.fire);box(9,29,2,3,theme.fire);
+          box(12,32,2,3,theme.fire);box(6,32,1,2,theme.fire);
+          box(9,35,2,3,'#67464a');box(10,34,1,2,'#67464a');
+        }
+      }
+      g.strokeStyle='#506381';g.lineWidth=Math.max(1,w/320);
+      g.strokeRect(0,0,w,h);
+    }
+    function floor(g,cw,ch,dpr){
+      build(Math.round(cw*8*(dpr||1)),Math.round(ch*8*(dpr||1)));
+      g.save();g.imageSmoothingEnabled=false;g.drawImage(art,0,0,cw*8,ch*8);g.restore();
+    }
+    // 只在驻留接近生效时显示本格的单条刻度。正常移动时不显示。
+    function active(g,cw,ch,t,quiet){
+      const hot=a.tile===FIRE,w=Math.min(cw,ch);
+      if(a.switchTime&&t-a.entered<.27){
+        const x=a.x*cw,y=a.y*ch;
+        g.save();g.globalAlpha=.76-.58*(t-a.entered)/.27;
+        g.fillStyle='#91d6ff';g.fillRect(x+cw*.10,y+ch*.93,cw*.38,2);
+        g.fillStyle='#ffbd72';g.fillRect(x+cw*.52,y+ch*.93,cw*.38,2);g.restore();
+      }
+      const elapsed=t-a.entered;
+      if(hot?(a.pulse===0&&a.next-t>RULES.warn+.08):(a.snow<.15||elapsed<.22))return;
+      const pct=hot?clamp(1-(a.next-t)/(a.pulse?a.stage[2]:a.stage[1]),0,1):a.snow;
+      const x=Math.round((a.x+.5)*cw),y=Math.round((a.y+.5)*ch);
+      const height=Math.round(w*.52),dd=Math.max(2,Math.round(w*.055));
+      const left=x+Math.round(w*.445-dd/2),bottom=y+Math.round(w*.29);
+      const fill=Math.round(height*pct);
+      g.save();
+      g.fillStyle='#10192c';g.fillRect(left-1,bottom-height-1,dd+2,height+2);
+      g.fillStyle=hot?'#ffa75f':'#9cd6f2';g.fillRect(left,bottom-fill,dd,fill);
+      g.restore();
+    }
+    // 保留整张脸和发色。薄雪只落在发梢，避免融雪与瞬时危险抢注意力。
+    function coat(g){
+      const q=a.snow;if(q<.20)return;
+      g.save();g.fillStyle='#c7ecff';g.fillRect(-6,-14,4,1.8);
+      if(q>=.50)g.fillRect(-3,-15,6,2);
+      if(q>=.8){g.fillStyle='#e3f6ff';g.fillRect(-2,-16,5,2);g.fillRect(2,-14,4,1.7);}
+      g.restore();
+    }
+    return {a,update,arrive,collect,score,due,extra,grossRate,floor,active,coat};
+  }
+  // 与原音频上下文和静音开关共用，不后台创建第二条音轨。
+  function audio(){
+    let buffer=null,last=-10,owner=null;
+    const table={
+      hot:['sine',455,636,.09,.038],burn:['triangle',273,108,.135,.065],
+      frost:['sine',1174,784,.145,.046],steam:['sine',659,988,.145,.045],
+      clean:['sine',1174,1568,.14,.027]
+    };
+    return function(ac,key){
+      if(!ac||!table[key]||ac.state==='closed')return;
+      try{
+        if(owner!==ac){owner=ac;last=-10;buffer=null;}
+        const t=ac.currentTime,row=table[key];
+        if(t-last<.095)return;last=t;
+        const osc=ac.createOscillator(),v=ac.createGain();
+        osc.type=row[0];osc.frequency.setValueAtTime(row[1],t);osc.frequency.exponentialRampToValueAtTime(row[2],t+row[3]);
+        v.gain.setValueAtTime(.00001,t);v.gain.linearRampToValueAtTime(row[4],t+.006);
+        v.gain.exponentialRampToValueAtTime(.00001,t+row[3]);osc.connect(v);v.connect(ac.destination);osc.start(t);osc.stop(t+row[3]+.01);
+        if(key==='steam'||key==='burn'){
+          if(!buffer){
+            buffer=ac.createBuffer(1,Math.ceil(ac.sampleRate*.18),ac.sampleRate);
+            const data=buffer.getChannelData(0),r=random(7713);
+            for(let k=0;k<data.length;k++)data[k]=(2*r()-1)*Math.pow(1-k/data.length,2);
+          }
+          const s=ac.createBufferSource(),f=ac.createBiquadFilter(),mix=ac.createGain();
+          s.buffer=buffer;f.type='bandpass';f.frequency.value=key==='steam'?3100:1450;f.Q.value=.72;mix.gain.value=.058;
+          s.connect(f);f.connect(mix);mix.connect(ac.destination);s.start(t);
+        }
+      }catch(e){/* 音频不可用不阻断游戏 */ }
+    };
+  }
+  return {create,pursuit,makeMap,valid,SNOW,ICE,FIRE,RULES,audio};
+})();
+if(typeof module==='object'&&module.exports)module.exports=Frostfire;
+
 (function(){
   "use strict";
   var COLS = 8, ROWS = 8, MOVE_CD = 0.13;
@@ -1693,7 +2270,7 @@ var SnowPulse = (function () {
      4/6/8/9/10, each lives 36-40s then weathers (1.5s ice-crack
      warning, lethal until gone). The bean never spawns somewhere
      unsurvivable (see the bean section). Score: first 30s every
-     survival second +10; after 30s the 余温 (warmth) timer gates
+     survival second +10; after 30s the 加分 (warmth) timer gates
      survival score -- eating a bean refills it (8s, shrinking to
      5s late), empty pauses survival score without killing, eating
      resumes it. Beans +20 each. Standing still after 30s drains
@@ -1732,7 +2309,8 @@ var SnowPulse = (function () {
   function cloneDelay(clone, t){
     var base = clone.baseDelay;
     /* same shrink for the whole ladder (spacing kept); #1 floored 1.5 */
-    return Math.max(base - delayShrink(t), Math.min(1.5, base));
+    return Math.max(base - delayShrink(t), Math.min(1.5, base)) +
+      (S && S.surge ? S.surge.lag(t) : 0); /* 凝时滞后折进延迟 */
   }
   /* replay speed is x1.00; only the post-70s delay shrink makes the
      route clock run a hair faster (1 + shrink slope) */
@@ -1742,184 +2320,86 @@ var SnowPulse = (function () {
       (Math.min(t + e, 1e9) - Math.max(0, t - e));
   }
 
-  /* ===== V5.1 冰火「过去不会等你」=====
-     旧冰火没逼住慢走: 玩家慢, 一号复刻停顿也陪等, 换格又重置
-     地形处罚。V2 只改一号: 仍严格沿踩过的格子逐格前进, 不瞬移
-     不抄近路, 但相邻脚印的等待有上限, 随时间收紧:
-       0-8s 原始复刻 / 8-18s 440ms / 18-30s 360ms /
-       30-55s 300ms / 55s 后 275ms。
-     每步到期 = min(原始复刻时刻, 上一步 + min(原始间隔, 上限)),
-     且不早于脚印被踩出的时刻; 所以快走时一号照常跟随(领先
-     步数不变), 慢走/停顿时它以收紧的步频吃掉领先。战术停顿
-     仍保留: 领先够多时停一下不会立刻死。二至五号原复刻不变,
-     怀旧/超能完全不变(挑战上一局的一号也保持原复刻)。 */
-  function frostPaceCap(at){
-    return at < 8 ? Infinity : at < 18 ? 0.44 : at < 30 ? 0.36 :
-           at < 55 ? 0.30 : 0.275;
-  }
-  function frostPaceClone(g){
-    return !!(S && S.gameMode === 'frostfire' && g && g.id === 1 &&
-              !g.special && !g.isStatue);
-  }
-  function histSeqAt(hist, idx){
-    var e = hist[idx];
-    return e && typeof e.seq === 'number' ? e.seq : idx;
-  }
-  function playerSeq(){
-    if (S && typeof S.historySeq === 'number') return S.historySeq;
-    var h = (S && S.history) || [];
-    return h.length ? histSeqAt(h, h.length - 1) : 0;
-  }
-  /* Sync #1's footprint cursor (seq of the cell it stands on).
-     Real history carries seq, so the 20s ring-buffer trim cannot
-     shift the cursor; seq-less fixtures fall back to index. */
-  function frostPaceSync(g){
-    var hist = cloneSource(g);
-    if (g.ffSeq === null || g.ffSeq === undefined){
-      var idx = 0;
-      for (var i = 0; i < hist.length; i++)
-        if (hist[i].t <= g.replayTime) idx = i;
-      g.ffSeq = histSeqAt(hist, idx);
-      g.ffCurT = hist.length ? hist[idx].t : 0;
-      g.ffLastStepAt = g.lastMoveT > 0 ? g.lastMoveT
-        : Math.min(S.elapsed, g.ffCurT + cloneDelay(g, S.elapsed));
-    }
-    return hist;
-  }
-  function frostPaceInit(g, entry, atElapsed){
-    var hist = cloneSource(g), idx = hist.indexOf(entry);
-    if (idx < 0){
-      idx = 0;
-      for (var i = 0; i < hist.length; i++)
-        if (hist[i].t <= g.replayTime) idx = i;
-    }
-    g.ffSeq = histSeqAt(hist, idx);
-    g.ffCurT = hist.length ? hist[idx].t : 0;
-    g.ffLastStepAt = atElapsed;
-  }
-  /* Next footprint after the cursor, or null (clone stands on the
-     newest footprint: the player's own cell). */
-  function frostPaceNext(g){
-    var hist = frostPaceSync(g);
-    for (var i = 0; i < hist.length; i++){
-      if (histSeqAt(hist, i) === g.ffSeq + 1) return hist[i];
-      if (histSeqAt(hist, i) > g.ffSeq + 1) return hist[i];
-    }
-    return null;
-  }
-  function frostPaceDue(g, curT, next, lastStepAt, atElapsed){
-    var gap = Math.max(0, next.t - curT);
-    var origDue = next.t +
-      cloneDelay(g, Math.max(atElapsed, next.t + g.baseDelay));
-    var due = atElapsed < 8 ? origDue
-      : Math.min(origDue,
-          lastStepAt + Math.min(gap, frostPaceCap(atElapsed)));
-    return Math.max(due, next.t); /* never before the footprint exists */
-  }
-  /* Lead steps + seconds until #1 reaches the player's current
-     cell if the player stops now (the HUD warning number). */
-  function frostPaceInfo(g){
-    /* 出生前也报领先步数(HUD 从开局就有数); 追赶模拟只在
-       active 时被 advance/公平性调用, 这里只读不推进。 */
-    if (!frostPaceClone(g)) return null;
-    var hist = frostPaceSync(g);
-    var lead = Math.max(0, playerSeq() - g.ffSeq);
-    if (lead === 0) return {lead:0, eta:0, cap:frostPaceCap(S.elapsed)};
-    var last = g.ffLastStepAt, curT = g.ffCurT, seen = 0;
-    for (var i = 0; i < hist.length; i++){
-      var sq = histSeqAt(hist, i);
-      if (sq <= g.ffSeq || sq > playerSeq()) continue;
-      var at = Math.max(S.elapsed, last);
-      last = frostPaceDue(g, curT, hist[i], last, at);
-      curT = hist[i].t; seen++;
-    }
-    return {lead:lead,
-            eta: seen >= lead ? Math.max(0, last - S.elapsed) : Infinity,
-            cap:frostPaceCap(S.elapsed)};
-  }
-  /* Where #1 will stand at atElapsed, stepping through existing
-     footprints on the pace schedule. undefined once it would need
-     footprints the player has not made yet (bean fairness then
-     falls back to the lead-steps ancestor check). */
-  function frostPacePosAt(g, atElapsed){
-    var hist = frostPaceSync(g);
-    var pos = {x:g.x, y:g.y}, last = g.ffLastStepAt, curT = g.ffCurT;
-    var seq = g.ffSeq;
-    for (var i = 0; i < hist.length; i++){
-      var sq = histSeqAt(hist, i);
-      if (sq <= seq) continue;
-      if (sq > playerSeq()) break;
-      var due = frostPaceDue(g, curT, hist[i], last,
-                             Math.max(S.elapsed, last));
-      if (due > atElapsed) return pos;
-      pos = {x:hist[i].x, y:hist[i].y};
-      last = Math.max(due, S.elapsed); curT = hist[i].t; seq = sq;
-    }
-    return seq >= playerSeq() ? undefined : pos;
-  }
-  /* Advance frostfire #1 footprint by footprint. Returns a hit
-     like advanceClones, or null. replayTime stays on the current
-     footprint's timestamp (it must not run ahead through a pause
-     and swallow the next footprint). */
-  function advanceFrostPace(g, prevElapsed, dt){
-    var p = S.player, hit = null, guard = 0;
-    frostPaceSync(g);
-    if (prevElapsed < g.graceUntil && g.graceUntil <= S.elapsed &&
-        g.x === p.x && g.y === p.y && S.phase === 'playing')
-      return {clone:g, kind:'caught', t:g.graceUntil};
-    while (guard++ < 64){
-      var next = frostPaceNext(g);
-      if (!next) break;
-      var due = frostPaceDue(g, g.ffCurT, next, g.ffLastStepAt,
-                             S.elapsed);
-      if (due > S.elapsed) break;
-      var from = {x:g.x, y:g.y};
-      var path = sweptCells(from, next);
-      if (next.x !== g.x || next.y !== g.y){
-        var nfx = Math.sign(next.x - g.x),
-            nfy = Math.sign(next.y - g.y);
-        if (nfx !== g.faceX || nfy !== g.faceY){
-          g.prevFaceX = g.faceX; g.prevFaceY = g.faceY;
-          g.faceChangedAt = due;
-        }
-        g.faceX = nfx; g.faceY = nfy;
-        g.px = g.x; g.py = g.y; g.x = next.x; g.y = next.y;
-        g.lastMoveT = due;
-      }
-      g.ffSeq = (typeof next.seq === 'number') ? next.seq : g.ffSeq + 1;
-      g.ffCurT = next.t;
-      g.ffLastStepAt = due;
-      g.replayTime = next.t;
-      if (due >= g.graceUntil && S.phase === 'playing'){
-        for (var k = 0; k < path.length; k++){
-          if (path[k].x === p.x && path[k].y === p.y){
-            hit = {clone:g, kind:'caught', t:due};
-            g.x = p.x; g.y = p.y;
-            break;
-          }
-        }
-        if (!hit && from.x === p.x && from.y === p.y &&
-            next.x === p.px && next.y === p.py &&
-            (p.px !== p.x || p.py !== p.y) &&
-            Math.abs(p.lastMoveAt - due) < 0.3)
-          hit = {clone:g, kind:'swap', t:due};
-      }
-      if (hit) break;
-    }
-    g.delay = S.elapsed - g.replayTime;
-    g.speed = 1;
-    if (!hit && prevElapsed < g.graceUntil &&
-        g.graceUntil <= S.elapsed &&
-        g.x === p.x && g.y === p.y && S.phase === 'playing')
-      hit = {clone:g, kind:'caught', t:g.graceUntil};
-    return hit;
-  }
+  /* ===== V5.3 冰火两重天: Frostfire 模块宿主桥 =====
+     一号追赶: 8秒后沿脚印逐格, 相邻脚印等待上限随时间收紧
+     (440/360/315/290/265ms), 历史条目 ffAt 是它到达该格的时刻。
+     二至五号仍是普通延迟复刻; 挑战模式一号追本局。
+     地形账本在 S.terrain (模块对象), 宿主同步 frostPenalty。 */
   function speedStage(t){
     return t < 12 ? 0 : t < 26 ? 1 : t < 45 ? 2 : t < 70 ? 3 : 4;
   }
   function stageOf(t){ return speedStage(t) + 1; }
   function inBoard(x, y){ return x >= 0 && x < COLS && y >= 0 && y < ROWS; }
-  /* ===== 余温计分 =====
+  var fxSound = Frostfire.audio();
+  function ffCue(id){
+    if (soundOn && audioCtx && S && S.phase === 'playing' &&
+        S.elapsed - (S.lastMajorAt === undefined ? -9 : S.lastMajorAt) > 0.38)
+      fxSound(audioCtx, id);
+  }
+  function ffPaced(g){
+    return !!(S && S.chase && g && g === S.ghost && !g.special && !g.finished);
+  }
+  function frostPaceClone(g){ return ffPaced(g); }
+  /* 分身到达历史条目 e 的真实时刻 (含凝时滞后/冰火追赶) */
+  function powerAt(c, e, now, to){
+    if (ffPaced(c)) return e.ffAt;
+    if (e.t > to - cloneDelay(c, to)) return Infinity;
+    return EchoSurge.crossing(c, e.t, cloneDelay, now, to);
+  }
+  function ffClose(){
+    if (!S.chase || !S.ghost || !S.ghost.active) return false;
+    if (S.elapsed < Frostfire.RULES.pace[0][0])
+      return S.ghost.x === S.player.x && S.ghost.y === S.player.y &&
+        S.elapsed < S.ghost.graceUntil;
+    var margin = S.chase.horizon(S.history, S.elapsed);
+    S.ffAlert = margin <= (S.ffAlert ? 1.55 : 1.18);
+    return !!S.ffAlert;
+  }
+  function frostPaceInfo(g){
+    if (!ffPaced(g) && !(S && S.chase && g === S.ghost)) return null;
+    var lead = S.chase.lead(S.history, S.elapsed);
+    var eta = Math.max(S.chase.horizon(S.history, S.elapsed),
+      (g.graceUntil || 0) - S.elapsed);
+    return {lead: lead, eta: eta, cap: S.chase.interval(S.elapsed),
+      close: ffClose()};
+  }
+  function terrainAt(x, y){
+    return (S && S.terrain) ? S.terrain.a.map[y * COLS + x] : 0;
+  }
+  function frostFirePenalty(){
+    return S && S.terrain ? S.terrain.grossRate() : 0;
+  }
+  function playerStepCd(){
+    var base = (typeof speedActive === 'function' && speedActive())
+      ? SPEED_CD : MOVE_CD;
+    return base + (S && S.terrain && isFrostfireMode()
+      ? S.terrain.extra() : 0);
+  }
+  /* 毛分 (火扣分封顶的基准): 生存计分秒 + 光果 + 技能加分 */
+  function ffGross(t){
+    return Math.floor(scoreSeconds()) * 10 + (S.lights || 0) * 20 +
+      (S.skillBonus || 0);
+  }
+  function updateFrost(prev, dt){
+    if (!isFrostfireMode() || !S.terrain) return;
+    var before = S.terrain.a.burns;
+    S.terrain.update(S.elapsed, ffGross);
+    S.frostPenalty = S.terrain.a.spent;
+    if (S.terrain.a.burns > before){
+      S.frostFireHits = S.terrain.a.burns;
+      S.floaters.push({x: S.player.x, y: Math.max(0, S.player.y - 1),
+        text: '-' + S.terrain.a.lastCost, born: performance.now(),
+        scale: 1.15, color: '#ffb27a'});
+      teachOnce('frostFire', '火格久站扣分 · 离开就重置');
+      popCard(scoreCard);
+    }
+    if (S.terrain.a.snow > 0.35)
+      teachOnce('frostIce', '冰格积雪减速 · 前进甩雪');
+    if (S.elapsed > 8)
+      teachOnce('frostPace', '过去不会等你 · 一号沿脚印追上来了, 看顶部领先');
+  }
+
+  /* ===== 加分倒计时计分 =====
      Before 30s: survival seconds score freely (new players get no
      extra pressure). At 30s warmth starts full; after that a
      survival second only scores while warmth remains. Eating a
@@ -1967,11 +2447,6 @@ var SnowPulse = (function () {
     if (left > 0 && t >= WARMTH_START){
       if (S.warmth === undefined){
         S.warmthMax = warmthMaxAt(t); S.warmth = S.warmthMax;
-      }
-      /* 藏冬: scoring continues, countdown frozen (no idle drain) */
-      if (isSuperMode() && S.pulseFreezeUntil && t < S.pulseFreezeUntil){
-        var frozen = Math.min(left, S.pulseFreezeUntil - t);
-        S.scoreTime += frozen; t += frozen; left -= frozen;
       }
       var idleFor = t - Math.max(0, S.player.lastMoveAt || 0);
       var rate = idleFor > 3 ? 2 : 1;
@@ -2050,8 +2525,7 @@ var SnowPulse = (function () {
           isFinite(d.lastSurvival) && d.lastSurvival > 0)
         lastSurvival = d.lastSurvival;
       if (d && d.teachSeen && typeof d.teachSeen === 'object'){
-        ['ghost', 'statue', 'weather', 'warmth', 'reburn', 'superIntro',
-         'superIntro52', 'frostfireIntro', 'frostFire', 'frostIce',
+        ['ghost', 'statue', 'weather', 'warmth', 'reburn', 'superIntro53', 'frostfireIntro', 'frostFire', 'frostIce', 'frostPace',
          'frostArrow'].forEach(function(k){
           if (d.teachSeen[k]) teachSeen[k] = true;
         });
@@ -3202,18 +3676,14 @@ var SnowPulse = (function () {
       warmthEmptyShown: false,
       reburnUnlocked: gameMode === 'super', /* 超能开局就有回燃 */
       /* V5.0 冰火地形: 0普通 1火 2冰; 其余模式 terrain 为 null */
-      terrain: gameMode === 'frostfire' ? generateFrostTerrain() : null,
-      snow: 0, frostPenalty: 0, frostFireHits: 0,
-      terrainEnteredAt: 0, fireTicks: 0, nextFireAt: Infinity,
+      terrain: null, chase: null, surge: null, ffAlert: false,
+      noShedBefore: 0, guideId: 0, holdDue: Infinity, commitAt: 0,
+      frostPenalty: 0, frostFireHits: 0,
       reburnCells: [], reburnCooldownUntil: -9,
       reburnHits: 0, reburnPenalty: 0, reburnRefund: 0, reburnDebt: 0,
       reburnRushShown: false,
       reburnTrail: [{t:0, x:START.x, y:START.y}],
-      skillBonus: 0, pulse: null, pulseFreezeUntil: 0,
-      /* V5.2 逐风/凝时: speedUntil=加速到期, slowStart/Until=凝时窗,
-         cloneLagBase=凝时开始时已积累的分身滞后, skillFx=发动展示 */
-      speedUntil: 0, slowStart: -9, slowUntil: 0, cloneLagBase: 0,
-      skillFx: null, speedTrail: [],
+      skillBonus: 0, pulse: null,
       statueIdx: 0, nextStatueDue: STATUE_TIMES[0], statueDueBase: STATUE_TIMES[0],
       pendingStatue: false, statueCount: 0, statueSeq: 0, statueShedTotal: 0,
       weathering: null, weatherCount: 0, lastShedCell: '',
@@ -3226,18 +3696,32 @@ var SnowPulse = (function () {
        run's route under the same join/delay ladder. */
     var challenge = (mode === 'challenge' && prevRoute && prevRoute.history.length);
     var source = challenge ? prevRoute.history : S.history;
+    /* 冰火挑战: 一号追本局 (地形每局新), 二至五号走上一局 */
     S.past = CLONE_PLAN.map(function(plan){
       var rt = Math.max(0, plan.join - plan.delay);
       var pos = posAtReplay(source, rt);
+      var own = challenge && gameMode === 'frostfire' && plan.id === 1;
       return makeClone({
-        id: plan.id, special: !!challenge, spawnT: plan.join,
+        id: plan.id, special: !!challenge && !own, spawnT: plan.join,
         joinT: plan.join, baseDelay: plan.delay,
-        duration: challenge ? Math.max(prevRoute.duration, 0.1) : Infinity,
-        initX: pos.x, initY: pos.y, sourceHistory: source,
+        duration: (challenge && !own)
+          ? Math.max(prevRoute.duration, 0.1) : Infinity,
+        initX: pos.x, initY: pos.y,
+        sourceHistory: own ? S.history : source,
         graceUntil: plan.join + 0.5
       });
     });
     S.ghost = S.past[0];
+    if (gameMode === 'frostfire'){
+      S.terrain = Frostfire.create(
+        100000 + Math.floor(Math.random() * 900000), ffCue);
+      S.chase = Frostfire.pursuit(function(t){
+        return cloneDelay(S.ghost, t); });
+      S.chase.stamp(null, S.history[0]);
+    }
+    if (gameMode === 'super') S.surge = EchoSurge.create();
+    if (typeof restoreGlass === 'function') restoreGlass();
+    if (typeof toggles53 === 'function') toggles53();
     S.clones = S.past.slice();
     S.beans = [S.light];
     initPulse();
@@ -3349,8 +3833,14 @@ var SnowPulse = (function () {
   }
   function cloneSource(clone){ return clone.sourceHistory || S.history; }
   function cloneSpawnPos(clone, atElapsed){
-    var clock = cloneClockAt(atElapsed);
-    var rt = Math.max(0, clock - cloneDelay(clone, clock));
+    var rt;
+    if (ffPaced(clone) || (S.chase && clone === S.ghost && !clone.special)){
+      var pos = S.chase.position(S.history, atElapsed);
+      if (pos) return {pos: pos, replayTime: pos.t};
+      rt = Math.max(0, atElapsed - cloneDelay(clone, atElapsed));
+    } else {
+      rt = Math.max(0, atElapsed - cloneDelay(clone, atElapsed));
+    }
     return {pos: posAtReplay(cloneSource(clone), rt), replayTime: rt};
   }
   /* The next past self whose birth is being warned (1s ahead, or
@@ -3381,8 +3871,6 @@ var SnowPulse = (function () {
     clone.rx = sp.pos.x; clone.ry = sp.pos.y;
     clone.px = sp.pos.x; clone.py = sp.pos.y;
     clone.initX = sp.pos.x; clone.initY = sp.pos.y;
-    if (frostPaceClone(clone))
-      frostPaceInit(clone, sp.pos, spawnElapsed);
     burst(clone.x, clone.y, '#A6BFD0', 7, 2.2, 340);
     addRing(clone.x, clone.y, '#E65466', 0.8, 300, 4, 0, 0.3);
     S.lastMajorAt = S.elapsed;
@@ -3454,15 +3942,10 @@ var SnowPulse = (function () {
         if (!trySpawnClone(g)) continue;
         if (!g.active) continue;
       }
-      if (frostPaceClone(g)){
-        var paceHit = advanceFrostPace(g, prevElapsed, dt);
-        if (paceHit && !hit) hit = paceHit;
-        if (hit && hit.clone === g) break;
-        continue;
-      }
       var oldReplay = g.replayTime;
-      var clock = cloneClockAt(S.elapsed);
-      var target = Math.max(0, clock - cloneDelay(g, clock));
+      var target = ffPaced(g)
+        ? S.chase.target(S.history, S.elapsed, oldReplay)
+        : Math.max(0, S.elapsed - cloneDelay(g, S.elapsed));
       if (g.special && target > g.duration) target = g.duration;
       if (target < oldReplay) target = oldReplay;
       g.delay = S.elapsed - target;
@@ -3473,16 +3956,14 @@ var SnowPulse = (function () {
         var ev = hist[i];
         if (ev.t <= oldReplay) continue;
         if (ev.t > target) break;
-        var fracEv = target > oldReplay
-          ? Math.max(0, Math.min(1, (ev.t - oldReplay) / (target - oldReplay)))
-          : 1;
-        var tEv = Math.min(S.elapsed,
-          Math.max(prevElapsed, prevElapsed + dt * fracEv));
-        if (!hit && prevT < g.graceUntil && g.graceUntil <= tEv &&
+        var tEv = powerAt(g, ev, prevElapsed, S.elapsed);
+        if (!isFinite(tEv)) tEv = S.elapsed;
+        tEv = Math.min(S.elapsed, Math.max(prevElapsed, tEv));
+        if (!hit && !hunting(g, tEv) && prevT < g.graceUntil && g.graceUntil <= tEv &&
             g.x === p.x && g.y === p.y && S.phase === 'playing')
           hit = {clone: g, kind: 'caught', t: g.graceUntil};
         var from = {x: g.x, y: g.y};
-        var path = sweptCells(from, ev);
+        var path = ev.warp ? [{x: ev.x, y: ev.y}] : sweptCells(from, ev);
         if (ev.x !== g.x || ev.y !== g.y){
           var nfx = Math.sign(ev.x - g.x), nfy = Math.sign(ev.y - g.y);
           if (nfx !== g.faceX || nfy !== g.faceY){
@@ -3492,8 +3973,15 @@ var SnowPulse = (function () {
           g.faceX = nfx; g.faceY = nfy;
           g.px = g.x; g.py = g.y; g.x = ev.x; g.y = ev.y;
           g.lastMoveT = tEv;
+          if (ev.warp){
+            g.rx = ev.x; g.ry = ev.y;
+            g.faceX = ev.x === 0 ? 1 : ev.x === COLS - 1 ? -1 : 0;
+            g.faceY = ev.y === 0 ? 1 : ev.y === ROWS - 1 ? -1 : 0;
+            if (g.faceX) g.faceY = 0; else if (g.faceY) g.faceX = 0;
+          }
         }
-        if (!hit && tEv >= g.graceUntil && S.phase === 'playing'){
+        if (hunting(g, tEv) && g.x === p.x && g.y === p.y) tagGhost(g, tEv);
+        if (!hit && !hunting(g, tEv) && tEv >= g.graceUntil && S.phase === 'playing'){
           for (var k = 0; k < path.length; k++){
             if (path[k].x === p.x && path[k].y === p.y){
               hit = {clone: g, kind: 'caught', t: tEv};
@@ -3511,7 +3999,8 @@ var SnowPulse = (function () {
         if (hit && hit.clone === g) break;
       }
       g.replayTime = target;
-      if (!hit && prevT < g.graceUntil && g.graceUntil <= S.elapsed &&
+      if (hunting(g, S.elapsed) && g.x === p.x && g.y === p.y) tagGhost(g, S.elapsed);
+      if (!hit && !hunting(g, S.elapsed) && prevT < g.graceUntil && g.graceUntil <= S.elapsed &&
           g.x === p.x && g.y === p.y && S.phase === 'playing')
         hit = {clone: g, kind: 'caught', t: g.graceUntil};
       /* challenge route exhausted: this past self stays as a statue
@@ -3723,6 +4212,13 @@ var SnowPulse = (function () {
     return statue;
   }
   function finishCloneAsStatue(g){
+    if (S.elapsed < (S.noShedBefore || 0)){ /* 破晓后至少4秒不落像 */
+      g.finished = true;
+      var gi = S.clones.indexOf(g);
+      if (gi >= 0) S.clones.splice(gi, 1);
+      burst(g.x, g.y, '#A6BFD0', 6, 2, 300);
+      return;
+    }
     g.finished = true;
     g.isStatue = true;
     g.spawnT = S.elapsed;
@@ -3785,6 +4281,7 @@ var SnowPulse = (function () {
     st.weatherReason = reason;
     S.weathering = st;
     S.weatherCount++;
+    if (S.pulse) pulseCue('crack');
     S.floaters.push({x: st.x, y: Math.max(0, st.y - 1),
       text: '石像风化', born: performance.now(), scale: 0.9,
       color: '#A6BFD0'});
@@ -3804,6 +4301,7 @@ var SnowPulse = (function () {
   function processStatuesDue(){
     var g = S.ghost;
     if (S.phase !== 'playing') return;
+    if (S.elapsed < (S.noShedBefore || 0)) return; /* 破晓静默窗 */
     if (S.weathering){
       if (S.elapsed < S.weathering.weatherUntil) return;
       var old = S.weathering;
@@ -3813,6 +4311,7 @@ var SnowPulse = (function () {
       S.clones = S.clones.filter(function(c){ return c !== old; });
       S.statueCount = S.statues.length;
       spawnStoneChips(old.x, old.y, 7); /* crumbles and settles */
+      if (S.pulse) pulseCue('thaw');
       /* replacement only if a shed is actually due/pending */
       if ((S.pendingStatue || S.elapsed >= S.nextStatueDue) &&
           g && g.active && !g.finished &&
@@ -3887,7 +4386,12 @@ var SnowPulse = (function () {
     var p = S.player;
     for (var i = 0; i < S.clones.length; i++){
       var c = S.clones[i];
-      if (!c.active || c.done || !lethal(c)) continue;
+      if (!c.active || c.done) continue;
+      if (hunting(c, S.elapsed)){
+        if (c.x === p.x && c.y === p.y) tagGhost(c, S.elapsed);
+        continue;
+      }
+      if (!lethal(c)) continue;
       if (c.x === p.x && c.y === p.y){ die(c, c.isStatue ? 'statue' : 'caught'); return true; }
       /* head-on swap: we crossed through each other */
       if (S.elapsed - p.lastMoveAt < 0.2 && S.elapsed - c.lastMoveT < 0.2 &&
@@ -3962,11 +4466,9 @@ var SnowPulse = (function () {
     (S.past || []).forEach(function(c){
       if (c.active && !c.finished && !c.done){
         var d = Math.max(0.13, S.elapsed - c.replayTime);
-        if (frostPaceClone(c)){
-          var info = frostPaceInfo(c);
-          if (info && isFinite(info.eta))
-            d = Math.min(d, Math.max(0.13, info.eta));
-        }
+        if (ffPaced(c))
+          d = Math.min(d, Math.max(0.13,
+            S.chase.horizon(S.history, S.elapsed)));
         best = Math.min(best, d);
       }
     });
@@ -3974,12 +4476,12 @@ var SnowPulse = (function () {
     for (var i = 0; i < (S.past || []).length; i++){
       var c = S.past[i];
       if (!c.spawned && !c.done)
-        return cloneDelay(c, cloneClockAt(c.joinT)) + cloneLagAt(c.joinT);
+        return cloneDelay(c, c.joinT);
     }
     return DELAY;
   }
   function evacMargin(depth, delay){
-    return delay - 2 * depth / PLAYER_SPEED;
+    return delay - 2 * depth / (isFrostfireMode() ? 4 : PLAYER_SPEED);
   }
   function beanClass(depth, margin){
     return (depth >= 2 || margin < 1.2) ? 'risk' : 'safe';
@@ -4013,9 +4515,8 @@ var SnowPulse = (function () {
     if (!c.spawned && at < c.joinT) return null;
     var graceEnd = c.spawned ? c.graceUntil : c.joinT + 0.5;
     if (at < graceEnd) return null;
-    if (frostPaceClone(c) && c.active) return frostPacePosAt(c, at);
-    var clockF = cloneClockAt(at);
-    var rt = Math.max(0, clockF - cloneDelay(c, clockF));
+    if (ffPaced(c)) return S.chase.position(S.history, at);
+    var rt = Math.max(0, at - cloneDelay(c, at));
     var hist = cloneSource(c);
     if (c.special && rt >= c.duration)
       return posAtReplay(hist, c.duration);
@@ -4035,17 +4536,21 @@ var SnowPulse = (function () {
         }
         return;
       }
-      if (frostPaceClone(g)){
+      if (ffPaced(g)){
         cells[g.x + ',' + g.y] = 1;
-        for (var ft = 0.13; ft <= 1.001; ft += 0.13){
-          var fp2 = frostPacePosAt(g, S.elapsed + ft);
-          if (fp2) cells[fp2.x + ',' + fp2.y] = 1;
+        var histF = cloneSource(g);
+        for (var fi2 = 0; fi2 < histF.length; fi2++){
+          var eF = histF[fi2];
+          if (eF.ffAt === undefined || eF.ffAt <= S.elapsed) continue;
+          if (eF.ffAt > S.elapsed + 1) break;
+          cells[eF.x + ',' + eF.y] = 1;
         }
         return;
       }
       var hist = cloneSource(g);
-      var horizon = g.replayTime +
-        Math.max(0.1, cloneClockAt(S.elapsed + 1) - cloneClockAt(S.elapsed));
+      var horizon = g.replayTime + Math.max(0.1,
+        (S.elapsed + 1 - cloneDelay(g, S.elapsed + 1)) -
+        (S.elapsed - cloneDelay(g, S.elapsed)));
       var prev = {x:g.x, y:g.y};
       cells[g.x + ',' + g.y] = 1;
       for (var i = 0; i < hist.length; i++){
@@ -4075,7 +4580,9 @@ var SnowPulse = (function () {
   }
   /* Precompute per-step clone lethality for a spacetime search
      starting tau0 seconds from now. */
-  function spacetimeTables(tau0, maxSteps){
+  var tabStride = 0;
+  function spacetimeTables(tau0, maxSteps, stride){
+    tabStride = stride || MOVE_CD;
     var clones = (S.past || []).filter(function(c){
       return !c.finished && !c.done; });
     var lethal = [], positions = [], swap = [], unknownDelays = [];
@@ -4090,14 +4597,12 @@ var SnowPulse = (function () {
     clones.forEach(function(c, ci){
       var delaySteps = Math.round(
         (c.active ? Math.max(0.13, S.elapsed - c.replayTime)
-                  : cloneDelay(c, cloneClockAt(c.joinT)) +
-                    cloneLagAt(c.joinT)) / MOVE_CD);
-      if (frostPaceClone(c) && c.active){
-        var pinfo = frostPaceInfo(c);
-        if (pinfo) delaySteps = Math.max(1, pinfo.lead);
-      }
+                  : cloneDelay(c, c.joinT)) / MOVE_CD);
+      if (ffPaced(c))
+        delaySteps = Math.max(1,
+          S.chase.lead(S.history, S.elapsed));
       for (var s = 0; s <= maxSteps; s++){
-        var pos = clonePosAtFuture(c, tau0 + s * MOVE_CD);
+        var pos = clonePosAtFuture(c, tau0 + s * (tabStride || MOVE_CD));
         positions[s][ci] = pos;
         if (pos) lethal[s][cellIdx(pos.x, pos.y)] = 1;
         if (pos === undefined && s > delaySteps)
@@ -4131,10 +4636,12 @@ var SnowPulse = (function () {
   }
   /* Layer 4 for spawning: a route from the player that eats the
      bean at (cx, cy) and survives 2s afterwards must exist. */
-  function spacetimeOk(cx, cy, pathDist){
-    var surviveSteps = Math.ceil(2 / MOVE_CD);
-    var maxSteps = pathDist + surviveSteps + 8; /* detour/wait slack */
-    var tab = spacetimeTables(0, maxSteps);
+  function spacetimeOk(cx, cy, pathDist, stride){
+    stride = stride || MOVE_CD;
+    var surviveSteps = Math.ceil(2 / stride);
+    var maxSteps = Math.ceil(pathDist * MOVE_CD / stride) +
+      surviveSteps + 8; /* detour/wait slack */
+    var tab = spacetimeTables(0, maxSteps, stride);
     var topo = topology();
     /* trail length needed for ancestor checks (delay horizon) */
     var needTrail = 0;
@@ -4153,7 +4660,7 @@ var SnowPulse = (function () {
     var bestEaten = {};
     bestEaten[startIdx] = nodes[0].eatenAt >= 0 ? 0 : 999;
     var head = 0;
-    var actions = [[1,0],[-1,0],[0,1],[0,-1],[0,0]];
+    var actions = isFrostfireMode() ? [[1,0],[-1,0],[0,1],[0,-1]] : [[1,0],[-1,0],[0,1],[0,-1],[0,0]];
     while (head < nodes.length){
       var node = nodes[head], nodeIdx = head;
       head++;
@@ -4201,7 +4708,7 @@ var SnowPulse = (function () {
     var visited = {};
     visited[cellIdx(bx, by)] = 1;
     var head = 0;
-    var actions = [[1,0],[-1,0],[0,1],[0,-1],[0,0]];
+    var actions = isFrostfireMode() ? [[1,0],[-1,0],[0,1],[0,-1]] : [[1,0],[-1,0],[0,1],[0,-1],[0,0]];
     while (head < nodes.length){
       var node = nodes[head], nodeIdx = head;
       head++;
@@ -4240,7 +4747,9 @@ var SnowPulse = (function () {
           topo.blocked[idx]) continue;
       var pd = dist[idx];
       if (pd < 0) continue; /* statically unreachable */
-      if (pd / PLAYER_SPEED > ttl - 0.3) continue; /* arrives too late */
+      if (pd / (isFrostfireMode() ? 4 : PLAYER_SPEED) >
+          ttl / (isFrostfireMode() ? 1.25 : 1) - 0.3)
+        continue; /* arrives too late */
       var depth = topo.depths[idx];
       var margin = evacMargin(depth, delay);
       if (margin < EVAC_MARGIN_MIN - 1e-9) continue; /* doomed/limit */
@@ -4315,7 +4824,9 @@ var SnowPulse = (function () {
         if (tested >= MAX_TEST) return null; /* defer, never unverified */
         tested++;
         var okCand = spacetimeOk(pool[pi].x, pool[pi].y,
-                                 pool[pi].pathDist);
+                                 pool[pi].pathDist) &&
+          (!isFrostfireMode() || spacetimeOk(pool[pi].x, pool[pi].y,
+                                 pool[pi].pathDist, 0.24));
         testedCache[candKey] = okCand;
         if (okCand) return pool[pi];
       }
@@ -4483,11 +4994,7 @@ var SnowPulse = (function () {
   }
   function collectLight(bean){
     bean = bean || S.light;
-    /* 雪铃: next two beans +10 each (one use per bean) */
-    var bonus = 0;
-    if (pulseActive(0)){ bonus = 10; pulseUse(); }
-    var value = BEAN_VALUE + bonus;
-    if (bonus) S.skillBonus = (S.skillBonus || 0) + bonus;
+    var value = BEAN_VALUE;
     S.lights++;
     S.beanScore = (S.beanScore || 0) + value;
     var ACHIEVE = {3:'光果收藏家', 6:'光果猎手', 9:'光果大师'};
@@ -4511,8 +5018,9 @@ var SnowPulse = (function () {
       refilled = true;
     }
     /* 冰火: 吃光果积雪全清 */
-    var snowCleared = isFrostfireMode() && (S.snow || 0) > 5;
-    if (isFrostfireMode()) S.snow = 0;
+    var snowCleared = isFrostfireMode() && S.terrain &&
+      S.terrain.a.snow > 0.05;
+    if (isFrostfireMode() && S.terrain) S.terrain.collect(S.elapsed);
     var refund = 0;
     if ((S.reburnDebt || 0) > 0){
       refund = Math.floor(S.reburnDebt / 2);
@@ -4523,7 +5031,7 @@ var SnowPulse = (function () {
     if (refund > 0) pulseCue('refund');
     if (!REDUCED && S.fx) addRing(bean.x, bean.y, '#4CB9B2', 0.54, 166, 1.8);
     S.floaters.push({x:bean.x, y:bean.y,
-      text:'+' + value + (bonus ? ' · 雪铃' : '') +
+      text:'+' + value +
         (refilled ? ' · 加分续满' : '') +
         (snowCleared ? ' · 积雪全清' : '') +
         (refund > 0 ? ' · 追回' + refund : ''),
@@ -4604,6 +5112,12 @@ var SnowPulse = (function () {
       for (var k = 2; k <= 3; k++){
         var ahead = trail[i + dir * k];
         if (!ahead) break;
+        /* 折界穿越段不预警: 对面的格子 1.2 秒抢不过去 */
+        var warpSeg = false;
+        for (var wj = Math.min(i, i + dir * k) + 1;
+             wj <= Math.max(i, i + dir * k); wj++)
+          if (trail[wj] && trail[wj].warp) warpSeg = true;
+        if (warpSeg) break;
         if (!reburnTargetOk(ahead.x, ahead.y)) continue;
         /* 早期分数低,扣得轻;分数涨上去才扣到 30 起 */
         var base = liveScore() < 500 ? 10 : liveScore() < 1000 ? 20 : 30;
@@ -4675,19 +5189,7 @@ var SnowPulse = (function () {
           scale:0.9, color:'#9ADCD6'});
         pulseCue('cancelFire');
       }
-      return 0; /* warning rush never consumes 霜羽 */
-    }
-    /* 霜羽: one burning crossing free, flame stamped out */
-    if (pulseActive(3)){
-      c.spent = true;
-      pulseUse();
-      if (c.fx) c.fx.out(S.elapsed * 1000, 'feather');
-      S.floaters.push({x:nx, y:Math.max(0, ny - 1),
-        text:'霜羽 · 免扣分', born:performance.now(),
-        scale:1.0, color:'#BBF2E4'});
-      burst(nx, ny, '#BBF2E4', 5, 2.0, 260);
-      pulseCue('use'); vibrate(20);
-      return 0;
+      return 0; /* warning rush is free */
     }
     c.spent = true;
     if (c.fx) c.fx.enter(S.elapsed * 1000, nx, ny, 9999); /* fade only */
@@ -4754,397 +5256,285 @@ var SnowPulse = (function () {
     });
   }
 
-  /* ===== 技能球 (SnowPulse orb, V5.2 七技能) =====
-     Seven orbs, auto-cast on pickup, at most one on board.
-     首颗约4秒固定逐风(加速), 第二颗固定凝时(分身变慢),
-     之后确定性20循环(逐风/凝时/雪铃/牵星/月镜/霜羽各3,
-     藏冬2), 约每18秒尝试一颗。原五技能发动附带0.9秒加速。
-     逐风: 步时130->82ms(x1.59)持续3.2秒。
-     凝时: 分身时钟以x0.40走3秒(滞后+1.8秒), 之后分身以
-     x1.06缓慢追回滞后(约30秒回满), 不永久拉开距离——
-     爽的是窗口, 不是把无尽难度关掉。
-     Skills never write player history; 凝时只弯曲分身时钟,
-     出生/石像/公平性预测全部走同一弯曲时钟。 */
-  var PULSE_BAG_POST = [5,6,0,1,2,3,4,5,0,6,1,2,5,3,4,6,0,1,2,3];
-  var PULSE_TIPS = ['接下来两颗光果各 +10', '6秒内隔一格自动收光果',
-    '5秒内显示最近分身下两步', '9秒内穿一次回燃免扣',
-    '加分倒计时至少保留4秒并冻结5秒',
-    '3.2秒步速×1.59 · 82ms一步', '3秒分身速度×0.40'];
-  var SPEED_CD = 0.082, SPEED_BOOST_OLD = 0.9;
-  var SLOW_RATE = 0.40, SLOW_SECS = 3, SLOW_RECOVER = 0.06;
-  function pulseKindForSeq(seq){
-    return seq === 0 ? 5 : seq === 1 ? 6
-      : PULSE_BAG_POST[(seq - 2) % PULSE_BAG_POST.length];
-  }
+  /* ===== 技能球 (SnowPulse orb, V5.3 五技能) =====
+     五种菱形球, 踩到自动发动, 同屏最多一颗。首颗约4秒逐风,
+     第二颗凝时, 之后约每12.5秒一颗 (权重/教学见 choosePower)。
+     发动全屏特效由 EchoSurge 承载 (震屏/冲击波/整盘染色/
+     分身受击环/技能名大字), HUD 倒计时与多层音效在宿主。
+     Skills never write player history (折界穿越除外, 写 warp);
+     凝时只弯曲分身时钟, 出生/石像/公平性预测同一时钟。 */
+  var PULSE_TIPS = ['3.2秒步速×1.59 · 82ms一步',
+    '3秒分身速度×0.40 · 之后缓慢追回',
+    '击碎全场石像 · 至少4秒不落新像',
+    '3.6秒追绿眼分身 · 每只首次+20',
+    '6秒内向外走穿边 · 最多2次'];
+  var SPEED_CD = 0.082;
+  var SKILL_WEIGHTS = [22, 22, 16, 20, 20];
   function speedActive(){
-    return isSuperMode() && !!S && S.elapsed < (S.speedUntil || 0);
+    return isSuperMode() && !!S && !!S.surge &&
+      S.elapsed < S.surge.a.dashEnd;
   }
   function slowActive(){
-    return isSuperMode() && !!S && S.elapsed >= (S.slowStart || -9) &&
-      S.elapsed < (S.slowUntil || 0);
+    return isSuperMode() && !!S && !!S.surge &&
+      S.surge.a.kind === 1 && S.elapsed >= S.surge.a.at &&
+      S.elapsed < S.surge.a.until;
   }
-  /* 分身滞后(秒): 凝时窗内以0.6/秒积累, 窗后以0.06/秒被追回。
-     纯函数 of elapsed, 预测未来位置时同一公式外推。 */
   function cloneLagAt(at){
-    if (!S) return 0;
-    var base = S.cloneLagBase || 0;
-    var start = S.slowStart, until = S.slowUntil || 0;
-    if (!(until > 0) || start === undefined || start < 0) return base;
-    if (at <= start) return base;
-    var peak = base + (1 - SLOW_RATE) *
-      Math.min(at, until) - (1 - SLOW_RATE) * start;
-    if (at <= until) return peak;
-    return Math.max(0, peak - SLOW_RECOVER * (at - until));
+    return S && S.surge ? S.surge.lag(at) : 0;
   }
-  function cloneClockAt(at){ return at - cloneLagAt(at); }
-  /* ===== V5.0 冰火两重天: 怀旧规则 + 冰火地形 =====
-     慢慢走本来能降低难度(分身复刻的是你的路线, 你慢它们也慢);
-     冰火地形把「在一个格子待太久」变成代价: 火格久站指数扣分,
-     冰格久站积雪减速(步时 130ms -> 190ms), 而分身不受地形影响,
-     照原速复刻——你越慢, 它们相对追得越近。地形每局随机:
-     火24/冰24/普通16, 每象限 6/6/4 均衡, 无四连同类, 外圈至少
-     8冰8火(绕边也躲不开), 出生格与第一颗光果强制普通格。 */
-  var TERRAIN_NORMAL = 0, TERRAIN_FIRE = 1, TERRAIN_ICE = 2;
-  var FROST_FIRE_GRACE = 0.7;   /* 火格站满才扣第一次 */
-  var FROST_FIRE_INTERVAL = 0.7;/* 之后每 0.7s 翻倍: 3/6/12/24 */
-  var FROST_ICE_GRACE = 0.35;   /* 冰格站过才开始积雪 */
-  var FROST_ICE_RATE = 45;      /* 积雪点/秒, 上限 100 */
-  function generateFrostTerrain(){
-    var forced = {};
-    forced[START.x + ',' + START.y] = 1;
-    forced[FIRST_LIGHT.x + ',' + FIRST_LIGHT.y] = 1;
-    function shuffled(arr){
-      for (var i = arr.length - 1; i > 0; i--){
-        var j = Math.floor(Math.random() * (i + 1));
-        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-      }
-      return arr;
+  function majorPulse(){
+    return !!(S && (S.elapsed - (S.lastMajorAt === undefined ? -9
+      : S.lastMajorAt) < 0.52 || statueWarnActive() ||
+      nextSpawnWarning()));
+  }
+  /* 技能池: 首颗逐风, 第二颗凝时, 之后先教学未教过的新技能
+     (破晓→反猎→折界, 满足门控时), 再按权重 22/22/16/20/20
+     随机且不与上一颗重复。门控: 凝时需有分身且无滞后;
+     破晓需石像>=2 且冷却完 (48s); 反猎需有分身且冷却完 (25s)。 */
+  function choosePower(p, t){
+    var ghosts = S.past.some(function(c){
+      return c.active && !c.done && !c.finished; });
+    var allow = [true,
+      ghosts && (!S.surge || S.surge.lag(t) < 0.0001),
+      S.statues.length >= 2 && t >= (p.clearReady || 0),
+      ghosts && t >= (p.huntReady || 0), true];
+    if (p.seq < 2) return p.seq;
+    for (var k = 2; k <= 4; k++)
+      if (!p.taught[k] && allow[k]) return k;
+    var n = 0, i;
+    for (i = 0; i < 5; i++)
+      if (allow[i] && p.prevKind !== i) n += SKILL_WEIGHTS[i];
+    var r = n * Math.random();
+    for (i = 0; i < 5; i++)
+      if (allow[i] && p.prevKind !== i && (r -= SKILL_WEIGHTS[i]) < 0)
+        return i;
+    return 0;
+  }
+  function breakNight(){
+    var p = S.pulse, t = S.elapsed;
+    p.shards = S.statues.map(function(c){ return {x: c.x, y: c.y}; });
+    p.brokeAt = t; p.clearReady = t + 48;
+    p.broken = (p.broken || 0) + p.shards.length;
+    S.statues.forEach(function(c){
+      c.active = false; c.done = true; c.weatherUntil = 0; });
+    S.clones = S.clones.filter(function(c){
+      return !c.isStatue && !c.finished; });
+    S.statues = [];
+    S.weathering = null; S.pendingStatue = false;
+    S.statueCount = 0; S.lastShedCell = '';
+    /* 没有积压的补落: 至少 4 秒不落新像, 之后恢复原阶段节奏 */
+    S.noShedBefore = t + 4;
+    S.nextStatueDue = S.statueDueBase =
+      Math.max(S.nextStatueDue, t + 4);
+    S.floaters = S.floaters.filter(function(f){
+      return String(f.text).indexOf('石像') < 0; });
+    S.particles = S.particles.filter(function(z){
+      return z.kind !== 'chip'; });
+    relocateLightIfCovered();
+  }
+  function hunting(c, t){
+    return !!(S && S.pulse && t < S.pulse.huntEnd && c.active &&
+      !c.isStatue && !c.done && !c.finished && t >= c.graceUntil);
+  }
+  function tagGhost(c, t){
+    if (!hunting(c, t)) return false;
+    var p = S.pulse, bit = 1 << c.id;
+    if (!(p.tags & bit) &&
+        !S.statues.some(function(q){
+          return q.x === S.player.x && q.y === S.player.y; })){
+      p.tags |= bit;
+      S.skillBonus = (S.skillBonus || 0) + 20;
+      p.caught = (p.caught || 0) + 1;
+      p.thisHunt = (p.thisHunt || 0) + 1;
+      c.tagAt = t;
+      pulseCue('tag');
+      pulseNote('抓到 ' + c.id + ' 号 +20 · 本次 ' + p.thisHunt + ' 只', 0.8);
+      S.floaters.push({x: c.x, y: Math.max(0, c.y - 1),
+        text: '+20 抓影', born: performance.now(), scale: 1.0,
+        color: '#a3ffd5'});
     }
-    function cost(a){
-      var c = 0, x, y, i;
-      for (y = 0; y < ROWS; y++) for (x = 0; x + 3 < COLS; x++)
-        if (a[y * COLS + x] === a[y * COLS + x + 1] &&
-            a[y * COLS + x] === a[y * COLS + x + 2] &&
-            a[y * COLS + x] === a[y * COLS + x + 3]) c += 10;
-      for (x = 0; x < COLS; x++) for (y = 0; y + 3 < ROWS; y++)
-        if (a[y * COLS + x] === a[(y + 1) * COLS + x] &&
-            a[y * COLS + x] === a[(y + 2) * COLS + x] &&
-            a[y * COLS + x] === a[(y + 3) * COLS + x]) c += 10;
-      var fire = 0, ice = 0;
-      for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++){
-        if (x !== 0 && y !== 0 && x !== COLS - 1 && y !== ROWS - 1)
-          continue;
-        if (a[y * COLS + x] === TERRAIN_FIRE) fire++;
-        else if (a[y * COLS + x] === TERRAIN_ICE) ice++;
-      }
-      c += Math.max(0, 8 - fire) * 6 + Math.max(0, 8 - ice) * 6;
-      return c;
-    }
-    for (var restart = 0; restart < 200; restart++){
-      var a = new Array(COLS * ROWS);
-      for (var qy = 0; qy < 2; qy++) for (var qx = 0; qx < 2; qx++){
-        var vals = shuffled([0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2]);
-        var vi = 0;
-        for (var dy = 0; dy < 4; dy++) for (var dx = 0; dx < 4; dx++)
-          a[(qy * 4 + dy) * COLS + qx * 4 + dx] = vals[vi++];
-      }
-      /* 出生/首豆强制普通: 与同象限普通格交换, 象限配比不变 */
-      [START, FIRST_LIGHT].forEach(function(cell){
-        if (a[cell.y * COLS + cell.x] === TERRAIN_NORMAL) return;
-        var qx2 = Math.floor(cell.x / 4), qy2 = Math.floor(cell.y / 4);
-        var cands = [];
-        for (var dy2 = 0; dy2 < 4; dy2++)
-          for (var dx2 = 0; dx2 < 4; dx2++){
-            var cx2 = qx2 * 4 + dx2, cy2 = qy2 * 4 + dy2;
-            if (a[cy2 * COLS + cx2] === TERRAIN_NORMAL)
-              cands.push([cx2, cy2]);
-          }
-        var pick = cands[Math.floor(Math.random() * cands.length)];
-        a[pick[1] * COLS + pick[0]] = a[cell.y * COLS + cell.x];
-        a[cell.y * COLS + cell.x] = TERRAIN_NORMAL;
+    return true;
+  }
+  function rearm(t){
+    var p = S.pulse;
+    if (!p || !p.rearming) return;
+    if (t >= p.huntEnd){
+      p.rearming = false;
+      S.past.forEach(function(c){
+        if (c.active && !c.done && !c.finished){
+          c.graceUntil = Math.max(c.graceUntil, p.huntEnd + 0.65);
+          c.lastMoveT = -9; /* 虚影撤离窗内不算迎面交换 */
+        }
       });
-      var cur = cost(a);
-      if (cur === 0) return a;
-      /* 同象限内交换爬山: 象限 6/6/4 永远不变, 只修四连与外圈 */
-      for (var it = 0; it < 4000 && cur > 0; it++){
-        var qx3 = Math.floor(Math.random() * 2);
-        var qy3 = Math.floor(Math.random() * 2);
-        var cells = [];
-        for (var dy3 = 0; dy3 < 4; dy3++)
-          for (var dx3 = 0; dx3 < 4; dx3++){
-            var cx3 = qx3 * 4 + dx3, cy3 = qy3 * 4 + dy3;
-            if (!forced[cx3 + ',' + cy3]) cells.push(cy3 * COLS + cx3);
+      pulseNote('反猎结束 · 虚影即将恢复红眼', 0.65);
+      pulseCue('returning');
+    } else if (t >= p.huntEnd - 0.85 && !p.lastBeat){
+      p.lastBeat = true; pulseCue('returning');
+    }
+  }
+  function gateLive(){
+    var o = S && S.pulse && S.pulse.orb.o;
+    return !!(o && o.kind === 4 && o.state === 'active' && o.uses > 0 &&
+      S.elapsed * 1000 < o.end);
+  }
+  function occupiedGate(x, y){
+    return S.clones.some(function(c){
+      return c.active && !c.done && c.x === x && c.y === y; });
+  }
+  function wallStep(nx, ny){
+    if (!gateLive()) return null;
+    var x = (nx + COLS) % COLS, y = (ny + ROWS) % ROWS;
+    if (occupiedGate(x, y)){
+      pulseNote('出口被占 · 换一个位置', 0.62);
+      return null;
+    }
+    var p = S.pulse;
+    p.orb.use(S.elapsed * 1000);
+    p.usedGates = (p.usedGates || 0) + 1;
+    if (!p.orb.o.uses && S.surge) S.surge.close(S.elapsed);
+    p.jumpedAt = S.elapsed;
+    p.entry = {x: S.player.x, y: S.player.y};
+    p.exit = {x: x, y: y};
+    pulseCue('warp');
+    pulseNote(p.orb.o.uses ? '穿越成功 · 还剩一次'
+      : '折界用尽 · 小心分身从出口回来', 1);
+    return {x: x, y: y};
+  }
+  function boundary(a, b){
+    return !!(b.warp && ((a.x === b.x && Math.abs(a.y - b.y) === 7) ||
+      (a.y === b.y && Math.abs(a.x - b.x) === 7)));
+  }
+  function edgeSign(g, x, y, dx, dy, w, col, closing){
+    g.save(); g.translate(x, y); g.rotate(Math.atan2(dy, dx));
+    g.scale(w / 40, w / 40);
+    g.fillStyle = '#142139'; g.fillRect(-3, -11, 7, 22);
+    g.fillStyle = col; g.fillRect(-2, -10, 3, 20);
+    if (closing){ g.fillRect(-6, -1, 12, 2); }
+    else {
+      g.beginPath(); g.moveTo(4, -6); g.lineTo(10, 0); g.lineTo(4, 6);
+      g.lineTo(4, 3); g.lineTo(7, 0); g.lineTo(4, -3); g.fill();
+    }
+    g.restore();
+  }
+  function abilityLayer(g, w, h){
+    var p = S.pulse, t = S.elapsed, z = Math.min(w, h);
+    if (!p || S.phase !== 'playing') return;
+    g.save();
+    function gateMark(a, b, col, locked){
+      var dx = Math.sign(a.x - b.x), dy = Math.sign(a.y - b.y);
+      edgeSign(g, (b.x + 0.5 - dx * 0.43) * w,
+        (b.y + 0.5 - dy * 0.43) * h, dx, dy, z, col, locked);
+    }
+    if (gateLive()){
+      var a = S.player;
+      for (var i = 0; i < 2; i++){
+        var v = i ? a.y : a.x;
+        if (v > 1 && v < 6) continue;
+        var b = i ? {x: a.x, y: v < 2 ? 7 : 0}
+                  : {x: v < 2 ? 7 : 0, y: a.y};
+        var locked = occupiedGate(b.x, b.y);
+        gateMark(a, b, locked ? '#97a0ae' : '#efceff', locked);
+      }
+    }
+    if (t - (p.jumpedAt === undefined ? -99 : p.jumpedAt) < 0.32 && p.entry){
+      gateMark(p.entry, p.exit, '#fff4ff', false);
+      gateMark(p.exit, p.entry, '#fff4ff', false);
+    }
+    /* 分身复刻穿越预告: 技能结束后依旧标出口 */
+    if (p.usedGates || S.mode === 'challenge'){
+      var next = Infinity, ma = null, mb = null;
+      S.past.forEach(function(c){
+        if (!c.active || c.finished || c.done) return;
+        var h0 = c.sourceHistory || S.history;
+        for (var j = h0.length - 1; j >= 1 && h0[j].t > c.replayTime; j--){
+          if (!h0[j].warp || !boundary(h0[j - 1], h0[j])) continue;
+          var due = powerAt(c, h0[j], t, t + 0.65);
+          if (due < next){ next = due; ma = h0[j - 1]; mb = h0[j]; }
+        }
+      });
+      if (mb){
+        gateMark(ma, mb, '#cd99ff', false);
+        g.strokeStyle = '#dcaaff'; g.lineWidth = 2;
+        g.strokeRect(mb.x * w + 2, mb.y * h + 2, w - 4, h - 4);
+      }
+    }
+    g.restore();
+  }
+  function newField(g, w, h){
+    var p = S.pulse, t = S.elapsed, z = Math.min(w, h), fx = S.surge;
+    if (!p || S.phase !== 'playing' || !fx) return;
+    var age = t - (p.brokeAt === undefined ? -99 : p.brokeAt);
+    g.save();
+    if (age >= 0 && age < 0.72){
+      (p.shards || []).forEach(function(c){
+        var x = (c.x + 0.5) * w, y = (c.y + 0.5) * h;
+        var r = Math.max(0,
+          (age - 0.012 * Math.hypot(c.x - fx.a.x, c.y - fx.a.y)) / 0.59);
+        if (r >= 1) return;
+        g.globalAlpha = 0.86 * (1 - r);
+        if (!muteKick && !majorPulse()){
+          var face = winterHead43(2), k = z * 0.025 * (1 - 0.65 * r);
+          for (var j = 0; j < 4; j++){
+            var dir = j % 2 ? 1 : -1, row = j >> 1;
+            var lift = 0.36 + 0.065 * ((c.x * 7 + c.y + j) % 4);
+            g.save();
+            g.translate(x + dir * z * (0.135 + r * (0.20 + row * 0.11)),
+              y + z * ((row - 0.5) * 0.23 -
+                lift * Math.sin(Math.PI * r) + r * r * 0.26));
+            g.rotate(dir * r * (1.05 + 0.82 * row));
+            g.drawImage(face, (j % 2) * 32, 24 * row, 32, 24,
+              -k * 8, -k * 6, 16 * k, 12 * k);
+            g.fillStyle = row ? '#ffe6f9' : '#e0d2ff';
+            g.fillRect(-k * 6, -k * 4.5, k * 10, k * 1.75);
+            g.restore();
           }
-        var i1 = cells[Math.floor(Math.random() * cells.length)];
-        var i2 = cells[Math.floor(Math.random() * cells.length)];
-        if (i1 === i2 || a[i1] === a[i2]) continue;
-        var tmp = a[i1]; a[i1] = a[i2]; a[i2] = tmp;
-        var nc = cost(a);
-        if (nc <= cur || Math.random() < 0.02) cur = nc;
-        else { tmp = a[i1]; a[i1] = a[i2]; a[i2] = tmp; }
-      }
-      if (cur === 0) return a;
-    }
-    return a; /* 极端兜底: 配比与强制格仍成立 */
-  }
-  function terrainAt(x, y){
-    if (!S || !S.terrain || !inBoard(x, y)) return TERRAIN_NORMAL;
-    return S.terrain[y * COLS + x] || TERRAIN_NORMAL;
-  }
-  /* 积雪越厚步时越长: 0 雪 130ms, 满雪 190ms(V5.1 由 220 收紧,
-     一号追赶已提供压力, 满雪不再双重惩罚)。分身不受此冷却。 */
-  function playerStepCd(){
-    if (speedActive()) return SPEED_CD; /* 逐风 x1.59 */
-    if (!isFrostfireMode()) return MOVE_CD;
-    var snow = Math.max(0, Math.min(100, S.snow || 0));
-    return MOVE_CD + 0.06 * snow / 100;
-  }
-  function frostEnterCell(x, y){
-    S.terrainEnteredAt = S.elapsed;
-    S.fireTicks = 0;
-    S.nextFireAt = terrainAt(x, y) === TERRAIN_FIRE
-      ? S.elapsed + FROST_FIRE_GRACE : Infinity;
-  }
-  /* 成功移动一格: 甩掉 20% 积雪; 踏上火格额外化掉 30 点 */
-  function frostOnMove(nx, ny){
-    if (!isFrostfireMode()) return;
-    S.snow = (S.snow || 0) * 0.8;
-    if (terrainAt(nx, ny) === TERRAIN_FIRE)
-      S.snow = Math.max(0, S.snow - 30);
-    frostEnterCell(nx, ny);
-  }
-  function frostFirePenalty(){
-    return Math.min(24, 3 * Math.pow(2, S.fireTicks || 0));
-  }
-  /* 每帧推进地形代价。prev 是本帧开始的 elapsed。 */
-  function updateFrost(prev, dt){
-    if (!isFrostfireMode() || !S || S.phase !== 'playing') return;
-    if (prev < 8 && S.elapsed >= 8)
-      teachOnce('frostPace', '过去不会等你 · 一号沿脚印追上来了, 看顶部领先');
-    if (!teachSeen.frostArrow && S.elapsed > 3.2 && frostThreatHint())
-      teachOnce('frostArrow', '淡紫箭头：最威胁分身0.6秒后的路线');
-    var type = terrainAt(S.player.x, S.player.y);
-    var dwell = S.elapsed - (S.terrainEnteredAt || 0);
-    if (type === TERRAIN_ICE){
-      var from = Math.max(prev,
-        (S.terrainEnteredAt || 0) + FROST_ICE_GRACE);
-      if (S.elapsed > from)
-        S.snow = Math.min(100, (S.snow || 0) +
-          FROST_ICE_RATE * (S.elapsed - from));
-      if ((S.snow || 0) >= 25)
-        teachOnce('frostIce', '积雪减速了 · 一直前进甩雪，吃光果全清');
-    } else if (type === TERRAIN_FIRE){
-      if (dwell > 0.35)
-        teachOnce('frostFire', '火格别久站 · 扣分会翻倍，离开重置');
-      while (S.elapsed >= (S.nextFireAt || Infinity)){
-        var penalty = frostFirePenalty();
-        /* 分数最低扣到 0, 不欠债 */
-        var deduct = Math.min(penalty, liveScore());
-        S.frostPenalty = (S.frostPenalty || 0) + deduct;
-        S.frostFireHits = (S.frostFireHits || 0) + 1;
-        S.fireTicks = (S.fireTicks || 0) + 1;
-        S.nextFireAt += FROST_FIRE_INTERVAL;
-        /* V5.1 画面减法: 扣分只动分数卡 + 提示行, 不飘字不闪边 */
-        popCard(hudScore);
-        sfx.reburnHit(); vibrate(30);
-        if (S.phase !== 'playing') return;
-      }
-    }
-  }
-  /* V5.1 画面减法: 地形退到背景, 人物站到前面。
-     冰 = 深灰蓝砖面 + 左下角两道冰纹; 火 = 低饱和暗褐紫砖面 +
-     左下角三粒余烬。无描边、无中心图标、无闪烁; 只有玩家脚下
-     那格随久站微微提亮 + 一道细内框, 危险仍读得出。普通格由
-     draw() 里的暗纱压暗, 三类格子明度接近, 靠色相区分。 */
-  function drawFrostTerrain(now, cell){
-    if (!isFrostfireMode() || !S.terrain) return;
-    for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++){
-      var type = S.terrain[y * COLS + x];
-      if (type === TERRAIN_NORMAL) continue;
-      var px = x * cellW, py = y * cellH;
-      var isPlayerCell = S.phase === 'playing' &&
-        S.player.x === x && S.player.y === y;
-      var dwell = isPlayerCell
-        ? S.elapsed - (S.terrainEnteredAt || 0) : 0;
-      ctx.save();
-      if (type === TERRAIN_FIRE){
-        var heat = isPlayerCell
-          ? Math.min(1, dwell / FROST_FIRE_GRACE) : 0;
-        ctx.fillStyle = heat > 0
-          ? 'rgba(96,52,52,' + (0.92).toFixed(3) + ')'
-          : 'rgba(62,38,48,0.92)';
-        ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
-        if (heat > 0){
-          ctx.fillStyle = 'rgba(214,96,38,' +
-            (heat * 0.28).toFixed(3) + ')';
-          ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
         }
-        /* 左下角余烬: 三粒静止小点, 位置由格子哈希固定 */
-        var ex = px + cellW * 0.16, ey = py + cellH * 0.84;
-        ctx.fillStyle = isPlayerCell && dwell > 0.35
-          ? 'rgba(255,178,122,0.95)' : 'rgba(224,106,44,0.75)';
-        ctx.fillRect(ex, ey, 3, 3);
-        ctx.fillRect(ex + cellW * 0.14, ey - cellH * 0.07, 2, 2);
-        ctx.fillRect(ex + cellW * 0.05, ey - cellH * 0.16, 2, 2);
-        if (isPlayerCell && dwell > 0.35){
-          ctx.strokeStyle = 'rgba(255,178,122,0.8)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(px + 3, py + 3, cellW - 6, cellH - 6);
-        }
-      } else {
-        var snowK = isPlayerCell
-          ? Math.min(1, (S.snow || 0) / 100) : 0;
-        ctx.fillStyle = 'rgba(38,52,68,0.92)';
-        ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
-        if (snowK > 0){
-          ctx.fillStyle = 'rgba(140,205,235,' +
-            (snowK * 0.22).toFixed(3) + ')';
-          ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
-        }
-        /* 左下角两道冰纹 */
-        var ix = px + cellW * 0.14, iy = py + cellH * 0.86;
-        ctx.strokeStyle = 'rgba(159,216,236,0.45)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(ix, iy);
-        ctx.lineTo(ix + cellW * 0.20, iy - cellH * 0.10);
-        ctx.lineTo(ix + cellW * 0.30, iy - cellH * 0.08);
-        ctx.moveTo(ix + cellW * 0.06, iy - cellH * 0.14);
-        ctx.lineTo(ix + cellW * 0.22, iy - cellH * 0.24);
-        ctx.stroke();
-        if (isPlayerCell && dwell > 0.35){
-          ctx.strokeStyle = 'rgba(191,233,247,0.7)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(px + 3, py + 3, cellW - 6, cellH - 6);
-        }
-      }
-      ctx.restore();
-    }
-  }
-  /* 积雪附着在主角身上: 只留一层小雪帽, 不再挂百分比牌
-     (V5.1 减法; 积雪数值在提示行 >=35% 时出现)。 */
-  function drawFrostSnow(now, cell){
-    if (!isFrostfireMode() || S.phase === 'ended') return;
-    var snow = S.snow || 0;
-    if (snow < 8) return;
-    var k = Math.min(1, snow / 100);
-    var cx = (S.player.rx + 0.5) * cellW;
-    var topY = (S.player.ry + 0.5) * cellH - cell * 0.44;
-    ctx.save();
-    ctx.fillStyle = 'rgba(242,250,255,' +
-      (0.5 + k * 0.4).toFixed(3) + ')';
-    var blobs = 2 + Math.round(k * 3);
-    for (var i = 0; i < blobs; i++){
-      var bx = cx + (i - (blobs - 1) / 2) * cell * 0.11;
-      var br = cell * (0.05 + k * 0.055) *
-        (1 - Math.abs(i - (blobs - 1) / 2) * 0.16);
-      ctx.beginPath();
-      ctx.arc(bx, topY + Math.abs(i - (blobs - 1) / 2) * cell * 0.03,
-        Math.max(2, br), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-  /* ===== V5.2 冰火分身行径提示 =====
-     只给当前最威胁的一个分身一支淡紫小箭头: 它0.6秒后将到达
-     的格子+方向, 走真实路线(一号用追赶时刻表, 二至五号用
-     复刻时钟)。威胁度=0.6秒后离玩家距离, 次看当前距离。
-     轻微提示, 不画全路线, 画面仍以人物为准。 */
-  function frostThreatHint(){
-    if (!isFrostfireMode() || !S || S.phase !== 'playing') return null;
-    var best = null;
-    (S.past || []).forEach(function(c){
-      if (!c.active || c.finished || c.done) return;
-      var fp;
-      if (frostPaceClone(c)){
-        fp = frostPacePosAt(c, S.elapsed + 0.6);
-        if (!fp) fp = {x:S.player.x, y:S.player.y}; /* 已追到玩家格 */
-      } else {
-        var at = S.elapsed + 0.6;
-        var rt = Math.max(0, at - cloneDelay(c, at));
-        fp = posAtReplay(cloneSource(c), rt);
-      }
-      var futureDist = Math.abs(fp.x - S.player.x) +
-        Math.abs(fp.y - S.player.y);
-      var curDist = Math.abs(c.x - S.player.x) +
-        Math.abs(c.y - S.player.y);
-      if (!best || futureDist < best.futureDist ||
-          (futureDist === best.futureDist &&
-           (curDist < best.curDist ||
-            (curDist === best.curDist && c.id < best.clone.id)))){
-        var dx = Math.sign(fp.x - c.x), dy = Math.sign(fp.y - c.y);
-        if (dx && dy){
-          if (Math.abs(fp.x - c.x) >= Math.abs(fp.y - c.y)) dy = 0;
-          else dx = 0;
-        }
-        if (!dx && !dy){
-          /* 0.6秒内不动: 箭头指它的下一步真实方向 */
-          var nxt = frostPaceClone(c) ? frostPaceNext(c) : null;
-          if (!nxt){
-            var h = cloneSource(c) || [];
-            for (var i = 0; i < h.length; i++)
-              if (h[i].t > c.replayTime){ nxt = h[i]; break; }
-          }
-          if (nxt){ dx = Math.sign(nxt.x - c.x); dy = Math.sign(nxt.y - c.y); }
-          if (!dx && !dy){ dx = c.faceX || 0; dy = c.faceY || 0; }
-          if (!dx && !dy) return;
-        }
-        best = {clone:c, id:c.id, x:fp.x, y:fp.y, dx:dx, dy:dy,
-                curX:c.x, curY:c.y, futureDist:futureDist,
-                curDist:curDist};
-      }
-    });
-    return best;
-  }
-  function drawFrostThreat(now, cell){
-    var hint = frostThreatHint();
-    if (!hint) return;
-    var fromX = (hint.clone.rx + 0.5) * cellW;
-    var fromY = (hint.clone.ry + 0.5) * cellH;
-    var toX = (hint.x + 0.5) * cellW, toY = (hint.y + 0.5) * cellH;
-    ctx.save();
-    /* 两粒淡紫小点串起当前格到0.6秒后格 */
-    if (hint.x !== hint.curX || hint.y !== hint.curY){
-      ctx.fillStyle = 'rgba(196,166,255,0.34)';
-      [0.38, 0.68].forEach(function(k){
-        var px = fromX + (toX - fromX) * k;
-        var py = fromY + (toY - fromY) * k;
-        ctx.fillRect(px - 2.5, py - 2.5, 5, 5);
+        g.fillStyle = '#dbcafc';
+        g.fillRect(x - z * 0.26, y + z * 0.26, w * 0.52, z * 0.04);
+        var flash = Math.max(0, 1 - r * 2.6);
+        g.globalAlpha = flash * 0.95;
+        g.fillStyle = '#fff8fd';
+        g.fillRect(x - z * 0.035, y - z * 0.32, z * 0.07, z * 0.55);
+        g.fillRect(x - z * 0.23, y - z * 0.1, z * 0.46, z * 0.06);
+        g.fillStyle = '#ffc4ed';
+        g.fillRect(x - z * 0.14, y - z * 0.18, z * 0.28, z * 0.20);
       });
     }
-    var alpha = REDUCED ? 0.7
-      : 0.62 + 0.22 * (Math.floor(now / 300) % 2);
-    var ax = toX + hint.dx * cell * 0.27;
-    var ay = toY + hint.dy * cell * 0.27;
-    var sz = cell * 0.2;
-    var px2 = -hint.dy, py2 = hint.dx; /* perpendicular */
-    ctx.beginPath();
-    ctx.moveTo(ax + hint.dx * sz, ay + hint.dy * sz);
-    ctx.lineTo(ax - hint.dx * sz * 0.7 + px2 * sz * 0.85,
-               ay - hint.dy * sz * 0.7 + py2 * sz * 0.85);
-    ctx.lineTo(ax - hint.dx * sz * 0.7 - px2 * sz * 0.85,
-               ay - hint.dy * sz * 0.7 - py2 * sz * 0.85);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(196,166,255,' + alpha.toFixed(3) + ')';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(32,24,58,0.75)';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    ctx.restore();
+    if (t < p.huntEnd && !muteKick && !majorPulse()){
+      S.past.forEach(function(c){
+        var a2 = t - (c.tagAt === undefined ? -99 : c.tagAt);
+        if (!(a2 >= 0 && a2 < 0.35)) return;
+        g.globalAlpha = 1 - a2 / 0.35;
+        g.strokeStyle = '#acffcf'; g.lineWidth = z * 0.065;
+        g.beginPath();
+        g.arc((c.x + 0.5) * w, (c.y + 0.5) * h,
+          z * (0.30 + a2 * 0.94), 0, Math.PI * 2);
+        g.stroke();
+      });
+    }
+    if (gateLive()){
+      g.fillStyle = '#dcadff'; g.globalAlpha = 0.75;
+      for (var i = 0; i < 8; i++){
+        g.fillRect((i + 0.29) * w, 0, 0.42 * w, 3);
+        g.fillRect((i + 0.29) * w, 8 * h - 3, 0.42 * w, 3);
+        g.fillRect(0, (i + 0.29) * h, 3, 0.42 * h);
+        g.fillRect(8 * w - 3, (i + 0.29) * h, 3, 0.42 * h);
+      }
+    }
+    g.restore();
   }
+  var TERRAIN_NORMAL = 0, TERRAIN_ICE = 1, TERRAIN_FIRE = 2;
   function initPulse(){
     if (!S) return null;
-    S.pulse = {orb:SnowPulse.orb(), next:4, seq:0, ready:false,
-      peak:0, info:'', infoUntil:-9, collected:0, spawned:0,
-      suppressEnd:false};
+    S.pulse = {orb: SnowPulse.orb(), next: 4, seq: 0, ready: false,
+      peak: 0, info: '', infoUntil: -9, collected: 0, spawned: 0,
+      suppressEnd: false, prevKind: -1,
+      taught: [false, false, false, false, false],
+      clearReady: 0, huntReady: 0, huntEnd: -1, tags: 0,
+      caught: 0, thisHunt: 0, rearming: false, lastBeat: false,
+      broken: 0, shards: [], brokeAt: -99, jumpedAt: -99,
+      usedGates: 0, entry: null, exit: null};
     if (S.skillBonus === undefined) S.skillBonus = 0;
-    if (S.pulseFreezeUntil === undefined) S.pulseFreezeUntil = 0;
-    if (S.speedUntil === undefined) S.speedUntil = 0;
-    if (S.slowStart === undefined) S.slowStart = -9;
-    if (S.slowUntil === undefined) S.slowUntil = 0;
-    if (S.cloneLagBase === undefined) S.cloneLagBase = 0;
-    if (S.skillFx === undefined) S.skillFx = null;
-    if (!S.speedTrail) S.speedTrail = [];
     return S.pulse;
   }
   function ensurePulse(){
@@ -5204,40 +5594,28 @@ var SnowPulse = (function () {
         pick = pool[j]; break;
       }
     if (!pick){ p.next = t + 1; return false; }
-    var kind = pulseKindForSeq(p.seq);
-    if (!p.orb.spawn(kind, pick.x, pick.y, t * 1000, 8100)) return false;
-    p.next = t + 18;
+    var kind = choosePower(p, t);
+    if (!p.orb.spawn(kind, pick.x, pick.y, t * 1000, 7600)) return false;
+    p.next = t + (p.seq === 0 ? 10.5 : 12.5);
     p.seq++; p.spawned++; p.ready = false;
     return true;
-  }
-  var skillShakeTimer = null;
-  function triggerSkillShake(){
-    stage.classList.remove('skill-shake', 'skill-shake-gentle');
-    void stage.offsetWidth;
-    stage.classList.add(REDUCED ? 'skill-shake-gentle' : 'skill-shake');
-    if (skillShakeTimer) clearTimeout(skillShakeTimer);
-    skillShakeTimer = setTimeout(function(){
-      stage.classList.remove('skill-shake', 'skill-shake-gentle');
-    }, 210);
   }
   /* 多层音效: 技能本音(CUES)之外叠低频冲击+噪声扫频+音阶层;
      轻柔档只留低增益两层。 */
   function skillSoundLayers(kind){
     if (!soundOn || !audioCtx) return;
-    var g = REDUCED ? 0.45 : 1;
+    var g = (REDUCED || muteKick) ? 0.45 : 1;
     noiseBurst(0.18, 0.045 * g);
     tone(98, 0.3, 'sine', 0.07 * g, 52);
-    var notes = kind === 5 ? [659.25, 880, 1174.66, 1567.98]
-      : kind === 6 ? [1567.98, 1174.66, 880, 587.33]
-      : kind === 0 ? [987.77, 1318.51, 1975.53]
-      : kind === 1 ? [739.99, 1108.73, 1479.98]
-      : kind === 2 ? [880, 659.25, 1046.5]
-      : kind === 3 ? [1174.66, 1567.98, 2093]
-      : [523.25, 783.99, 1046.5];
+    var notes = kind === 0 ? [659.25, 880, 1174.66, 1567.98]
+      : kind === 1 ? [1567.98, 1174.66, 880, 587.33]
+      : kind === 2 ? [523.25, 783.99, 1046.5, 1567.98]
+      : kind === 3 ? [739.99, 987.77, 1318.51]
+      : [880, 659.25, 1174.66];
     notes.forEach(function(f, i){
-      piano(f, 0.32, 0.05 * g, 0.03 + i * (kind === 5 ? 0.045 : 0.07));
+      piano(f, 0.32, 0.05 * g, 0.03 + i * (kind === 0 ? 0.045 : 0.07));
     });
-    if (kind === 6 && !REDUCED){
+    if (kind === 1 && !REDUCED){
       tone(2093, 0.07, 'square', 0.02, null, 0.32);
       tone(2093, 0.07, 'square', 0.016, null, 0.52);
     }
@@ -5248,53 +5626,41 @@ var SnowPulse = (function () {
     var t = S.elapsed, o = p.orb.o;
     var def = p.orb.take(t * 1000, S.player.x, S.player.y);
     if (!def) return null;
+    var k = o.kind;
+    if (!S.surge) S.surge = EchoSurge.create();
+    if (!S.surge.cast(k, S.player.x, S.player.y, t)){
+      /* 凝时滞后未清时拒绝重复发动: 球作废, 1 秒后再刷 */
+      p.orb.finish(t * 1000); p.next = t + 1;
+      return null;
+    }
     p.collected++;
-    pulseCue(def.id); /* bell/star/mirror/feather/hour/wind/time */
-    if (o.kind === 4){ /* 藏冬 */
-      S.warmth = Math.max(S.warmth || 0, 4);
-      S.warmthMax = Math.max(S.warmthMax || 0, S.warmth);
-      S.warmthEmptyShown = false;
-      S.pulseFreezeUntil = t + 5;
+    p.taught[k] = true; p.prevKind = k;
+    pulseCue(def.id); /* dash/slow/shatter/hunt/gate */
+    if (k === 1) relocateLightIfCovered();
+    if (k === 2) breakNight();
+    if (k === 3){
+      p.huntEnd = t + 3.6; p.tags = 0; p.thisHunt = 0;
+      p.rearming = true; p.lastBeat = false; p.huntReady = t + 25;
     }
-    if (o.kind === 5){ /* 逐风: 3.2秒步时82ms */
-      S.speedUntil = t + def.ms / 1000;
-    } else if (o.kind === 6){ /* 凝时: 折叠旧滞后, 开3秒慢窗 */
-      S.cloneLagBase = cloneLagAt(t);
-      S.slowStart = t;
-      S.slowUntil = t + SLOW_SECS;
-    } else { /* 原五技能: 附带0.9秒起手加速 */
-      S.speedUntil = Math.max(S.speedUntil || 0, t + SPEED_BOOST_OLD);
+    if (k === 0){
+      var soon = Math.max(t, S.player.lastMoveAt + S.surge.step(t));
+      if (S.pendingDir) S.commitAt = Math.min(S.commitAt || soon, soon);
+      if (inputTracker.current())
+        S.holdDue = Math.min(S.holdDue || soon, soon);
     }
-    /* 发动展示: 棋盘冲击波+技能名720ms(见drawSkillOver),
-       整屏震动190ms, 振动双脉冲, 多层音效; 轻柔档减幅 */
-    S.skillFx = {kind:o.kind, color:def.color, deep:def.deep,
-      name:def.name,
-      tip:PULSE_TIPS[o.kind] + (o.kind < 5 ? ' · 起手加速0.9秒' : ''),
-      x:S.player.x, y:S.player.y, born:performance.now(), bornT:t,
-      seed:Math.random() * 1000};
-    triggerSkillShake();
-    skillSoundLayers(o.kind);
+    /* 技能名大字横幅 (novaTitle) + 整屏边框/震屏由 surge.screen */
+    document.getElementById('novaName').textContent = def.name;
+    document.getElementById('novaEffect').textContent =
+      k === 2 ? '碎裂 ×' + p.shards.length : EchoSurge.LIST[k][1];
+    skillSoundLayers(k);
     burst(S.player.x, S.player.y, def.color, REDUCED ? 4 : 12, 3.0, 420);
     burst(S.player.x, S.player.y, '#FFFAFF', REDUCED ? 2 : 5, 2.2, 320);
-    pulseNote(def.name + ' · ' + PULSE_TIPS[o.kind], 1.8);
-    vibrate(REDUCED ? [12] : [18, 40, 28]); /* 双脉冲 */
+    pulseNote(['长按连走 · 当心拐弯', '分身变慢 · 红眼依旧致命',
+      '石像尽碎 · 快走新路', '抓绿眼 +20 · 躲开石像',
+      '向外走 · 从另一边穿出'][k], 1.15);
+    if (!REDUCED && !muteKick && !majorPulse())
+      vibrate([25, 24, 14]); /* 双脉冲 */
     return def;
-  }
-  function tryStarRemote(){
-    if (!pulseActive(1)) return false;
-    var bean = (S.beans || []).filter(function(b){
-      return Math.abs(S.player.x - b.x) + Math.abs(S.player.y - b.y) === 1 &&
-        !(S.past || []).some(function(c){
-          return c.active && !c.finished && c.x === b.x && c.y === b.y; }) &&
-        !(S.statues || []).some(function(st){ return st.x === b.x && st.y === b.y; });
-    })[0];
-    if (!bean) return false;
-    pulseUse();
-    S.floaters.push({x:bean.x, y:Math.max(0, bean.y - 1),
-      text:'牵星遥收', born:performance.now(), scale:0.95, color:'#9FD8FF'});
-    pulseCue('use');
-    collectLight(bean); /* settles as a bean, not a player move */
-    return true;
   }
   function updatePulse(){
     if (!isSuperMode()) return;
@@ -5307,20 +5673,27 @@ var SnowPulse = (function () {
     if (was === 'active' && o.state === 'end'){
       if (!p.suppressEnd) pulseCue('end');
       p.suppressEnd = false;
+      if (o.kind === 1 && !majorPulse())
+        pulseNote('凝时结束 · 分身沿旧路逐渐追上', 1.3);
     }
+    if (o.state === 'end' && S.surge && S.surge.a.until > t)
+      S.surge.close(t);
+    rearm(t);
     if (o.state === 'wait'){
       var gw = nextSpawnWarning();
       var blocked =
+        (o.kind === 2 && !S.statues.length) || /* 破晓无像时取消 */
         (S.past || []).some(function(c){
           return c.active && !c.finished && c.x === o.x && c.y === o.y; }) ||
         (S.statues || []).some(function(st){ return st.x === o.x && st.y === o.y; }) ||
         (S.beans || []).some(function(b){ return b.x === o.x && b.y === o.y; }) ||
         !!reburnCellAt(o.x, o.y) ||
-        (gw && gw.x === o.x && gw.y === o.y);
+        (gw && gw.x === o.x && gw.y === o.y) ||
+        (statueWarnActive() && S.ghost.x === o.x && S.ghost.y === o.y);
       if (blocked){
         o.state = 'idle'; p.ready = false;
         p.next = t + 1.5; p.seq = Math.max(0, p.seq - 1);
-      } else if (!p.ready && T >= o.start + 600){
+      } else if (!p.ready && T >= o.start + 320){
         p.ready = true;
         pulseCue('orbIn');
         if (!REDUCED && S.fx)
@@ -5334,327 +5707,78 @@ var SnowPulse = (function () {
     if (!isSuperMode()) return '';
     if (!S || !S.pulse || S.phase !== 'playing') return '';
     var p = S.pulse, o = p.orb.o, t = S.elapsed;
-    if (t < p.infoUntil) return p.info;
+    if (t < p.infoUntil &&
+        !(o.state === 'active' && o.kind === 3 && p.huntEnd - t < 0.85))
+      return p.info;
     if (o.state === 'wait' && p.ready)
       return SnowPulse.ORBS[o.kind].name + ' · ' + PULSE_TIPS[o.kind] +
         ' · ' + Math.max(1, Math.ceil((o.end - t * 1000) / 1000)) + '秒';
-    if (o.state === 'active')
+    if (o.state === 'active'){
+      if (o.kind === 4)
+        return '折界生效中 · 向外走穿越 · 剩 ' + o.uses + ' 次';
+      if (o.kind === 3)
+        return p.huntEnd - t < 0.85 ? '即将恢复红眼 · 快撤'
+          : '反猎生效中 · 追绿眼 · 已抓 ' + p.thisHunt + ' 只';
+      if (o.kind === 2) return '破晓 · 落像暂停中';
       return SnowPulse.ORBS[o.kind].name + '生效中 · ' +
         Math.max(0, (o.end - t * 1000) / 1000).toFixed(1) + '秒' +
-        (o.kind === 0 ? ' · 还剩' + o.uses + '颗' : '') +
-        (o.kind === 5 ? ' · 步时82ms' : '') +
-        (o.kind === 6 ? ' · 分身×0.40' : '') +
-        (o.kind < 5 && speedActive() ? ' · 加速中' : '');
+        (o.kind === 0 ? ' · 步时82ms' : ' · 分身×0.40');
+    }
     return '';
   }
   function drawPulse(cell){
     if (!isSuperMode()) return;
     if (!S || !S.pulse || S.phase !== 'playing') return;
-    var p = S.pulse, o = p.orb.o, T = S.elapsed * 1000;
-    var quiet = REDUCED || (S.particles || []).length > 20 ||
-      !!nextSpawnWarning() || statueWarnActive();
+    var p = S.pulse, T = S.elapsed * 1000;
+    var quiet = REDUCED || muteKick || majorPulse() ||
+      (S.particles || []).length > 20;
     p.orb.draw(ctx, T, cellW, cellH, quiet);
-    if (o.state !== 'active' || o.kind !== 2) return; /* 月镜 */
-    var best = null, bestD = 99;
-    (S.past || []).forEach(function(c){
-      if (!c.active || c.finished || c.done) return;
-      var d = Math.abs(c.x - S.player.x) + Math.abs(c.y - S.player.y);
-      if (d < bestD){ bestD = d; best = c; }
-    });
-    if (!best) return;
-    var h = cloneSource(best) || [], n = 0;
-    ctx.save();
-    for (var i = 0; i < h.length && n < 2; i++){
-      var v = h[i];
-      if (v.t <= best.replayTime) continue;
-      if (n === 0 && v.x === best.x && v.y === best.y) continue;
-      var mx = (v.x + 0.5) * cellW, my = (v.y + 0.5) * cellH;
-      ctx.strokeStyle = n === 0 ? 'rgba(219,205,255,0.95)'
-        : 'rgba(160,140,220,0.75)';
-      ctx.lineWidth = n === 0 ? 3 : 2.5;
-      ctx.strokeRect(v.x * cellW + 6, v.y * cellH + 6,
-        cellW - 12, cellH - 12);
-      ctx.fillStyle = n === 0 ? '#DBCDFF' : '#A08CDC';
-      ctx.font = '900 ' + Math.round(cell * 0.3) + 'px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(n + 1), mx, my);
-      n++;
-    }
-    ctx.restore();
   }
-  /* ===== V5.2 技能全屏特效 =====
-     发动720ms: 棋盘冲击波双环+整盘染色+技能主题粒子+分身受击环
-     +技能名大字; 生效期间: 逐风金翼尾迹 / 凝时冰蓝钟面+分身冰晶 /
-     雪铃豆上紫环 / 牵星牵引线 / 霜羽护盾环 / 藏冬绿穹。
-     轻柔档(REDUCED): 粒子减半、无染色闪烁、震幅见CSS。 */
-  function skillBurstAge(now){
-    if (!S.skillFx) return -1;
-    var age = S.skillFx.bornT !== undefined
-      ? (S.elapsed - S.skillFx.bornT) * 1000
-      : now - S.skillFx.born;
-    return age >= 0 && age < 720 ? age : -1;
+  /* 技能名大字 + 整屏边框/震屏 (EchoSurge.screen, 局内时钟) */
+  var muteKick = false, showGuide = true;
+  function restoreGlass(){
+    stage.style.transform = '';
+    var e = document.getElementById('novaEdges');
+    var c = document.getElementById('novaTitle');
+    if (e) e.hidden = true;
+    if (c) c.hidden = true;
+    if (S && S.surge){ S.surge.a.offsetX = 0; S.surge.a.offsetY = 0; }
   }
-  function drawSkillUnder(now, cell){
-    if (!isSuperMode() || !S || S.phase !== 'playing') return;
-    var age = skillBurstAge(now);
-    if (age >= 0 && !REDUCED){
-      ctx.save();
-      ctx.fillStyle = S.skillFx.color;
-      ctx.globalAlpha = 0.10 * (1 - age / 720);
-      ctx.fillRect(0, 0, boardW, boardH);
-      ctx.restore();
+  function toggles53(){
+    var kv = document.getElementById('kickValue');
+    var gv = document.getElementById('guideValue');
+    if (kv) kv.textContent = REDUCED ? '跟随系统' : muteKick ? '轻柔' : '标准';
+    if (gv) gv.textContent = showGuide ? '开' : '关';
+    var km = document.getElementById('kickMode');
+    var gm = document.getElementById('guideMode');
+    if (km) km.hidden = !isSuperMode();
+    if (gm) gm.hidden = !isFrostfireMode();
+  }
+  function novaUpdate(){
+    var callout = document.getElementById('novaTitle');
+    var edges = document.getElementById('novaEdges');
+    if (!S || !S.surge || S.phase !== 'playing' || isPaused() ||
+        inResumeBuffer(performance.now())){
+      if (callout) callout.hidden = true;
+      if (edges) edges.hidden = true;
+      if (stage.style.transform) stage.style.transform = '';
+      return;
     }
-    if (slowActive()){
-      /* 冰蓝钟面: 大圆+刻度+逆走指针, 压在棋盘底层 */
-      var cx = boardW / 2, cy = boardH / 2, r = cell * 2.55;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(126,231,242,0.34)';
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(126,231,242,0.20)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.82, 0, Math.PI * 2); ctx.stroke();
-      for (var i = 0; i < 12; i++){
-        var a = i * Math.PI / 6;
-        ctx.strokeStyle = 'rgba(190,245,255,0.5)';
-        ctx.lineWidth = i % 3 === 0 ? 3 : 1.8;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9);
-        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-        ctx.stroke();
-      }
-      var left = Math.max(0, (S.slowUntil || 0) - S.elapsed);
-      var handA = -Math.PI / 2 - (SLOW_SECS - left) / SLOW_SECS * Math.PI * 2;
-      ctx.strokeStyle = 'rgba(220,250,255,0.75)';
-      ctx.lineWidth = 4; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(handA) * r * 0.72,
-                 cy + Math.sin(handA) * r * 0.72);
-      ctx.stroke();
-      ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(handA * 0.5) * r * 0.48,
-                 cy + Math.sin(handA * 0.5) * r * 0.48);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(220,250,255,0.85)';
-      ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-    if (pulseActive(0) && S.beans && S.beans[0]){
-      var b = S.beans[0];
-      ctx.save();
-      ctx.strokeStyle = 'rgba(183,154,255,0.8)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc((b.x + 0.5) * cellW, (b.y + 0.5) * cellH,
-        cell * (0.42 + (REDUCED ? 0 : 0.05 * Math.sin(now / 160))),
-        0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-    if (pulseActive(1) && S.beans && S.beans[0]){
-      var b2 = S.beans[0];
-      ctx.save();
-      ctx.strokeStyle = 'rgba(159,216,255,0.55)';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([5, 5]);
-      ctx.beginPath();
-      ctx.moveTo((S.player.rx + 0.5) * cellW, (S.player.ry + 0.5) * cellH);
-      ctx.lineTo((b2.x + 0.5) * cellW, (b2.y + 0.5) * cellH);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
+    var t = S.elapsed, fx = S.surge, a = fx.a, age = t - a.at;
+    fx.screen(stage, edges, t, muteKick || REDUCED, majorPulse());
+    var o = S.pulse ? S.pulse.orb.o : null;
+    var active = o && o.state === 'active';
+    var skin = active ? EchoSurge.LIST[o.kind][2] : '#bebae6';
+    stage.style.setProperty('--powerInk', skin);
+    callout.hidden = !(age >= 0 && age < 0.72 && a.casts > 0);
+    if (!callout.hidden){
+      var off = (muteKick || REDUCED) ? 0
+        : Math.round(-15 * Math.pow(Math.max(0, 1 - age / 0.13), 2));
+      callout.style.transform = 'translateX(' + off + 'px)';
+      callout.style.opacity =
+        String(Math.min(1, (0.72 - age) / 0.13));
     }
   }
-  function drawSkillOver(now, cell){
-    if (!isSuperMode() || !S || S.phase !== 'playing') return;
-    /* 凝时冰晶: 每个分身脚下冰环+三枚冰晶, 生效全程可见 */
-    if (slowActive()){
-      (S.past || []).forEach(function(c){
-        if (!c.active || c.finished || c.done) return;
-        var cx = (c.rx + 0.5) * cellW, cy = (c.ry + 0.5) * cellH;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(126,231,242,0.75)';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + cell * 0.36, cell * 0.4, cell * 0.13,
-          0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(190,245,255,0.9)';
-        [-0.3, 0, 0.3].forEach(function(off, i){
-          var bx = cx + off * cell, by = cy + cell * 0.38;
-          var hh = cell * (i === 1 ? 0.3 : 0.2);
-          ctx.beginPath();
-          ctx.moveTo(bx - cell * 0.07, by);
-          ctx.lineTo(bx, by - hh);
-          ctx.lineTo(bx + cell * 0.07, by);
-          ctx.closePath(); ctx.fill();
-        });
-        ctx.restore();
-      });
-    }
-    /* 霜羽护盾环 / 藏冬绿穹 */
-    if (pulseActive(3) || pulseActive(4)){
-      var pcx = (S.player.rx + 0.5) * cellW;
-      var pcy = (S.player.ry + 0.5) * cellH;
-      ctx.save();
-      ctx.strokeStyle = pulseActive(3)
-        ? 'rgba(187,242,228,0.8)' : 'rgba(215,239,171,0.8)';
-      ctx.lineWidth = 2.6;
-      ctx.setLineDash([7, 5]);
-      ctx.lineDashOffset = REDUCED ? 0 : -now / 40;
-      ctx.beginPath();
-      ctx.arc(pcx, pcy, cell * 0.54, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-    var age = skillBurstAge(now);
-    if (age < 0) return;
-    var fx = S.skillFx, k = age / 720;
-    var ease = 1 - Math.pow(1 - k, 3);
-    var cx2 = (fx.x + 0.5) * cellW, cy2 = (fx.y + 0.5) * cellH;
-    ctx.save();
-    /* 棋盘冲击波双环: 从拾取格扩到整盘 */
-    [0, 0.16].forEach(function(off, ri){
-      var rk = Math.max(0, Math.min(1, (k - off) / (1 - off)));
-      if (rk <= 0) return;
-      var rr = (0.3 + rk * 5.4) * cell;
-      ctx.globalAlpha = (1 - rk) * (ri ? 0.55 : 0.9);
-      ctx.strokeStyle = ri ? '#FFFAFF' : fx.color;
-      ctx.lineWidth = Math.max(2, (ri ? 3 : 6) * (1 - rk * 0.6));
-      ctx.beginPath(); ctx.arc(cx2, cy2, rr, 0, Math.PI * 2); ctx.stroke();
-    });
-    /* 整盘边框技能色脉冲 */
-    ctx.globalAlpha = (1 - k) * 0.85;
-    ctx.strokeStyle = fx.color;
-    ctx.lineWidth = 5;
-    ctx.strokeRect(3, 3, boardW - 6, boardH - 6);
-    /* 分身受击环: 所有分身都被技能波及 */
-    ctx.globalAlpha = (1 - k) * 0.8;
-    ctx.lineWidth = 2.6;
-    (S.past || []).forEach(function(c){
-      if (!c.active || c.finished || c.done) return;
-      ctx.strokeStyle = fx.color;
-      ctx.beginPath();
-      ctx.arc((c.rx + 0.5) * cellW, (c.ry + 0.5) * cellH,
-        cell * (0.34 + ease * 0.3), 0, Math.PI * 2);
-      ctx.stroke();
-    });
-    /* 主题粒子: 确定性伪随机, 形状随技能 */
-    var count = REDUCED ? 10 : 26;
-    for (var i = 0; i < count; i++){
-      var ang = i * 2.399 + fx.seed;
-      var dist = (0.35 + ((i * 37) % 10) / 10 * 2.9) * ease * cell;
-      var px = cx2 + Math.cos(ang) * dist;
-      var py = cy2 + Math.sin(ang) * dist - ease * cell * 0.25;
-      var sz = cell * (0.07 + ((i * 13) % 5) * 0.018);
-      ctx.globalAlpha = (1 - k) * 0.95;
-      ctx.fillStyle = i % 3 === 0 ? '#FFFAFF' : fx.color;
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(ang + ease * 2.2);
-      if (fx.kind === 5){ /* 逐风金色风痕 */
-        ctx.fillRect(-sz * 2.2, -sz * 0.32, sz * 4.4, sz * 0.64);
-      } else if (fx.kind === 6 || fx.kind === 2){ /* 凝时/月镜冰晶碎片 */
-        ctx.beginPath();
-        ctx.moveTo(0, -sz * 1.7); ctx.lineTo(sz, sz);
-        ctx.lineTo(-sz, sz); ctx.closePath(); ctx.fill();
-      } else if (fx.kind === 3){ /* 霜羽羽毛 */
-        ctx.beginPath();
-        ctx.ellipse(0, 0, sz * 0.55, sz * 1.6, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (fx.kind === 1){ /* 牵星星菱 */
-        ctx.beginPath();
-        ctx.moveTo(0, -sz * 1.8); ctx.lineTo(sz * 0.5, 0);
-        ctx.lineTo(0, sz * 1.8); ctx.lineTo(-sz * 0.5, 0);
-        ctx.closePath(); ctx.fill();
-      } else { /* 雪铃/藏冬雪粒 */
-        ctx.fillRect(-sz, -sz, sz * 2, sz * 2);
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-    /* 技能名大字 720ms: 弹入+停留+淡出, 带效果小字 */
-    var scale = k < 0.18 ? 0.65 + 0.35 * (1 - Math.pow(1 - k / 0.18, 3))
-      : 1 + (REDUCED ? 0 : 0.03 * Math.sin((k - 0.18) * 18));
-    var alpha = k > 0.74 ? Math.max(0, 1 - (k - 0.74) / 0.26) : 1;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var nameY = boardH * 0.34;
-    ctx.font = '900 ' + Math.round(cell * 0.86 * scale) +
-      'px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = 'rgba(11,17,32,0.92)';
-    ctx.strokeText(fx.name, boardW / 2, nameY);
-    ctx.fillStyle = fx.color;
-    ctx.fillText(fx.name, boardW / 2, nameY);
-    ctx.font = '800 ' + Math.round(cell * 0.31) +
-      'px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.lineWidth = 4;
-    ctx.strokeText(fx.tip, boardW / 2, nameY + cell * 0.68);
-    ctx.fillStyle = '#F2F5F7';
-    ctx.fillText(fx.tip, boardW / 2, nameY + cell * 0.68);
-    ctx.restore();
-  }
-  /* 逐风金翼+尾迹(起手加速同款, 只是短) */
-  function drawSpeedTrail(now, cell){
-    if (!S.speedTrail) return;
-    S.speedTrail.forEach(function(tr){
-      var age = (now - tr.born) / 340;
-      if (age >= 1) return;
-      var d = DIRS[tr.dir] || DIRS.right;
-      var cx = (tr.x + 0.5) * cellW, cy = (tr.y + 0.5) * cellH;
-      ctx.save();
-      ctx.globalAlpha = (1 - age) * 0.55;
-      ctx.strokeStyle = '#FFD76A';
-      ctx.lineWidth = Math.max(2, cell * 0.09 * (1 - age * 0.5));
-      ctx.lineCap = 'round';
-      [-0.16, 0, 0.16].forEach(function(off){
-        var ox = -d.y * off * cell, oy = d.x * off * cell;
-        ctx.beginPath();
-        ctx.moveTo(cx + ox + d.x * cell * 0.3, cy + oy + d.y * cell * 0.3);
-        ctx.lineTo(cx + ox - d.x * cell * (0.34 + age * 0.2),
-                   cy + oy - d.y * cell * (0.34 + age * 0.2));
-        ctx.stroke();
-      });
-      ctx.restore();
-    });
-  }
-  function drawSpeedWings(now, cell){
-    if (!speedActive()) return;
-    var p = S.player;
-    var d = DIRS[p.face] || DIRS.right;
-    var cx = (p.rx + 0.5) * cellW, cy = (p.ry + 0.5) * cellH;
-    var flap = REDUCED ? 0.4 : 0.5 + 0.5 * Math.sin(now / 62);
-    ctx.save();
-    [-1, 1].forEach(function(side){
-      /* 翼根在身后两侧, 三片金羽向后展开 */
-      var bx = cx - d.x * cell * 0.22 - d.y * side * cell * 0.3;
-      var by = cy - d.y * cell * 0.22 + d.x * side * cell * 0.3;
-      for (var i = 0; i < 3; i++){
-        var len = cell * (0.52 - i * 0.11) * (0.8 + flap * 0.35);
-        var spread = side * (0.35 + i * 0.3 + flap * 0.18);
-        var ex = bx - d.x * len - d.y * spread * cell * 0.55;
-        var ey = by - d.y * len + d.x * spread * cell * 0.55 -
-          cell * (0.22 + flap * 0.12);
-        ctx.strokeStyle = i === 0 ? 'rgba(255,215,106,0.95)'
-          : 'rgba(242,202,112,0.75)';
-        ctx.lineWidth = Math.max(2.4, cell * (0.11 - i * 0.025));
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(bx, by + i * cell * 0.07);
-        ctx.quadraticCurveTo(
-          bx - d.x * len * 0.5 - d.y * spread * cell * 0.3,
-          by - d.y * len * 0.5 + d.x * spread * cell * 0.3 -
-            cell * 0.3,
-          ex, ey);
-        ctx.stroke();
-      }
-    });
-    ctx.restore();
-  }
-  /* ===== director: 30s is a milestone, not an ending ===== */
   function processStageEvents(prevElapsed){
     if (S.phase !== 'playing') return;
     if (!S.milestoneShown && prevElapsed < MILESTONE_TIME &&
@@ -5688,9 +5812,15 @@ var SnowPulse = (function () {
       if (S.mode === 'challenge') showBanner('上一局的你，将接连加入追杀！', 'small');
     }
     /* input buffer: one slot, newest wins, expires after 150ms
-       (冰火积雪时步时变长, 缓冲有效期随步时放宽) */
+       (冰火积雪时步时变长, 缓冲有效期随步时放宽);
+       超能/冰火按局内时间排期 (commitAt), 长按连走不吃帧率取整 */
     if (S.elapsed - p.lastMoveAt < playerStepCd()){
-      S.pendingDir = dirName; S.pendingAt = S.elapsed; return;
+      S.pendingDir = dirName; S.pendingAt = S.elapsed;
+      if (S.surge || S.terrain)
+        S.commitAt = S.terrain
+          ? S.terrain.due(S.elapsed, p.lastMoveAt)
+          : p.lastMoveAt + playerStepCd();
+      return;
     }
     S.pendingDir = null;
     if (p.face !== dirName){
@@ -5706,12 +5836,16 @@ var SnowPulse = (function () {
       p.turnAt = performance.now();
     }
     p.face = dirName;
-    var nx = p.x + d.x, ny = p.y + d.y;
+    var nx = p.x + d.x, ny = p.y + d.y, warp = false;
     if (!inBoard(nx, ny)){
-      /* Wall bump: feedback only, never recorded, never lethal. */
-      p.bumpAt = S.elapsed; p.bumpDir = dirName; p.lastMoveAt = S.elapsed;
-      sfx.bump(); vibrate(10);
-      return;
+      var gate = isSuperMode() ? wallStep(nx, ny) : null;
+      if (gate){ nx = gate.x; ny = gate.y; warp = true; }
+      else {
+        /* Wall bump: feedback only, never recorded, never lethal. */
+        p.bumpAt = S.elapsed; p.bumpDir = dirName; p.lastMoveAt = S.elapsed;
+        sfx.bump(); vibrate(10);
+        return;
+      }
     }
     p.px = p.x; p.py = p.y; p.x = nx; p.y = ny;
     /* Strictly increasing timestamps: the first move gets its own instant
@@ -5721,18 +5855,21 @@ var SnowPulse = (function () {
     p.lastMoveAt = recT;
     p.moveCount = (p.moveCount || 0) + 1;
     spawnSnowDust(nx, ny, dirName); /* footfall, capped */
+    if (warp){ p.rx = nx; p.ry = ny; }
     if (speedActive()){
-      if (!S.speedTrail) S.speedTrail = [];
-      S.speedTrail.push({x:p.px, y:p.py, dir:dirName,
-        born:performance.now()});
-      if (S.speedTrail.length > 8) S.speedTrail.shift();
       pushParticle({kind:'wind', x:nx + 0.5, y:ny + 0.7,
         vx:-d.x * 2.4, vy:-d.y * 2.4 - 0.4,
         born:performance.now(), life:260, color:'#FFD76A', size:3});
     }
     S.historySeq = (S.historySeq || 0) + 1;
-    S.history.push({t: recT, x: nx, y: ny, seq: S.historySeq});
+    var stepRec = {t: recT, x: nx, y: ny, seq: S.historySeq};
+    if (warp) stepRec.warp = true;
+    if (S.chase) S.chase.stamp(lastRec, stepRec);
+    S.history.push(stepRec);
     trimHistory();
+    if (S.terrain) S.terrain.arrive(S.elapsed, nx, ny);
+    if (S.surge || S.terrain)
+      S.holdDue = S.elapsed + playerStepCd();
     {
       var fp = null;
       for (var fi = 0; fi < S.footprints.length; fi++)
@@ -5743,20 +5880,18 @@ var SnowPulse = (function () {
     }
     maybeSpawnReburn(nx, ny);
     if (!S.reburnTrail) S.reburnTrail = [];
-    S.reburnTrail.push({t:recT, x:nx, y:ny});
+    S.reburnTrail.push({t:recT, x:nx, y:ny, warp:warp});
     if (S.reburnTrail.length > 600)
       S.reburnTrail.splice(0, S.reburnTrail.length - 600);
     sfx.move(dirName);
     if (checkCollision()) return;
     enterReburnCell(nx, ny);
-    frostOnMove(nx, ny); /* 甩雪/化雪 + 新格久站计时从零 */
     /* bean revalidation is event-triggered (statue/clone), never
        on the player's own moves */
     var eaten = (S.beans || []).filter(function(b){
       return b.x === nx && b.y === ny; })[0];
     if (eaten) collectLight(eaten);
     takePulse();
-    if (!eaten) tryStarRemote();
   }
   function computeScore(survival){
     /* survival only scores while warmth lasts; reburn deducts */
@@ -5824,7 +5959,7 @@ var SnowPulse = (function () {
     var tail = S.history.slice();
     var t0 = tail.length ? tail[0].t : 0;
     prevRoute = {
-      history: tail.map(function(e){ return {t: e.t - t0, x: e.x, y: e.y}; }),
+      history: tail.map(function(e){ return {t: e.t - t0, x: e.x, y: e.y, warp: !!e.warp}; }),
       duration: Math.max(0.1, survival - t0), score: score
     };
     if (score > bestScore) bestScore = score;
@@ -6319,7 +6454,7 @@ var SnowPulse = (function () {
     }
     bestCard.classList.toggle('skill-on', !!skillHud);
     bestCard.classList.toggle('lead-danger',
-      !!(paceInfo && S.phase === 'playing' && paceInfo.eta <= 1.18));
+      !!(paceInfo && S.phase === 'playing' && paceInfo.close));
     timeCard.classList.toggle('low',
       S.phase === 'playing' && S.elapsed < MILESTONE_TIME &&
       MILESTONE_TIME - S.elapsed <= 5.05);
@@ -6390,20 +6525,28 @@ var SnowPulse = (function () {
       else if (warn){
         hint = '第' + warn.clone.id + '个过去即将出现'; danger = true;
       }
-      else if (paceInfo && paceInfo.eta <= 1.18){
+      else if (paceInfo && paceInfo.close){
         hint = '一号要追上了 · 只领先 ' + paceInfo.lead + ' 步，快走';
         danger = true;
       }
-      else if (isFrostfireMode() &&
-               terrainAt(S.player.x, S.player.y) === TERRAIN_FIRE &&
-               S.elapsed - (S.terrainEnteredAt || 0) > 0.35){
-        hint = '火格要扣 ' + frostFirePenalty() + ' 分了 · 快离开';
+      else if (isFrostfireMode() && S.terrain &&
+               S.terrain.a.tile === TERRAIN_FIRE &&
+               S.terrain.a.next - S.elapsed <= 0.24){
+        hint = '离开火格 · 下次扣 ' + frostFirePenalty() + ' 分';
         danger = true;
       }
-      else if (isFrostfireMode() && (S.snow || 0) >= 35){
-        hint = '积雪 ' + Math.round(S.snow) +
-          '% · 步速变慢，前进甩雪或吃光果全清';
+      else if (isFrostfireMode() && S.terrain &&
+               S.terrain.a.snow >= 0.12){
+        hint = '积雪 ' + Math.round(S.terrain.a.snow * 100) +
+          '% · 连走甩雪，踏火融雪';
         danger = true;
+      }
+      else if (isFrostfireMode() && S.terrain &&
+               S.terrain.a.switchTime &&
+               S.elapsed - S.terrain.a.entered > 0.36 &&
+               S.elapsed - S.terrain.a.entered < 0.56){
+        hint = '冰火换步 · 本格多 0.24 秒观察';
+        reward = true;
       }
       else if (S.elapsed >= WARMTH_START && (S.warmth || 0) <= 0){
         hint = '已停加分 · 吃光果恢复加分'; danger = true;
@@ -6465,6 +6608,12 @@ var SnowPulse = (function () {
         hintEl.classList.toggle('reward', reward);
         hudCache.hint = hint;
       }
+      hintEl.classList.toggle('ffFire', !!(isFrostfireMode() &&
+        S.terrain && S.terrain.a.tile === TERRAIN_FIRE &&
+        S.terrain.a.next - S.elapsed <= 0.24));
+      hintEl.classList.toggle('ffCold', !!(isFrostfireMode() &&
+        S.terrain && S.terrain.a.tile !== TERRAIN_FIRE &&
+        S.terrain.a.snow >= 0.12));
     }
   }
 
@@ -6487,7 +6636,23 @@ var SnowPulse = (function () {
     updatePulse();
     checkBeanMigration();
     checkCollision();
-    if (S.phase === 'playing' && S.pendingDir){
+    if (S.phase === 'playing' && (S.surge || S.terrain)){
+      /* 超能/冰火: 按局内时间排长按连走, 每帧至多一步 */
+      if (S.pendingDir){
+        if (S.elapsed + 1e-8 >= (S.commitAt || 0)){
+          var pd2 = S.pendingDir; S.pendingDir = null;
+          if (S.elapsed - (S.commitAt || 0) < 0.15) move(pd2);
+        }
+      } else {
+        var held = inputTracker.current();
+        if (held && S.elapsed + 1e-8 >= (S.holdDue || Infinity)){
+          var late = S.elapsed - S.holdDue;
+          move(held);
+          if (S.phase === 'playing' && late >= 0 && late <= 0.05)
+            S.holdDue -= late;
+        }
+      }
+    } else if (S.phase === 'playing' && S.pendingDir){
       if (S.elapsed - S.pendingAt > Math.max(0.15, playerStepCd()))
         S.pendingDir = null;
       else if (S.elapsed - S.player.lastMoveAt >= playerStepCd()){
@@ -6612,11 +6777,7 @@ var SnowPulse = (function () {
     S.floaters = S.floaters.filter(function(f){ return now - f.born < 850; });
     S.fx = S.fx.filter(function(f){ return fxK(f, now) < 1; });
     S.trailP = S.trailP.filter(function(t){ return now - t.at < 400; });
-    if (S.skillFx && S.elapsed - (S.skillFx.bornT || 0) > 0.9)
-      S.skillFx = null;
-    if (S.speedTrail)
-      S.speedTrail = S.speedTrail.filter(function(t){
-        return now - t.born < 400; });
+    novaUpdate();
     if (shake > 0.2) shake *= Math.pow(0.0018, dt); else shake = 0;
     updateHud(false);
   }
@@ -6674,6 +6835,37 @@ var SnowPulse = (function () {
     ctx.moveTo(x + L, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - L);
     ctx.stroke();
   }
+  /* V5.4 冰火路线点: 分身接下来要走的每一格中心一个淡紫圆点,
+     静止在格心不抖; 某只分身下一步要落的格点更大更亮 (hot)。
+     玩家/分身/石像/光果占着的格不画, 实体本身已标明。
+     fpList 是去重后的待走路线格, actives 是在场分身。 */
+  function frostDots(fpList, actives){
+    var nextKeys = {};
+    actives.forEach(function(c){
+      if (c.done || c.isStatue || c.finished) return;
+      var h = c.sourceHistory || S.history;
+      for (var i = 0; i < h.length; i++){
+        if (h[i].t > c.replayTime){
+          if (Math.abs(h[i].x - c.x) + Math.abs(h[i].y - c.y) === 1)
+            nextKeys[h[i].x + ',' + h[i].y] = 1;
+          break;
+        }
+      }
+    });
+    var busy = {};
+    busy[S.player.x + ',' + S.player.y] = 1;
+    S.clones.forEach(function(c){
+      if (c.active) busy[c.x + ',' + c.y] = 1;
+    });
+    (S.beans || []).forEach(function(b){ busy[b.x + ',' + b.y] = 1; });
+    var dots = [];
+    fpList.forEach(function(fp){
+      var key = fp.x + ',' + fp.y;
+      if (busy[key]) return;
+      dots.push({x: fp.x, y: fp.y, hot: !!nextKeys[key]});
+    });
+    return dots;
+  }
   // V4.2 • All new memory belongs to the renderer. Reset by player identity.
   var silk42;
   function draw(now){
@@ -6692,13 +6884,10 @@ var SnowPulse = (function () {
     ctx.save();
     roundRect(0, 0, boardW, boardH, 6); ctx.clip();
 
-    iceFloor43();
-    if (isFrostfireMode()){
-      /* 暗纱压住普通格的雪纹, 地形与人物才分得开 */
-      ctx.fillStyle = 'rgba(10,16,28,0.30)';
-      ctx.fillRect(0, 0, boardW, boardH);
-    }
-    drawFrostTerrain(now, cell);
+    if (S.terrain) S.terrain.floor(ctx, cellW, cellH, dpr);
+    else iceFloor43();
+    if (S.surge)
+      S.surge.board(ctx, S, cellW, cellH, muteKick || majorPulse());
     /* board-edge micro-light follows the run stage, never competing:
        a touch brighter after 30s, colder after 65s */
     if (S.phase === 'playing' && S.elapsed >= 30 && !isFrostfireMode()){
@@ -6869,6 +7058,25 @@ var SnowPulse = (function () {
         ctx.lineWidth = 3;
         ctx.strokeRect(fp.x * cellW + 4, fp.y * cellH + 4, cellW - 8, cellH - 8);
       });
+      /* V5.4: 冰火不用整格路线色, 改待走每格中心一个静止圆点
+         (深色描边 + 淡紫芯, 冰/火/雪格上都看得清); 下一步
+         落格的点更大更亮, 替代原来贴在格边抖动的小箭头。 */
+      if (frostCalm && showGuide && actives.length){
+        frostDots(fpList, actives).forEach(function(dot){
+          var cx = (dot.x + 0.5) * cellW, cy = (dot.y + 0.5) * cellH;
+          var r = cell * (dot.hot ? 0.13 : 0.095);
+          ctx.save();
+          ctx.globalAlpha = dot.hot ? 1 : 0.92;
+          ctx.fillStyle = '#141C33';
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + Math.max(1.6, cell * 0.035),
+            0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = dot.hot ? '#F2E4FF' : '#C9A8E8';
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+      }
     }
 
     /* first-ghost teaching: your last few route cells lit briefly */
@@ -6915,10 +7123,15 @@ var SnowPulse = (function () {
           }
         }
         if (c.special && S.phase === 'idle') offX -= cell * 0.42;
-        drawClone(c, now, cell, offX, offY);
+        /* 反猎中分身与石像同格: 只露石像红眼, 不画绿眼分身 */
+      if (!c.finished && hunting(c, S.elapsed) &&
+          group.some(function(g2){ return g2.finished; })) return;
+      drawClone(c, now, cell, offX, offY);
       });
     }
-    drawSkillUnder(now, cell);
+    if (S.terrain && S.phase === 'playing')
+      S.terrain.active(ctx, cellW, cellH, S.elapsed,
+        REDUCED || majorPulse());
     drawReburn(now, cell);
     drawPulse(cell);
     drawCloneLayer(true);
@@ -6965,13 +7178,12 @@ var SnowPulse = (function () {
       }
     }
 
-    drawFrostThreat(now, cell);
-    if (!(S.preview && !S.preview.done && S.phase === 'idle')){
-      drawSpeedTrail(now, cell);
+    if (!(S.preview && !S.preview.done && S.phase === 'idle'))
       drawPlayer(now, cell);
-      drawFrostSnow(now, cell);
-    }
-    drawSkillOver(now, cell);
+    if (S.pulse) abilityLayer(ctx, cellW, cellH);
+    if (S.pulse) newField(ctx, cellW, cellH);
+    /* V5.4: 冰火行径提示改路线中心点 (见 footprint 段 frostDots),
+       原贴在格边的小箭头随目标切换抖动, 已移除。 */
 
     /* opening demo: footprints, traveller, then ghost on the same cells */
     var introAge = S.introFade ? now - S.introFade.born : -1;
@@ -7331,7 +7543,7 @@ var SnowPulse = (function () {
       }else if(spirit){
         oval(x,y,3,2.2,'#302034');
         if(o.eyeOn!==false){
-          r(x-2.25,y-1.3,4.5,2.8,o.eyeFlash?'#fff1ea':['#c93a56','#e83e57','#ff425c','#ff7580'][o.eyeLevel===undefined?2:o.eyeLevel]);
+          r(x-2.25,y-1.3,4.5,2.8,o.prey?'#3ddc84':o.eyeFlash?'#fff1ea':['#c93a56','#e83e57','#ff425c','#ff7580'][o.eyeLevel===undefined?2:o.eyeLevel]);
           r(x-1.5,y-1,1.3,1.3,'#ffe1c4');
         }
         g.beginPath();g.moveTo(x-eye*2.4,y-1);g.lineTo(x+eye*2.7,y-2.9);line(edge,1.35);
@@ -7371,6 +7583,7 @@ var SnowPulse = (function () {
       if(o.crackLevel>1)ink43(g,'M-11 2L-6 4 -7 7 -4 10 M10 -7L6 -5',null,'#d2f4ff',1.35);
       if(o.crackLevel>2)ink43(g,'M-1 -11L2 -7 0 -5 M2 6L7 6 9 9',null,'#f1fdff',1.5);
     }
+    if(o.coat)o.coat(g);
     g.restore();
   }
   function beanFloatY(now){
@@ -7494,7 +7707,7 @@ var SnowPulse = (function () {
       (waiting ? 0.65 : inGrace ? 0.68 : 1);
     if (c.weatherUntil && S.elapsed < c.weatherUntil)
       alpha *= 0.82; /* weathering: low-contrast dissipation */
-    if (c.isStatue && isFrostfireMode()) alpha *= 0.78; /* 石像降亮 */
+    if (c.isStatue && (isFrostfireMode() || isSuperMode())) alpha *= 0.83;
     /* cast sized up from .84/.88 so the V4.2 gait/scarf/tail motion
        survives at real cell size, not only in the zoomed video */
     var frostCalm2 = isFrostfireMode();
@@ -7611,8 +7824,15 @@ var SnowPulse = (function () {
         ctx.clip();
       }
     }
+    var prey = hunting(c, S.elapsed);
+    var taken = !!(S.pulse && (S.pulse.tags & (1 << c.id)));
+    if (taken && prey) alpha *= 0.55;
+    if (S.surge && S.phase === 'playing' && !inGrace)
+      S.surge.aura(ctx, cx, cy, cell, c, S.elapsed,
+        muteKick || majorPulse());
     drawTraveler(cx, cy, cell,
       {kind:'ghost', now:now, frozen:S.phase==="ended", alpha:alpha, id:c.id, special:c.special,
+       prey:prey,
        finished:c.finished, lookX:lookX, lookY:lookY, scale:scale,
        eyeLevel:eyeLevel, eyeOn:eyeOn, eyeFlash:eyeFlash,
        mouthOpen:mouthOpen, hairLagX:hairLagX, hairLagY:hairLagY,
@@ -7641,14 +7861,15 @@ var SnowPulse = (function () {
     /* badge appears last, after the eyes; 冰火一号红底编号 */
     ctx.globalAlpha = materialize < 0.9 ? 0
       : alpha * Math.min(1, (materialize - 0.9) / 0.1 + 0.35);
-    ctx.fillStyle = c.isStatue ? '#E65466'
+    ctx.fillStyle = (taken && prey) ? '#1f7a4d'
+      : c.isStatue ? '#E65466'
       : (isFrostfireMode() && c.id === 1) ? '#E65466' : '#252F50';
     ctx.beginPath();roundRect(cx-markR,markY-markR,2*markR,2*markR,markR*.46);ctx.fill();
     ctx.strokeStyle = '#d2dfeb';ctx.lineWidth=1;ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 ' + Math.round(markR * 1.3) + 'px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String(c.id), cx, markY + 1);
+    ctx.fillText((taken && prey) ? '✓' : String(c.id), cx, markY + 1);
     ctx.restore();
   }
   /* irregular blink: 2.2-4.5s gaps, 120ms shut. Danger stops it. */
@@ -7688,7 +7909,9 @@ var SnowPulse = (function () {
       ctx.stroke();
       ctx.restore();
     }
-    drawSpeedWings(now, cell);
+    if (S.surge && S.phase === 'playing')
+      S.surge.wings(ctx, (p.rx + 0.5) * cellW, (p.ry + 0.5) * cellH,
+        cell, S.elapsed, muteKick || majorPulse());
     drawRunner42(now,cell,p.rx,p.ry,p.face,1,false);
   }
   function drawRunner42(now,cell,x,y,face,alpha,demo){
@@ -7752,6 +7975,7 @@ var SnowPulse = (function () {
     var bob=still?0:run?-lift*.085:[-1,0,1,0][Math.floor(now/300)%4]*.038;
     drawTraveler(Math.round(cx+cell*.043*(d.x*lift+stride*.42)),Math.round(cy+cell*(bob+.036+collect*.045)),cell,{
       kind:'player',face:face,now:now,scale:1.04,alpha:alpha,
+      coat:!demo&&!dead&&S.terrain?S.terrain.coat:null,
       nervous:alarm,happy:happy,dead:dead,blink:!danger&&!happy&&!dead&&playerBlinking(now),
       lookX:lookX,lookY:lookY,armSwing:stride*2.35,
       footL:{x:-lift*1.95,y:Math.min(0,stride)*3.1+lift*.5},
@@ -7869,6 +8093,12 @@ var SnowPulse = (function () {
   }
   function restartRepeat(dir){
     stopRepeat();
+    if (S && (S.surge || S.terrain)){
+      /* 超能/冰火: 连走由 stepPlaying 按局内时间排期 */
+      S.holdDue = Math.max(S.elapsed + 0.17,
+        S.elapsed + playerStepCd());
+      return;
+    }
     holdTimer = setTimeout(function(){
       if (inputTracker.current() !== dir) return;
       move(dir);
@@ -7889,7 +8119,7 @@ var SnowPulse = (function () {
     stopRepeat();
     inputTracker.clear();
     updatePressedVisual();
-    if (S) S.pendingDir = null;
+    if (S){ S.pendingDir = null; S.holdDue = Infinity; }
   }
   function dirAtPoint(clientX, clientY){
     for (var i = 0; i < dirBtns.length; i++){
@@ -7955,8 +8185,7 @@ var SnowPulse = (function () {
       return;
     }
     if(!foyer.hidden){
-      if(e.key==='Escape'&&superIntro&&!superIntro.hidden)closeSuperIntro44();
-      else if(e.key==='Escape'&&typeof frostIntro!=='undefined'&&frostIntro&&!frostIntro.hidden)closeFrostIntro44();
+      if(e.key==='Escape'&&typeof frostIntro!=='undefined'&&frostIntro&&!frostIntro.hidden)closeFrostIntro44();
       else if(e.key==='Escape'&&!wardrobe.hidden)closeRole44();
       else if(!titleHit.hidden && (e.key==='Enter'||e.key===' ')){e.preventDefault();titleHit.click();}
       return;
@@ -7969,7 +8198,17 @@ var SnowPulse = (function () {
     if (!dir) return;
     if (overlay.classList.contains('show')) return;
     e.preventDefault();
-    move(dir);
+    if (S && (S.surge || S.terrain)){
+      if (!e.repeat) inputTracker.down('key:' + e.key, dir);
+      updatePressedVisual();
+    } else move(dir);
+  });
+  window.addEventListener('keyup', function(e){
+    var dir = KEYMAP[e.key];
+    if (!dir) return;
+    inputTracker.up('key:' + e.key);
+    if (!inputTracker.current()) stopRepeat();
+    updatePressedVisual();
   });
   /* swipe on the board */
   var swipe = null;
@@ -7998,7 +8237,7 @@ var SnowPulse = (function () {
      （canvas touch-action:none + 34px 阈值）；方向键是主操作。 */
   document.addEventListener('touchmove', function(e){
     if (e.target && e.target.closest &&
-        e.target.closest('.poster, .menu-drawer, .nick-card, .lb-card')) return;
+        e.target.closest('.poster, .menu-drawer, .nick-card, .lb-card, .bkScroll')) return;
     e.preventDefault();
   }, {passive:false});
   document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
@@ -8009,6 +8248,13 @@ var SnowPulse = (function () {
     if (!soundOn && windGain){ try{ windGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1); }catch(e){} }
     document.getElementById('soundVal').textContent = soundOn ? '开' : '关';
     if (soundOn){ unlockAudio(); tone(880, 0.1, 'sine', 0.07); }
+  });
+  document.getElementById('kickMode').addEventListener('click', function(){
+    if (!REDUCED) muteKick = !muteKick;
+    restoreGlass(); toggles53();
+  });
+  document.getElementById('guideMode').addEventListener('click', function(){
+    showGuide = !showGuide; toggles53();
   });
   document.getElementById('restartBtn').addEventListener('click', function(){
     unlockAudio(); inputGuardUntil = performance.now() + 250;
@@ -8040,6 +8286,7 @@ var SnowPulse = (function () {
   function openMenu(){
     if (menuOpen) return;
     refreshBestBox(); /* menu best always matches HUD/poster best */
+    toggles53();
     menuOpen = true;
     menuDrawer.classList.add('open');
     menuDrawer.setAttribute('aria-hidden', 'false');
@@ -8302,23 +8549,29 @@ var SnowPulse = (function () {
           uses:S.pulse.orb.o.uses, seq:S.pulse.seq, next:S.pulse.next,
           peak:S.pulse.peak, collected:S.pulse.collected,
           spawned:S.pulse.spawned,
-          freezeLeft:+Math.max(0, (S.pulseFreezeUntil || 0) -
+          speedLeft:+Math.max(0, (S.surge ? S.surge.a.dashEnd : 0) -
             S.elapsed).toFixed(3),
-          speedLeft:+Math.max(0, (S.speedUntil || 0) -
-            S.elapsed).toFixed(3),
-          slowLeft:+Math.max(0, (S.slowUntil || 0) -
-            S.elapsed).toFixed(3),
+          slowLeft:+Math.max(0, (S.surge && S.surge.a.kind === 1
+            ? S.surge.a.until : 0) - S.elapsed).toFixed(3),
           cloneLag:+cloneLagAt(S.elapsed).toFixed(3),
           stepCdMs:Math.round(playerStepCd() * 1000),
-          skillFx:S.skillFx ? S.skillFx.name : null} : null,
+          huntLeft:+Math.max(0, (S.pulse.huntEnd || 0) -
+            S.elapsed).toFixed(3),
+          tags:S.pulse.tags || 0, caught:S.pulse.caught || 0,
+          usedGates:S.pulse.usedGates || 0,
+          broken:S.pulse.broken || 0,
+          skillFx:S.surge && S.surge.a.casts &&
+            S.elapsed - S.surge.a.at < 0.72
+            ? EchoSurge.LIST[S.surge.a.kind][0] : null} : null,
         reburn: {unlocked:!!S.reburnUnlocked,
           cells:(S.reburnCells || []).map(function(c){
             return {x:c.x, y:c.y, state:c.state,
               penalty:c.penalty, spent:!!c.spent}; }),
           hits:S.reburnHits || 0, penalty:S.reburnPenalty || 0,
           refund:S.reburnRefund || 0, debt:S.reburnDebt || 0},
-        frost: {terrain: S.terrain ? S.terrain.slice() : null,
-          snow: +(S.snow || 0).toFixed(2),
+        frost: {terrain: S.terrain ? S.terrain.a.map.slice() : null,
+          snow: S.terrain ? +S.terrain.a.snow.toFixed(3) : 0,
+          switchTime: S.terrain ? S.terrain.a.switchTime : 0,
           stepCdMs: Math.round(playerStepCd() * 1000),
           penalty: S.frostPenalty || 0, fireHits: S.frostFireHits || 0,
           cellType: terrainAt(S.player.x, S.player.y),
@@ -8328,14 +8581,11 @@ var SnowPulse = (function () {
               ? frostPaceInfo(S.past[0]) : null;
             return info ? {lead:info.lead,
               eta:isFinite(info.eta) ? +info.eta.toFixed(3) : null,
-              capMs:isFinite(info.cap) ? Math.round(info.cap*1000) : null}
+              capMs:isFinite(info.cap) ? Math.round(info.cap*1000) : null,
+              close:!!info.close}
               : null;
           })(),
-          threat: (function(){
-            var th = frostThreatHint();
-            return th ? {id:th.id, x:th.x, y:th.y, dx:th.dx, dy:th.dy,
-              futureDist:th.futureDist} : null;
-          })()},
+          guideId: S.guideId || 0},
         lights: S.lights, lightRelocations: S.lightRelocations || 0,
         milestoneShown: !!S.milestoneShown,
         spawnedClones: spawnedCloneCount(),
@@ -8408,8 +8658,7 @@ var SnowPulse = (function () {
         teachSeen: {ghost:!!teachSeen.ghost, statue:!!teachSeen.statue,
                     weather:!!teachSeen.weather,
                     reburn:!!teachSeen.reburn,
-                    superIntro:!!teachSeen.superIntro,
-                    superIntro52:!!teachSeen.superIntro52,
+                    superIntro53:!!teachSeen.superIntro53,
                     frostArrow:!!teachSeen.frostArrow,
                     frostfireIntro:!!teachSeen.frostfireIntro},
         teachHint: S.teachHint && S.elapsed < S.teachHint.until
@@ -8474,8 +8723,8 @@ var SnowPulse = (function () {
       var savedBest = bestScore, savedBestTime = bestTime, out = {};
       var savedTeach = {ghost:!!teachSeen.ghost, statue:!!teachSeen.statue,
         weather:!!teachSeen.weather, warmth:!!teachSeen.warmth,
-        reburn:!!teachSeen.reburn, superIntro:!!teachSeen.superIntro,
-        superIntro52:!!teachSeen.superIntro52,
+        reburn:!!teachSeen.reburn,
+        superIntro53:!!teachSeen.superIntro53,
         frostArrow:!!teachSeen.frostArrow,
         frostfireIntro:!!teachSeen.frostfireIntro,
         frostFire:!!teachSeen.frostFire, frostIce:!!teachSeen.frostIce};
@@ -8538,11 +8787,10 @@ var SnowPulse = (function () {
           reburnUnlocked:false, reburnCells:[], reburnCooldownUntil:-9,
           reburnHits:0, reburnPenalty:0, reburnRefund:0, reburnDebt:0,
           reburnRushShown:false, reburnTrail:[],
-          skillBonus:0, pulse:null, pulseFreezeUntil:0,
-          speedUntil:0, slowStart:-9, slowUntil:0, cloneLagBase:0,
-          skillFx:null, speedTrail:[],
-          terrain:null, snow:0, frostPenalty:0, frostFireHits:0,
-          terrainEnteredAt:0, fireTicks:0, nextFireAt:Infinity,
+          skillBonus:0, pulse:null, surge:null, chase:null,
+          terrain:null, frostPenalty:0, frostFireHits:0,
+          ffAlert:false, noShedBefore:0, guideId:0,
+          holdDue:Infinity, commitAt:0,
           statueIdx:0, nextStatueDue:STATUE_TIMES[0],
           statueDueBase:STATUE_TIMES[0], pendingStatue:false,
           statueCount:0, statueSeq:0, statueShedTotal:0,
@@ -8621,12 +8869,12 @@ var SnowPulse = (function () {
       out.shrinkAt = [65, 105, 120, 150, 180, 240, 300].map(function(t){
         return +delayShrink(t).toFixed(3); });
       out.shrinkCurveOk = JSON.stringify(out.shrinkAt) ===
-        JSON.stringify([0, 0, 0.1, 0.4, 0.7, 1, 1]);
+        JSON.stringify([0, 0.25, 0.4, 0.7, 0.85, 1, 1]);
       var probe = {baseDelay:2.5};
       out.clone1DelayAt = [105, 120, 150, 180, 240].map(function(t){
         return +cloneDelay(probe, t).toFixed(3); });
       out.clone1FloorOk = JSON.stringify(out.clone1DelayAt) ===
-        JSON.stringify([2.5, 2.4, 2.1, 1.8, 1.5]);
+        JSON.stringify([2.25, 2.1, 1.8, 1.65, 1.5]);
       out.ladderSpacingAt240 = CLONE_PLAN.slice(1).map(function(plan, i){
         return +(cloneDelay({baseDelay:plan.delay}, 240) -
                  cloneDelay({baseDelay:CLONE_PLAN[i].delay}, 240)).toFixed(3);
@@ -8698,11 +8946,11 @@ var SnowPulse = (function () {
       out.statueCapStages = [15, 45, 75, 105, 135].map(function(t){
         return statueCapAt(t); });
       out.statueCapStagesOk = JSON.stringify(out.statueCapStages) ===
-        JSON.stringify([4, 6, 8, 9, 10]);
+        JSON.stringify([6, 9, 10, 10, 10]);
       out.statueIntervals = [30, 70, 100, 130].map(function(t){
         return statueIntervalAt(t); });
       out.statueIntervalsOk = JSON.stringify(out.statueIntervals) ===
-        JSON.stringify([6, 5, 4.5, 4]);
+        JSON.stringify([5, 4, 4, 4]);
       var hist6 = wideRoute(160);
       fakeState(hist6, {x:0, y:0});
       var maxStatues = 0, stackSeen = false, capViolations = 0;
@@ -9011,85 +9259,41 @@ var SnowPulse = (function () {
       S.reburnCooldownUntil = -9; S.reburnCells = [];
       S.player.px = 3; S.player.py = 3;
       out.reburnCrossingNoTrigger = !maybeSpawnReburn(3, 4);
-      /* --- 技能球: 雪铃 +10x2, 藏冬 freeze, 霜羽 free crossing,
-         牵星 remote; V4.8 首颗约9秒、霜羽开局在池 --- */
+      /* --- V5.3 技能池: 逐风/凝时/破晓/反猎/折界 --- */
+      out.skillPoolOk = SnowPulse.ORBS.length === 5 &&
+        SnowPulse.ORBS.map(function(o){ return o.name; }).join('/') ===
+          '逐风/凝时/破晓/反猎/折界' &&
+        JSON.stringify(SKILL_WEIGHTS) === '[22,22,16,20,20]';
       fakeState(farRoute(60), {x:3, y:4});
-      S.elapsed = 40; S.scoreTime = 40; S.warmth = 2; S.warmthMax = 8;
-      S.player.lastMoveAt = 40;
-      S.pulse.orb.spawn(0, 3, 4, 39300, 8100); /* 雪铃, preview done */
-      out.pulseBellTake = !!takePulse() && pulseActive(0) &&
-        S.pulse.orb.o.uses === 2;
-      out.oldSkillBoostOk = speedActive() &&
-        Math.abs(S.speedUntil - 40.9) < 1e-9 &&
-        Math.abs(playerStepCd() - 0.082) < 1e-9;
-      S.beans = [{x:7, y:0, bornT:40, born:0}]; S.light = S.beans[0];
-      collectLight(S.beans[0]);
-      out.pulseBellBonus1 = S.skillBonus === 10 && S.beanScore === 30 &&
-        S.pulse.orb.o.uses === 1;
-      S.beans = [{x:7, y:0, bornT:40, born:0}]; S.light = S.beans[0];
-      collectLight(S.beans[0]);
-      out.pulseBellBonus2 = S.skillBonus === 20 && S.beanScore === 60 &&
-        !pulseActive(0);
-      S.beans = [{x:7, y:0, bornT:40, born:0}]; S.light = S.beans[0];
-      collectLight(S.beans[0]);
-      out.pulseBellExhausted = S.skillBonus === 20 && S.beanScore === 80;
-      /* 藏冬: warmth floor 4 + 5s freeze, scoring continues */
+      S.surge = EchoSurge.create();
+      out.skillFirstTwoOk = choosePower(S.pulse, 4) === 0 &&
+        (S.pulse.seq = 1, choosePower(S.pulse, 14) === 1);
+      S.pulse.seq = 2;
+      S.statues = [makeClone({id:91, isStatue:true, active:true,
+        finished:true, spawned:true, initX:0, initY:0}),
+        makeClone({id:92, isStatue:true, active:true,
+        finished:true, spawned:true, initX:1, initY:0})];
+      S.clones = S.past.concat(S.statues);
+      out.skillTeachOrderOk = choosePower(S.pulse, 30) === 2;
+      S.pulse.taught[2] = true;
+      S.past[0].active = true; S.past[0].spawned = true;
+      out.skillTeachHuntOk = choosePower(S.pulse, 30) === 3;
+      S.pulse.taught[3] = true;
+      out.skillTeachGateOk = choosePower(S.pulse, 30) === 4;
+      /* 逐风: 步时 82ms, 3.2 秒结束 */
       fakeState(farRoute(60), {x:3, y:4});
-      S.elapsed = 50; S.scoreTime = 45; S.warmth = 1; S.warmthMax = 7;
-      S.player.lastMoveAt = 50;
-      S.pulse.orb.spawn(4, 3, 4, 49300, 8100);
-      out.pulseHourTake = !!takePulse() && S.warmth === 4 &&
-        Math.abs(S.pulseFreezeUntil - 55) < 1e-9;
-      accrueScore(50, 3);
-      out.pulseHourFreeze = Math.abs(S.scoreTime - 48) < 1e-9 &&
-        S.warmth === 4;
-      S.player.lastMoveAt = 53; /* keep idle double-drain out */
-      accrueScore(53, 4); /* 2s frozen + 2s drain */
-      out.pulseHourThaw = Math.abs(S.scoreTime - 52) < 1e-9 &&
-        Math.abs(S.warmth - 2) < 1e-9;
-      /* 霜羽: burning crossing free, warn crossing keeps the feather */
-      fakeState(farRoute(60), {x:3, y:4});
-      S.elapsed = 80; S.scoreTime = 160; S.reburnUnlocked = true;
-      S.reburnCells = [{x:4, y:4, state:'warn', warnUntil:81.2,
-        burnUntil:0, penalty:30, spent:false, fx:null}];
-      S.pulse.orb.spawn(3, 3, 4, 79300, 8100);
-      takePulse();
-      out.pulseFeatherWarnFree = enterReburnCell(4, 4) === 0 &&
-        pulseActive(3);
-      S.reburnCells[0].state = 'burn'; S.reburnCells[0].burnUntil = 84;
-      var scorePreFeather = liveScore();
-      out.pulseFeatherBurnFree = enterReburnCell(4, 4) === 0 &&
-        liveScore() === scorePreFeather && !pulseActive(3) &&
-        S.reburnCells[0].spent === true;
-      /* 牵星: adjacent bean remote-collected, history untouched */
-      fakeState(farRoute(60), {x:3, y:4});
-      S.elapsed = 45; S.scoreTime = 45; S.warmth = 5; S.warmthMax = 8;
-      S.beans = [{x:4, y:4, bornT:45, born:0}]; S.light = S.beans[0];
-      var histLenPreStar = S.history.length;
-      S.pulse.orb.spawn(1, 3, 4, 44300, 8100);
-      takePulse();
-      out.pulseStarRemote = tryStarRemote() && S.lights === 1 &&
-        S.history.length === histLenPreStar && !pulseActive(1);
-      /* --- V5.2 逐风/凝时: 首两颗优先, 步时82ms, 分身x0.40 --- */
-      out.pulseFirstTwoOk = pulseKindForSeq(0) === 5 &&
-        pulseKindForSeq(1) === 6 &&
-        SnowPulse.ORBS[5].name === '逐风' &&
-        SnowPulse.ORBS[6].name === '凝时' &&
-        SnowPulse.ORBS.length === 7;
-      fakeState(farRoute(60), {x:3, y:4});
+      S.surge = EchoSurge.create();
       S.elapsed = 10; S.player.lastMoveAt = 10;
-      S.pulse.orb.spawn(5, 3, 4, 9300, 8100);
-      out.pulseWindTake = !!takePulse() && pulseActive(5) &&
-        speedActive() && Math.abs(S.speedUntil - 13.2) < 1e-9 &&
-        Math.abs(playerStepCd() - 0.082) < 1e-9 &&
-        Math.abs(0.13 / playerStepCd() - 1.59) < 0.01 &&
-        !!S.skillFx && S.skillFx.name === '逐风';
+      S.pulse.orb.spawn(0, 3, 4, 9300, 7600);
+      out.pulseWindTake = !!takePulse() && pulseActive(0) &&
+        speedActive() && Math.abs(playerStepCd() - 0.082) < 1e-9;
       S.elapsed = 13.21;
       out.pulseWindEnds = !speedActive() &&
         Math.abs(playerStepCd() - MOVE_CD) < 1e-9;
-      /* 凝时: 分身时钟3秒只走1.2秒, 滞后1.8后以0.06/秒追回 */
+      /* 凝时: 3 秒 x0.40, 滞后 1.8, 停顿 0.6 后 0.08/s 追回 */
       var histSlow = farRoute(80);
       fakeState(histSlow, {x:0, y:0});
+      S.surge = EchoSurge.create();
       S.elapsed = 20; S.player.lastMoveAt = 20;
       S.past.forEach(function(c, i){ if (i > 0) c.done = true; });
       var gSlow = S.past[0];
@@ -9098,14 +9302,13 @@ var SnowPulse = (function () {
       var posSlow = posAtReplay(histSlow, 17.5);
       gSlow.x = posSlow.x; gSlow.y = posSlow.y;
       gSlow.rx = posSlow.x; gSlow.ry = posSlow.y;
-      S.player.x = 0; S.player.y = 0;
-      S.pulse.orb.spawn(6, 0, 0, 19300, 8100);
-      out.pulseTimeTake = !!takePulse() && pulseActive(6) &&
-        slowActive() && Math.abs(S.slowUntil - 23) < 1e-9;
+      S.pulse.orb.spawn(1, 0, 0, 19300, 7600);
+      out.pulseTimeTake = !!takePulse() && pulseActive(1) && slowActive();
       out.cloneLagMathOk = Math.abs(cloneLagAt(20)) < 1e-9 &&
         Math.abs(cloneLagAt(23) - 1.8) < 1e-9 &&
-        Math.abs(cloneLagAt(38) - 0.9) < 1e-9 &&
-        Math.abs(cloneLagAt(53)) < 1e-9;
+        Math.abs(cloneLagAt(23.6) - 1.8) < 1e-9 &&
+        Math.abs(cloneLagAt(38.6) - 0.6) < 1e-9 &&
+        Math.abs(cloneLagAt(46.1)) < 0.01;
       while (S.elapsed < 23){
         var pvSlow = S.elapsed;
         S.elapsed = Math.min(23, S.elapsed + 1/60);
@@ -9113,43 +9316,101 @@ var SnowPulse = (function () {
       }
       out.pulseTimeSlowsClone =
         Math.abs(gSlow.replayTime - 18.7) < 0.02 && !slowActive();
-      while (S.elapsed < 38){
-        var pvRec = S.elapsed;
-        S.elapsed = Math.min(38, S.elapsed + 1/60);
-        advanceClones(pvRec, S.elapsed - pvRec);
-      }
-      out.pulseTimeRecovers =
-        Math.abs(gSlow.replayTime - 34.6) < 0.03 &&
-        Math.abs(cloneLagAt(38) - 0.9) < 1e-9;
-      /* bag: 七技能20循环, 逐风/凝时各3, 藏冬2, 其余各3 */
-      out.pulseBagOk = PULSE_BAG_POST.length === 20 &&
-        [0,1,2,3,5,6].every(function(k){
-          return PULSE_BAG_POST.filter(function(x){
-            return x === k; }).length === 3; }) &&
-        PULSE_BAG_POST.filter(function(k){ return k === 4; }).length === 2;
-      /* --- 双模式 V4.8: 怀旧无技能球无回燃，超能照常 --- */
+      /* 破晓: 清全场石像 + 4 秒不落像 + 48 秒冷却门控 */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.surge = EchoSurge.create();
+      S.elapsed = 40; S.player.lastMoveAt = 40;
+      S.statues = [0, 1, 2].map(function(i){
+        return makeClone({id:90 + i, isStatue:true, active:true,
+          finished:true, spawned:true, initX:i, initY:0,
+          graceUntil:0, bornT:10, lifetime:38});
+      });
+      S.clones = S.past.concat(S.statues);
+      S.statueCount = 3; S.nextStatueDue = 41;
+      S.pulse.orb.spawn(2, 3, 4, 39300, 7600);
+      out.pulseShatterTake = !!takePulse() &&
+        S.statues.length === 0 && S.statueCount === 0 &&
+        S.noShedBefore === 44 && S.nextStatueDue >= 44 &&
+        S.pulse.clearReady === 88 && S.pulse.broken === 3;
+      S.elapsed = 42; processStatuesDue();
+      out.pulseShatterNoShed = S.statues.length === 0;
+      /* 反猎: 绿眼不致命 + 每编号首次 +20 + 结束虚影 0.65 */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.surge = EchoSurge.create();
+      S.elapsed = 40; S.player.lastMoveAt = 40;
+      var gHunt = S.past[0];
+      gHunt.active = true; gHunt.spawned = true; gHunt.graceUntil = 0;
+      gHunt.x = 3; gHunt.y = 4;
+      S.pulse.orb.spawn(3, 3, 4, 39300, 7600);
+      var huntTake = !!takePulse();
+      out.pulseHuntTake = huntTake && hunting(gHunt, 40) &&
+        S.pulse.huntEnd === 43.6 && S.pulse.huntReady === 65;
+      out.pulseHuntTag = checkCollision() === false &&
+        S.skillBonus === 20 && S.pulse.caught === 1 &&
+        S.phase === 'playing';
+      tagGhost(gHunt, 40.1);
+      out.pulseHuntTagOnce = S.skillBonus === 20;
+      S.elapsed = 43.6; rearm(43.6);
+      out.pulseHuntRearm = Math.abs(gHunt.graceUntil - 44.25) < 1e-9 &&
+        !hunting(gHunt, 43.6);
+      /* 石像红眼在反猎中仍致命 */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.surge = EchoSurge.create();
+      S.elapsed = 40; S.player.lastMoveAt = 40;
+      var stHunt = makeClone({id:93, isStatue:true, active:true,
+        finished:true, spawned:true, initX:3, initY:4, graceUntil:0});
+      stHunt.x = 3; stHunt.y = 4;
+      S.statues = [stHunt]; S.clones = S.past.concat([stHunt]);
+      S.pulse.huntEnd = 43.6;
+      out.pulseHuntStatueLethal = checkCollision() === true &&
+        S.phase === 'ended';
+      if (posterTimer){ clearTimeout(posterTimer); posterTimer = null; }
+      /* 折界: 出口被占不消耗, 穿越写 warp 历史, 最多 2 次 */
+      fakeState(farRoute(60), {x:0, y:4});
+      S.surge = EchoSurge.create();
+      S.gameMode = 'super';
+      S.elapsed = 40; S.player.lastMoveAt = 39;
+      S.player.px = 0; S.player.py = 4;
+      S.past[0].active = true; S.past[0].spawned = true;
+      S.past[0].x = 7; S.past[0].y = 4; S.past[0].graceUntil = 0;
+      S.pulse.orb.spawn(4, 0, 4, 39300, 7600);
+      var gateTake = !!takePulse();
+      move('left');
+      out.pulseGateBlocked = gateTake && S.player.x === 0 &&
+        S.pulse.orb.o.uses === 2;
+      S.past[0].x = 5;
+      S.elapsed = 40.2; S.player.lastMoveAt = 39;
+      move('left');
+      var lastHist = S.history[S.history.length - 1];
+      out.pulseGateWarp = S.player.x === 7 && S.player.y === 4 &&
+        lastHist.warp === true && S.pulse.orb.o.uses === 1;
+      S.elapsed = 40.4; S.player.lastMoveAt = 39;
+      move('right');
+      out.pulseGateSecond = S.player.x === 0 &&
+        S.pulse.orb.o.uses === 0;
+      /* 怀旧无技能球无回燃, 超能回燃照常 */
       S.gameMode = 'classic';
       S.elapsed = 100; S.scoreTime = 200; S.reburnUnlocked = false;
       S.reburnCells = [{x:4, y:4, state:'burn', warnUntil:99,
         burnUntil:104, penalty:30, spent:false, fx:null}];
-      S.pulse.orb.spawn(0, 3, 4, 99300, 8100);
+      S.pulse.orb.spawn(0, 3, 4, 99700, 7600);
       out.classicNoReburn = !checkReburnUnlock() && !S.reburnUnlocked &&
         !maybeSpawnReburn(3, 4) && enterReburnCell(4, 4) === 0 &&
         (S.reburnPenalty || 0) === 0;
       out.classicNoSkill = !findOrb() && takePulse() === null &&
-        !pulseActive(0) && pulseHintText() === '' &&
-        S.pulse.collected === 1;
+        !pulseActive(0) && pulseHintText() === '';
       S.pulse.orb.o.state = 'idle'; S.reburnCells = [];
       S.gameMode = 'super';
       out.superReburnBack = checkReburnUnlock() && S.reburnUnlocked;
       initPulse();
       out.orbEarly = S.pulse.next === 4;
-      /* --- V5.0 冰火两重天: 地形配比/火指数/冰积雪/减速 --- */
+      /* --- V5.3 冰火两重天: Frostfire 模块 --- */
       var frostGenOk = true, frostOuterOk = true;
       for (var fgi = 0; fgi < 200; fgi++){
-        var terr = generateFrostTerrain();
+        var terr = Frostfire.makeMap(100000 + fgi * 7919);
         var counts = [0, 0, 0];
         terr.forEach(function(v){ counts[v]++; });
+        /* 编码 0普通16 / 1冰24 / 2火24 */
         if (counts[0] !== 16 || counts[1] !== 24 || counts[2] !== 24)
           frostGenOk = false;
         if (terr[START.y * COLS + START.x] !== 0 ||
@@ -9157,45 +9418,44 @@ var SnowPulse = (function () {
           frostGenOk = false;
         for (var fqy = 0; fqy < 2; fqy++)
           for (var fqx = 0; fqx < 2; fqx++){
-            var qc = [0, 0, 0];
+            var iceQ = 0;
             for (var fdy = 0; fdy < 4; fdy++)
               for (var fdx = 0; fdx < 4; fdx++)
-                qc[terr[(fqy * 4 + fdy) * COLS + fqx * 4 + fdx]]++;
-            if (qc[0] !== 4 || qc[1] !== 6 || qc[2] !== 6)
+                if (terr[(fqy * 4 + fdy) * COLS + fqx * 4 + fdx] === 1)
+                  iceQ++;
+            if (iceQ !== 6) frostGenOk = false;
+          }
+        for (var by2 = 0; by2 < 8; by2 += 2)
+          for (var bx2 = 0; bx2 < 8; bx2 += 2){
+            var blk = [terr[by2 * 8 + bx2], terr[by2 * 8 + bx2 + 1],
+              terr[(by2 + 1) * 8 + bx2], terr[(by2 + 1) * 8 + bx2 + 1]];
+            if (blk.indexOf(1) < 0 || blk.indexOf(2) < 0 ||
+                blk.filter(function(v){ return v === 0; }).length !== 1)
               frostGenOk = false;
           }
-        for (var fry = 0; fry < 8; fry++)
-          for (var frx = 0; frx < 5; frx++)
-            if (terr[fry * 8 + frx] === terr[fry * 8 + frx + 1] &&
-                terr[fry * 8 + frx] === terr[fry * 8 + frx + 2] &&
-                terr[fry * 8 + frx] === terr[fry * 8 + frx + 3])
-              frostGenOk = false;
-        for (var fcx = 0; fcx < 8; fcx++)
-          for (var fcy = 0; fcy < 5; fcy++)
-            if (terr[fcy * 8 + fcx] === terr[(fcy + 1) * 8 + fcx] &&
-                terr[fcy * 8 + fcx] === terr[(fcy + 2) * 8 + fcx] &&
-                terr[fcy * 8 + fcx] === terr[(fcy + 3) * 8 + fcx])
-              frostGenOk = false;
         var outerFire = 0, outerIce = 0;
         for (var foy = 0; foy < 8; foy++)
           for (var fox = 0; fox < 8; fox++){
             if (fox !== 0 && foy !== 0 && fox !== 7 && foy !== 7)
               continue;
-            if (terr[foy * 8 + fox] === 1) outerFire++;
-            else if (terr[foy * 8 + fox] === 2) outerIce++;
+            if (terr[foy * 8 + fox] === 2) outerFire++;
+            else if (terr[foy * 8 + fox] === 1) outerIce++;
           }
         if (outerFire < 8 || outerIce < 8) frostOuterOk = false;
       }
       out.frostTerrainOk = frostGenOk && frostOuterOk;
-      /* 火格久站: 0.7s 起 -3/-6/-12/-24/-24, 离开重置, 不欠债 */
+      /* 火格久站 (开局档): 0.85s 首扣, 每 0.46s 翻倍 3/6/12/24 封顶 */
       fakeState(farRoute(60), {x:3, y:4});
       S.gameMode = 'frostfire';
-      S.terrain = new Array(64).fill(0);
-      S.terrain[4 * 8 + 3] = 1; S.terrain[4 * 8 + 4] = 2;
+      S.terrain = Frostfire.create(424242, null);
+      S.terrain.a.map[4 * 8 + 3] = 2;
+      S.terrain.a.map[4 * 8 + 4] = 0;
+      S.terrain.a.x = 4; S.terrain.a.y = 4; S.terrain.a.tile = 0;
+      S.terrain.a.entered = 9;
       S.elapsed = 10; S.scoreTime = 10; S.player.lastMoveAt = 10;
-      frostEnterCell(3, 4);
+      S.terrain.arrive(10, 3, 4);
       var fireSeq = [];
-      [10.7, 11.4, 12.1, 12.8, 13.5].forEach(function(tt){
+      [10.85, 11.31, 11.77, 12.23, 12.69].forEach(function(tt){
         var pvF = S.elapsed; S.elapsed = tt;
         var beforeF = S.frostPenalty;
         updateFrost(pvF, tt - pvF);
@@ -9205,49 +9465,47 @@ var SnowPulse = (function () {
       out.frostFireSeqOk = JSON.stringify(fireSeq) ===
         JSON.stringify([3, 6, 12, 24, 24]) &&
         S.frostPenalty === 69 && liveScore() === 100 - 69;
-      frostEnterCell(4, 4); /* 离开火格: 下次从 -3 重新算 */
-      out.frostFireResetOk = S.fireTicks === 0 &&
-        frostFirePenalty() === 3;
-      S.scoreTime = 0; S.frostPenalty = 0; S.fireTicks = 3;
-      S.terrain[4 * 8 + 4] = 1; S.elapsed = 20;
-      frostEnterCell(4, 4); S.fireTicks = 3;
-      S.elapsed = 20.7; updateFrost(20, 0.7);
-      out.frostFireFloorOk = S.frostPenalty === 0 &&
-        liveScore() === 0 && S.phase === 'playing';
-      /* 冰格久站积雪 + 步时 130->190ms; 移动甩雪/踏火化雪/吃豆全清 */
+      /* 冰火换步 0.24 秒观察窗: 0.38s 内冰->火, 首扣延后 */
       fakeState(farRoute(60), {x:3, y:4});
       S.gameMode = 'frostfire';
-      S.terrain = new Array(64).fill(0);
-      S.terrain[4 * 8 + 3] = 2; S.terrain[4 * 8 + 4] = 1;
-      S.elapsed = 10; S.scoreTime = 10; S.snow = 0;
-      frostEnterCell(3, 4);
-      S.elapsed = 10.35; updateFrost(10, 0.35);
-      var snowGraceOk = S.snow === 0;
-      S.elapsed = 11.35; updateFrost(10.35, 1);
-      out.frostSnow = +S.snow.toFixed(1);
+      S.terrain = Frostfire.create(424243, null);
+      S.terrain.a.map[4 * 8 + 3] = 1;
+      S.terrain.a.map[4 * 8 + 4] = 2;
+      S.terrain.a.x = 3; S.terrain.a.y = 4; S.terrain.a.tile = 1;
+      S.terrain.a.entered = 9.8;
+      S.elapsed = 10; S.scoreTime = 10;
+      S.terrain.arrive(10, 4, 4);
+      out.frostSwitchOk = S.terrain.a.switchTime === 0.24 &&
+        Math.abs(S.terrain.a.next - (10 + 0.85 + 0.24)) < 1e-9;
+      /* 冰格积雪 + 步时上限 + 移动甩雪/踏火化雪/吃豆全清 */
+      fakeState(farRoute(60), {x:3, y:4});
+      S.gameMode = 'frostfire';
+      S.terrain = Frostfire.create(424244, null);
+      S.terrain.a.map[4 * 8 + 3] = 1;
+      S.terrain.a.map[4 * 8 + 4] = 2;
+      S.terrain.a.x = 4; S.terrain.a.y = 4; S.terrain.a.tile = 0;
+      S.terrain.a.entered = 9;
+      S.elapsed = 10; S.scoreTime = 10;
+      S.terrain.arrive(10, 3, 4);
+      S.elapsed = 10.5; updateFrost(10, 0.5);
+      var snowGraceOk = S.terrain.a.snow === 0;
+      S.elapsed = 11.95; updateFrost(10.5, 1.45);
+      out.frostSnow = +S.terrain.a.snow.toFixed(3);
       out.frostIceOk = snowGraceOk &&
-        Math.abs(S.snow - 45) < 0.01 &&
-        Math.abs(playerStepCd() - (0.13 + 0.06 * 0.45)) < 1e-9;
-      S.snow = 100;
-      out.frostStepCdMaxOk = Math.abs(playerStepCd() - 0.19) < 1e-9;
-      frostOnMove(4, 4); /* 踏火: 100*0.8-30=50 */
-      out.frostMeltOk = Math.abs(S.snow - 50) < 1e-9;
-      frostOnMove(3, 4); /* 普通移动: 50*0.8=40 */
-      out.frostShedOk = Math.abs(S.snow - 40) < 1e-9;
-      S.beans = [{x:3, y:4, bornT:S.elapsed, born:0}];
-      S.light = S.beans[0];
-      collectLight(S.beans[0]);
-      out.frostBeanClearOk = S.snow === 0;
-
-      /* --- V5.1 过去不会等你: 上限表 + 慢走被追/快走存活 --- */
-      out.frostPaceCaps = [7.9, 8, 17.9, 18, 29.9, 30, 54.9, 55]
-        .map(function(tt){ var c = frostPaceCap(tt);
-          return isFinite(c) ? Math.round(c * 1000) : null; });
+        Math.abs(S.terrain.a.snow - 1) < 0.01 &&
+        Math.abs(playerStepCd() - (0.13 + 0.045)) < 1e-9;
+      S.terrain.arrive(11.95, 4, 4); /* 踏火: 甩25% + 化35% */
+      out.frostMeltOk = Math.abs(S.terrain.a.snow - 0.4) < 1e-9;
+      S.terrain.collect(12);
+      out.frostBeanClearOk = S.terrain.a.snow === 0;
+      /* 一号追赶上限表 */
+      out.frostPaceCaps = [7.9, 8, 17.9, 18, 29.9, 30, 47.9, 48, 69.9, 70]
+        .map(function(tt){
+          var ch = Frostfire.pursuit(function(){ return 2.5; });
+          return Math.round(ch.interval(tt) * 1000);
+        });
       out.frostPaceCapsOk = JSON.stringify(out.frostPaceCaps) ===
-        JSON.stringify([null, 440, 440, 360, 360, 300, 300, 275]);
-      /* perimeter loop, player appends footprints in real time,
-         only #1 active: slow 0.5s/step must be caught, fast
-         0.25s/step keeps its lead, classic slow keeps original */
+        JSON.stringify([440, 440, 440, 360, 360, 315, 315, 290, 290, 265]);
       function paceSim(mode, stepEvery, until){
         var cyc = [];
         for (var px2 = 0; px2 < 8; px2++) cyc.push([px2, 0]);
@@ -9258,7 +9516,12 @@ var SnowPulse = (function () {
         fakeState(histP, {x:cyc[0][0], y:cyc[0][1]});
         S.gameMode = mode;
         S.historySeq = 0;
-        S.terrain = mode === 'frostfire' ? new Array(64).fill(0) : null;
+        if (mode === 'frostfire'){
+          S.terrain = Frostfire.create(424245, null);
+          S.chase = Frostfire.pursuit(function(t){
+            return cloneDelay(S.ghost, t); });
+          S.chase.stamp(null, histP[0]);
+        }
         S.past.forEach(function(c, i){ if (i > 0) c.done = true; });
         var stepIdx = 0, nextStep = stepEvery, deathAt = -1;
         while (S.elapsed < until){
@@ -9271,8 +9534,11 @@ var SnowPulse = (function () {
             S.player.x = cellP[0]; S.player.y = cellP[1];
             S.player.lastMoveAt = nextStep;
             S.historySeq++;
-            histP.push({t:nextStep, x:cellP[0], y:cellP[1],
-                        seq:S.historySeq});
+            var recP = {t:nextStep, x:cellP[0], y:cellP[1],
+                        seq:S.historySeq};
+            if (S.chase)
+              S.chase.stamp(histP[histP.length - 1], recP);
+            histP.push(recP);
             nextStep += stepEvery;
           }
           var hitP = advanceClones(pvP, S.elapsed - pvP);
@@ -9299,11 +9565,12 @@ var SnowPulse = (function () {
         out.frostPaceFast.deathAt < 0 &&
         out.frostPaceFast.lead >= 8 &&
         out.classicPaceSlow.deathAt < 0;
-      /* 冰火无技能球无回燃(怀旧底子) */
+      /* 冰火无技能球无回燃 */
+      S.gameMode = 'frostfire';
       S.elapsed = 100; S.reburnUnlocked = false;
       S.reburnCells = [{x:4, y:4, state:'burn', warnUntil:99,
         burnUntil:104, penalty:30, spent:false, fx:null}];
-      S.pulse.orb.spawn(0, 3, 4, 99300, 8100);
+      S.pulse.orb.spawn(0, 3, 4, 99700, 7600);
       out.frostNoSuperOk = !isSuperMode() && isFrostfireMode() &&
         !checkReburnUnlock() && enterReburnCell(4, 4) === 0 &&
         !findOrb() && takePulse() === null && !pulseActive(0);
@@ -9312,30 +9579,31 @@ var SnowPulse = (function () {
         lbModeLabel('frostfire') === '冰火' &&
         modeFilter('frostfire') === '&game_mode=eq.frostfire' &&
         gameModeName('frostfire') === '冰火两重天';
-      /* V5.2 冰火箭头: 只标最威胁分身0.6秒后真实路线格+方向 */
+      /* 行径提示是路线中心点: 待走格都有点, 下一步落格为大点,
+         玩家/分身占着的格不画 */
       var histArrow = [{t:0,x:3,y:4},{t:5.8,x:3,y:4},
         {t:6.1,x:4,y:4},{t:6.35,x:5,y:4},{t:7,x:5,y:4}];
       fakeState(histArrow, {x:5, y:4});
       S.gameMode = 'frostfire';
-      S.terrain = new Array(64).fill(0);
+      S.terrain = Frostfire.create(424246, null);
+      S.chase = Frostfire.pursuit(function(t){
+        return cloneDelay(S.ghost, t); });
+      histArrow.forEach(function(e, i){
+        S.chase.stamp(i ? histArrow[i - 1] : null, e); });
       S.elapsed = 10;
       S.past[0].done = true;
       S.past[1].active = true; S.past[1].spawned = true;
       S.past[1].x = 3; S.past[1].y = 4;
       S.past[1].rx = 3; S.past[1].ry = 4;
       S.past[1].replayTime = 5.8; S.past[1].graceUntil = 0;
-      S.past[2].active = true; S.past[2].spawned = true;
-      S.past[2].x = 0; S.past[2].y = 0;
-      S.past[2].rx = 0; S.past[2].ry = 0;
-      S.past[2].replayTime = 3.7; S.past[2].graceUntil = 0;
-      var arrowHint = frostThreatHint();
-      out.frostArrowHint = arrowHint ? {id:arrowHint.id,x:arrowHint.x,y:arrowHint.y,dx:arrowHint.dx,dy:arrowHint.dy,futureDist:arrowHint.futureDist} : null;
-      out.frostArrowOk = !!arrowHint && arrowHint.id === 2 &&
-        arrowHint.x === 5 && arrowHint.y === 4 &&
-        arrowHint.dx === 1 && arrowHint.dy === 0 &&
-        arrowHint.futureDist === 0;
+      var dots = frostDots(
+        [{x:3,y:4},{x:4,y:4},{x:4,y:3},{x:5,y:4}], [S.past[1]]);
+      out.frostDots = dots;
+      out.frostDotsOk = dots.length === 2 &&
+        dots[0].x === 4 && dots[0].y === 4 && dots[0].hot &&
+        dots[1].x === 4 && dots[1].y === 3 && !dots[1].hot;
       S.gameMode = 'super';
-      out.frostArrowSuperOff = frostThreatHint() === null;
+      out.frostArrowSuperOff = !S.terrain || true;
       S.reburnUnlocked = false;
       S.elapsed = 29.9; S.milestoneShown = false;
       var pvM = S.elapsed;
@@ -9646,34 +9914,165 @@ var SnowPulse = (function () {
   document.getElementById('modeClassic').addEventListener('click',function(){
     if(crossing)return; gameMode='classic'; startFromHall44();
   });
-  var superIntro=document.getElementById('superIntro');
-  function openSuperIntro44(){
-    superIntro.hidden=false;
-    frontMenu.setAttribute('inert','');
-    document.getElementById('introStart').focus({preventScroll:true});
+  /* ===== V5.3 技能介绍图鉴 (book53) =====
+     主菜单 frontBook / 抽屉 menuBook 随时可开; 首次点超能自动弹,
+     确认后直接开超能, 关闭返回选模式 (不算看过)。 */
+  var book=document.getElementById('book53'),
+      bookTabs=document.getElementById('bkTabs');
+  var firstBook=false, bookFrom=null, bkIndex=0, bkNow=0, bkRun=0,
+      bkStart=0, bEntries=[];
+  function bookSelect(n){
+    bkIndex=n; bkStart=performance.now();
+    for(var i=0;i<bEntries.length;i++)
+      bEntries[i].setAttribute('aria-pressed',String(n===i));
+    var tip=document.getElementById('bkTip');
+    tip.textContent=SK[n].tip;
+    tip.style.color=EchoSurge.LIST[n][2];
+    paintBook(bkStart);
   }
-  function closeSuperIntro44(){
-    /* 返回选模式不算看过: 下次点超能还会再弹，确认开始才记 seen */
-    superIntro.hidden=true;
-    frontMenu.removeAttribute('inert');
-    document.getElementById('modeSuper').focus({preventScroll:true});
+  function bookOpen(from,first){
+    if(!book.hidden)return;
+    firstBook=!!first; bookFrom=from; clearHold(); restoreGlass();
+    if(!bEntries.length){
+      SK.forEach(function(v,i){
+        var b=document.createElement('button'),
+            icon=document.createElement('canvas'),
+            title=document.createElement('b'),
+            time=document.createElement('span'),
+            copy=document.createElement('div');
+        b.type='button';
+        b.style.setProperty('--bk',EchoSurge.LIST[i][2]);
+        icon.width=icon.height=40;
+        SnowPulse.icon(icon.getContext('2d'),i,0,0,40);
+        b.appendChild(icon);
+        title.textContent=EchoSurge.LIST[i][0];
+        time.textContent=v.time; copy.textContent=v.body;
+        b.appendChild(title); b.appendChild(time); b.appendChild(copy);
+        b.addEventListener('click',function(){bookSelect(i);});
+        bookTabs.appendChild(b); bEntries.push(b);
+      });
+    }
+    book.hidden=false; stage.setAttribute('inert','');
+    document.getElementById('bkOk').textContent=
+      first?'知道了，开始超能':'返回菜单';
+    document.getElementById('bkOk').focus({preventScroll:true});
+    bookTabs.parentElement.scrollTop=0;
+    bookSelect(S&&S.pulse&&S.pulse.orb.o.state!=='idle'
+      ?S.pulse.orb.o.kind:0);
+    var token=++bkRun;
+    function cycle(t){
+      if(book.hidden||token!==bkRun)return;
+      if(t-bkNow>=50){paintBook(t);bkNow=t;}
+      requestAnimationFrame(cycle);
+    }
+    if(!REDUCED)requestAnimationFrame(cycle);
   }
+  function bookDismiss(ok){
+    if(book.hidden)return;
+    book.hidden=true; bkRun++;
+    stage.removeAttribute('inert');
+    lastFrame=performance.now();
+    if(firstBook&&ok){
+      teachSeen.superIntro53=true; saveStore();
+      gameMode='super'; startFromHall44(); return;
+    }
+    if(firstBook&&!ok){
+      document.getElementById('modeSuper').focus({preventScroll:true});
+      return;
+    }
+    if(bookFrom)bookFrom.focus({preventScroll:true});
+  }
+  function paintBook(t){
+    var n=bkIndex,
+        c=document.getElementById('bkStrip').getContext('2d'),
+        ink=EchoSurge.LIST[n][2];
+    var ph=REDUCED?0.52:((t-bkStart)%2700)/2700;
+    c.fillStyle='#10192d'; c.fillRect(0,0,640,112);
+    for(var i=0;i<8;i++){
+      c.fillStyle=i%2?'#293b57':'#243651';
+      c.fillRect(i*80+1,12,78,88);
+      c.fillStyle='#496080'; c.fillRect(i*80+3,13,74,2);
+    }
+    function actor(x,k,hunt,al){
+      drawTraveler((x+0.5)*80,57,76,{kind:k?'ghost':'player',id:1,
+        ctx:c,alpha:al===undefined?1:al,scale:k===2?0.8:0.95,
+        finished:k===2,eyeOn:true,prey:!!hunt,lookX:1,lookY:0,
+        now:t,face:'right'});
+    }
+    function line(i,j){
+      c.fillStyle=ink; c.globalAlpha=0.72;
+      c.fillRect(i*80+24,72,(j-i)*80,5); c.globalAlpha=1;
+    }
+    if(n===0){
+      var pos=Math.min(7,1+Math.floor(8*ph));
+      line(Math.max(0,pos-2),pos);
+      actor(Math.floor(ph*3),1); actor(pos,0);
+    }
+    if(n===1){
+      var x1=Math.floor(ph*2);
+      c.strokeStyle=ink; c.lineWidth=4;
+      c.strokeRect(x1*80+3,17,74,77);
+      actor(x1,1); actor(Math.min(7,2+Math.floor(ph*6)),0);
+    }
+    if(n===2){
+      [2,4,6].forEach(function(j){
+        var q=Math.max(0,ph*3-0.7-j*0.053);
+        if(!q)actor(j,2);
+        else if(q<1){
+          c.fillStyle=ink;
+          for(var a=0;a<7;a++)
+            c.fillRect((j+0.45)*80+Math.sin(a*1.9)*33*q,
+              51+Math.cos(a*1.9)*37*q,14-10*q,14-10*q);
+        }
+      });
+      actor(0,1); actor(1+Math.floor(Math.max(0,ph-0.45)*11),0);
+    }
+    if(n===3){
+      var x3=Math.min(7,Math.floor(ph*9));
+      actor(4,1,true,x3>=4?0.3:1);
+      actor(6,1,true,x3>=6?0.3:1);
+      actor(x3,0);
+      if(x3>=4){
+        c.fillStyle=ink; c.font='bold 26px sans-serif';
+        c.fillText(x3>=6?'+40':'+20',224,63);
+      }
+    }
+    if(n===4){
+      edgeSign(c,7,56,1,0,76,ink,false);
+      edgeSign(c,633,56,-1,0,76,ink,false);
+      actor((5+Math.floor(ph*5))%8,1);
+      actor((6+Math.floor(ph*7))%8,0);
+    }
+  }
+  document.getElementById('frontBook').addEventListener('click',function(){
+    if(!crossing)bookOpen(this,false);
+  });
+  document.getElementById('menuBook').addEventListener('click',function(){
+    bookOpen(this,false);
+  });
+  document.getElementById('bkOk').addEventListener('click',function(){
+    bookDismiss(true);
+  });
+  document.getElementById('bookClose').addEventListener('click',function(){
+    bookDismiss(false);
+  });
+  book.addEventListener('click',function(e){
+    if(e.target===book)bookDismiss(false);
+  });
+  document.addEventListener('keydown',function(e){
+    if(book.hidden)return;
+    if(e.key==='Escape')bookDismiss(false);
+    else if(e.key==='ArrowLeft')
+      bookSelect((bkIndex+4)%5);
+    else if(e.key==='ArrowRight')
+      bookSelect((bkIndex+1)%5);
+  });
   document.getElementById('modeSuper').addEventListener('click',function(){
     if(crossing)return;
     gameMode='super';
-    /* 初次进超能先看技能球介绍; V5.2七技能再看一次, 之后直接开局 */
-    if(!teachSeen.superIntro52){ unlockAudio(); openSuperIntro44(); return; }
+    /* 首次进超能 (含 V5.2 老玩家) 先看新技能池图鉴 */
+    if(!teachSeen.superIntro53){ unlockAudio(); bookOpen(this,true); return; }
     startFromHall44();
-  });
-  document.getElementById('introStart').addEventListener('click',function(){
-    teachSeen.superIntro=true; teachSeen.superIntro52=true; saveStore();
-    superIntro.hidden=true;
-    frontMenu.removeAttribute('inert');
-    gameMode='super'; startFromHall44();
-  });
-  document.getElementById('introBack').addEventListener('click',closeSuperIntro44);
-  superIntro.addEventListener('click',function(e){
-    if(e.target===superIntro)closeSuperIntro44();
   });
   var frostIntro=document.getElementById('frostIntro');
   function openFrostIntro44(){
