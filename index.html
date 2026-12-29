@@ -901,12 +901,12 @@
         </button>
         <button id="modeSuper" class="trail-btn mode-btn super" type="button">
           <span class="mode-name">超能模式</span>
-          <span class="mode-desc">开局逐风加速 · 凝时拖慢分身 · 回燃火焰<br>五种技能球：破晓清石像 · 反猎抓绿眼 · 折界穿边</span>
+          <span class="mode-desc">技能球全程随机 · 回燃火焰<br>逐风撞碎石像 · 破晓清场 · 反猎抓绿眼 · 折界穿边无敌</span>
         </button>
         <button id="modeBack" class="trail-btn" type="button">返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.5 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.6 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1030,7 +1030,7 @@
       <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
       <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
       <span id="helpFrost" hidden><b>冰火两重天</b>：棋盘随机铺满冰格与火格（各24格，普通格16格），出生格与第一颗光果在普通格，每 2×2 小块必有一冰一火一普通。<b>火格久站指数扣分</b>：开局站满0.85秒扣3分、之后每0.46秒翻倍（-6、-12，最高-24），中后期首次扣分提前到0.56/0.46秒、间隔0.39/0.36秒；扣分前0.24秒有预警，离开该格立刻重置，分数最低扣到0，不致命。<b>冰格久站积雪</b>：站超过约0.5秒（中后期0.36/0.31秒）开始积雪，雪越厚步速越慢（130ms→最高约190ms）；每成功移动一格甩掉25%积雪，踏上火格额外化掉35%，吃光果积雪全清。<b>0.38秒内冰火换步</b>（冰→火或火→冰），落脚格的扣分/积雪多给0.24秒观察时间，不拖慢分身。<b>分身不受冰火影响</b>；二至五号照原速复刻，<b>一号8秒后不再无限复刻你的停顿</b>：相邻脚印最长等待随时间收紧（440→360→315→290→265ms），仍严格沿你踩过的格子逐格前进，不瞬移不抄近路。顶部「领先」显示一号离你几步，预计约1.18秒内追上时变红。棋盘上<b>淡紫圆点</b>标在分身接下来要走的每一格中心（真实路线），大一点的点是某只分身下一步要落的格，可在菜单里关。慢慢走，它真的会追上来。</span>
-      <span id="helpSkill"><b>技能球</b>：开局约4秒第一颗逐风、约14秒第二颗凝时，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），踩到自动发动并全屏特效——<b>逐风</b>（首颗）3.2秒只有你步速×1.59（步时130→82ms），<b>分身回放不加速</b>、仍按原步速走这串路线，拉开的领先在逐风结束后由分身以1.08倍缓慢追回；<b>凝时</b>（第二颗）3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，至少4秒内不再落新石像（场上至少2座才刷，48秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。之后按权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，破晓/反猎/折界首次出现会优先教学。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
+      <span id="helpSkill"><b>技能球</b>：开局约4秒刷第一颗，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），<b>种类全程随机</b>——按权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，没有固定顺序（破晓要场上至少2座石像、反猎和凝时要有分身在场才会刷，免得刷出用不上的球）。踩到自动发动并全屏特效——<b>逐风</b>3.2秒只有你步速×1.59（步时130→82ms），<b>分身回放不加速</b>、仍按原步速走这串路线，拉开的领先在逐风结束后由分身以1.08倍缓慢追回；<b>逐风期间撞上石像直接撞碎</b>，不用绕（分身碰到照样死）；<b>凝时</b>3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，至少4秒内不再落新石像（48秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，<b>每次穿越后2.5秒无敌</b>，分身和石像都碰不死你（无敌结束前别和分身重叠站着），出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
       滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<br>
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
@@ -1144,11 +1144,11 @@
    SnowPulse 只用火焰渲染/技能球本体/合成音色 (director 不用)。 */
   // 五种菱形球。编号与 EchoSurge.LIST、图鉴页签、音色一一对应。
   const SK=[
-    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'只有你加速：长按方向键，连续步时从 130 降到 82 毫秒。分身不跟着加速，仍按原步速复刻这串路线。',tip:'趁加速拉开距离、抢光果；拉开的领先之后会被分身缓慢追回，不会永久甩掉。'},
+    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'只有你加速：长按方向键，连续步时从 130 降到 82 毫秒。分身不跟着加速，仍按原步速复刻这串路线。逐风期间撞上石像直接撞碎，不用绕。',tip:'趁加速拉开距离、抢光果、撞碎挡路的石像（金框标出可撞的）；分身碰到照样死，拉开的领先之后会被缓慢追回。'},
     {id:'slow',w:22,icon:'01110 10101 10111 10001 01110',time:'3 秒',body:'所有分身降到约四成速度，你可以照常移动。',tip:'趁机穿过交叉路。红眼依然致命，结束后分身沿旧路逐渐追上。'},
     {id:'shatter',w:16,icon:'01001 10010 11111 01001 10010',time:'瞬发',body:'击碎全场石像，至少 4 秒内不再落下新石像。',tip:'立即走刚刚打开的路。分身仍在追你，旧石像不会补回。'},
     {id:'hunt',w:20,icon:'10001 01110 10101 01110 10001',time:'3.6 秒',body:'反过来追绿眼分身，每个编号首次碰到得 20 分。',tip:'避开红眼石像。绿眼变成虚影后有 0.65 秒撤离，红眼亮起立即恢复致命。'},
-    {id:'gate',w:20,icon:'11011 10001 10101 10001 11011',time:'6 秒 · 2 次',body:'向棋盘外走，从正对面的边缘穿出，最多两次。',tip:'出口被占时不消耗。分身会复刻穿越，紫箭头会提前标出它的出口。'}
+    {id:'gate',w:20,icon:'11011 10001 10101 10001 11011',time:'6 秒 · 2 次',body:'向棋盘外走，从正对面的边缘穿出，最多两次。每次穿越后 2.5 秒无敌，分身和石像都碰不死你。',tip:'出口被占时不消耗。分身会复刻穿越，紫箭头会提前标出它的出口；无敌结束前别和分身重叠站着。'}
   ];
 
 /* EchoSurge V5.3 • 8×8. 所有时间均为局内秒。无外部库。
@@ -3977,7 +3977,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         var tEv = powerAt(g, ev, prevElapsed, S.elapsed);
         if (!isFinite(tEv)) tEv = S.elapsed;
         tEv = Math.min(S.elapsed, Math.max(prevElapsed, tEv));
-        if (!hit && !hunting(g, tEv) && prevT < g.graceUntil && g.graceUntil <= tEv &&
+        if (!hit && !hunting(g, tEv) && !gateInvulnAt(g.graceUntil) && prevT < g.graceUntil && g.graceUntil <= tEv &&
             g.x === p.x && g.y === p.y && S.phase === 'playing')
           hit = {clone: g, kind: 'caught', t: g.graceUntil};
         var from = {x: g.x, y: g.y};
@@ -3999,7 +3999,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
           }
         }
         if (hunting(g, tEv) && g.x === p.x && g.y === p.y) tagGhost(g, tEv);
-        if (!hit && !hunting(g, tEv) && tEv >= g.graceUntil && S.phase === 'playing'){
+        if (!hit && !hunting(g, tEv) && !gateInvulnAt(tEv) && tEv >= g.graceUntil && S.phase === 'playing'){
           for (var k = 0; k < path.length; k++){
             if (path[k].x === p.x && path[k].y === p.y){
               hit = {clone: g, kind: 'caught', t: tEv};
@@ -4018,7 +4018,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       }
       g.replayTime = target;
       if (hunting(g, S.elapsed) && g.x === p.x && g.y === p.y) tagGhost(g, S.elapsed);
-      if (!hit && !hunting(g, S.elapsed) && prevT < g.graceUntil && g.graceUntil <= S.elapsed &&
+      if (!hit && !hunting(g, S.elapsed) && !gateInvulnAt(g.graceUntil) && prevT < g.graceUntil && g.graceUntil <= S.elapsed &&
           g.x === p.x && g.y === p.y && S.phase === 'playing')
         hit = {clone: g, kind: 'caught', t: g.graceUntil};
       /* challenge route exhausted: this past self stays as a statue
@@ -4402,6 +4402,14 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
   function checkCollision(){
     if (S.phase !== 'playing') return false;
     var p = S.player;
+    /* V5.6 逐风撞碎石像: 加速期间撞上石像直接撞碎, 不致命;
+       分身不受影响, 碰到照样死。先扫一遍再判致命, 避免边删边遍历。 */
+    if (speedActive()){
+      S.clones.slice().forEach(function(c){
+        if (c.active && !c.done && c.isStatue &&
+            c.x === p.x && c.y === p.y) smashStatue(c);
+      });
+    }
     for (var i = 0; i < S.clones.length; i++){
       var c = S.clones[i];
       if (!c.active || c.done) continue;
@@ -4409,6 +4417,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         if (c.x === p.x && c.y === p.y) tagGhost(c, S.elapsed);
         continue;
       }
+      if (gateInvuln()) continue; /* V5.6 折界穿越后无敌 */
       if (!lethal(c)) continue;
       if (c.x === p.x && c.y === p.y){ die(c, c.isStatue ? 'statue' : 'caught'); return true; }
       /* head-on swap: we crossed through each other */
@@ -5279,25 +5288,32 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
   }
 
   /* ===== 技能球 (SnowPulse orb, V5.3 五技能) =====
-     五种菱形球, 踩到自动发动, 同屏最多一颗。首颗约4秒逐风,
-     第二颗凝时, 之后约每12.5秒一颗 (权重/教学见 choosePower)。
+     五种菱形球, 踩到自动发动, 同屏最多一颗。约4秒刷第一颗,
+     之后约每12.5秒一颗, 种类全程随机 (权重/门控见 choosePower)。
+     V5.6 逐风期间可撞碎石像; 折界每次穿越后 2.5 秒无敌。
      发动全屏特效由 EchoSurge 承载 (震屏/冲击波/整盘染色/
      分身受击环/技能名大字), HUD 倒计时与多层音效在宿主。
      Skills never write player history (折界穿越除外, 写 warp);
      凝时只弯曲分身时钟, 出生/石像/公平性预测同一时钟。
      V5.5 逐风只加速玩家: 快步的历史时间戳按正常步时拉开,
      分身回放不加速; 领先量 dashLead 之后缓慢追回。 */
-  var PULSE_TIPS = ['3.2秒只有你加速 · 分身回放不加速',
+  var PULSE_TIPS = ['3.2秒只有你加速 · 可撞碎石像',
     '3秒分身速度×0.40 · 之后缓慢追回',
     '击碎全场石像 · 至少4秒不落新像',
     '3.6秒追绿眼分身 · 每只首次+20',
-    '6秒内向外走穿边 · 最多2次'];
+    '6秒内向外走穿边 · 穿越后无敌2.5秒'];
   var SPEED_CD = 0.082;
   var SKILL_WEIGHTS = [22, 22, 16, 20, 20];
   function speedActive(){
     return isSuperMode() && !!S && !!S.surge &&
       S.elapsed < S.surge.a.dashEnd;
   }
+  var GATE_INVULN = 2.5; /* V5.6 折界穿越后无敌秒数 */
+  function gateInvulnAt(t){
+    return isSuperMode() && !!S && !!S.pulse &&
+      t < (S.pulse.invulnUntil === undefined ? -1 : S.pulse.invulnUntil);
+  }
+  function gateInvuln(){ return gateInvulnAt(S ? S.elapsed : -1); }
   function slowActive(){
     return isSuperMode() && !!S && !!S.surge &&
       S.surge.a.kind === 1 && S.elapsed >= S.surge.a.at &&
@@ -5311,10 +5327,10 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       : S.lastMajorAt) < 0.52 || statueWarnActive() ||
       nextSpawnWarning()));
   }
-  /* 技能池: 首颗逐风, 第二颗凝时, 之后先教学未教过的新技能
-     (破晓→反猎→折界, 满足门控时), 再按权重 22/22/16/20/20
-     随机且不与上一颗重复。门控: 凝时需有分身且无滞后;
-     破晓需石像>=2 且冷却完 (48s); 反猎需有分身且冷却完 (25s)。 */
+  /* 技能池 (V5.6 全程随机): 从第一颗起按权重 22/22/16/20/20
+     随机抽取, 不连刷同一种, 没有教学顺序。功能门控保留, 免得
+     刷出用不上的球: 凝时需有分身且无滞后; 破晓需石像>=2 且
+     冷却完 (48s); 反猎需有分身且冷却完 (25s)。逐风/折界常驻。 */
   function choosePower(p, t){
     var ghosts = S.past.some(function(c){
       return c.active && !c.done && !c.finished; });
@@ -5322,9 +5338,6 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       ghosts && (!S.surge || S.surge.lag(t) < 0.0001),
       S.statues.length >= 2 && t >= (p.clearReady || 0),
       ghosts && t >= (p.huntReady || 0), true];
-    if (p.seq < 2) return p.seq;
-    for (var k = 2; k <= 4; k++)
-      if (!p.taught[k] && allow[k]) return k;
     var n = 0, i;
     for (i = 0; i < 5; i++)
       if (allow[i] && p.prevKind !== i) n += SKILL_WEIGHTS[i];
@@ -5355,6 +5368,30 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     S.particles = S.particles.filter(function(z){
       return z.kind !== 'chip'; });
     relocateLightIfCovered();
+  }
+  /* V5.6 逐风撞碎单座石像: 移出石像/分身表, 复用破晓碎片特效
+     (shards/brokeAt), 不给分, 不暂停落像 (那是破晓的活)。 */
+  function smashStatue(c){
+    var p = ensurePulse(), t = S.elapsed;
+    c.active = false; c.done = true; c.weatherUntil = 0;
+    S.statues = S.statues.filter(function(st){ return st !== c; });
+    S.clones = S.clones.filter(function(q){ return q !== c; });
+    S.statueCount = S.statues.length;
+    if (S.weathering === c) S.weathering = null;
+    if (p){
+      p.shards = [{x: c.x, y: c.y}]; p.brokeAt = t;
+      p.broken = (p.broken || 0) + 1;
+      p.smashed = (p.smashed || 0) + 1;
+    }
+    burst(c.x, c.y, '#C9D4E2', REDUCED ? 4 : 10, 2.6, 380);
+    burst(c.x, c.y, '#FFE282', REDUCED ? 2 : 5, 2.0, 300);
+    if (!REDUCED && S.fx) addRing(c.x, c.y, '#FFE282', 0.62, 260, 3);
+    if (!REDUCED) shake = Math.max(shake, 2);
+    S.floaters.push({x: c.x, y: Math.max(0, c.y - 1),
+      text: '撞碎！', born: performance.now(), scale: 1.0,
+      color: '#FFE282'});
+    pulseCue('shatter');
+    vibrate(35);
   }
   function hunting(c, t){
     return !!(S && S.pulse && t < S.pulse.huntEnd && c.active &&
@@ -5419,9 +5456,12 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     p.jumpedAt = S.elapsed;
     p.entry = {x: S.player.x, y: S.player.y};
     p.exit = {x: x, y: y};
+    p.invulnUntil = S.elapsed + GATE_INVULN; /* V5.6 穿越后无敌 */
+    burst(x, y, '#DABBFF', REDUCED ? 3 : 8, 2.2, 340);
+    if (!REDUCED && S.fx) addRing(x, y, '#DABBFF', 0.66, 320, 3);
     pulseCue('warp');
-    pulseNote(p.orb.o.uses ? '穿越成功 · 还剩一次'
-      : '折界用尽 · 小心分身从出口回来', 1);
+    pulseNote(p.orb.o.uses ? '穿越成功 · 无敌2.5秒 · 还剩一次'
+      : '折界用尽 · 无敌2.5秒 · 小心分身从出口回来', 1.15);
     return {x: x, y: y};
   }
   function boundary(a, b){
@@ -5480,6 +5520,29 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         gateMark(ma, mb, '#cd99ff', false);
         g.strokeStyle = '#dcaaff'; g.lineWidth = 2;
         g.strokeRect(mb.x * w + 2, mb.y * h + 2, w - 4, h - 4);
+      }
+    }
+    /* V5.6 逐风中石像金框: 一眼看出能撞碎 */
+    if (speedActive()){
+      g.strokeStyle = 'rgba(255,226,130,.85)'; g.lineWidth = 2.5;
+      S.statues.forEach(function(st){
+        g.strokeRect(st.x * w + 2.5, st.y * h + 2.5, w - 5, h - 5);
+      });
+    }
+    /* V5.6 穿越无敌紫环: 剩 <0.6 秒时闪烁预警快结束了 */
+    if (gateInvuln()){
+      var left = p.invulnUntil - t;
+      var blink = left < 0.6 && Math.floor(t * 9) % 2 === 0;
+      if (!blink){
+        var cx = (S.player.rx + 0.5) * w, cy = (S.player.ry + 0.5) * h;
+        var rr = z * (0.46 + 0.04 * Math.sin(t * 10));
+        g.globalAlpha = 0.9;
+        g.strokeStyle = '#dabbff'; g.lineWidth = 3;
+        g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.stroke();
+        g.globalAlpha = 0.35;
+        g.strokeStyle = '#fff4ff'; g.lineWidth = 6;
+        g.beginPath(); g.arc(cx, cy, rr * 0.82, 0, Math.PI * 2); g.stroke();
+        g.globalAlpha = 1;
       }
     }
     g.restore();
@@ -5553,7 +5616,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     S.pulse = {orb: SnowPulse.orb(), next: 4, seq: 0, ready: false,
       peak: 0, info: '', infoUntil: -9, collected: 0, spawned: 0,
       suppressEnd: false, prevKind: -1,
-      taught: [false, false, false, false, false],
+      invulnUntil: -1, smashed: 0,
       clearReady: 0, huntReady: 0, huntEnd: -1, tags: 0,
       caught: 0, thisHunt: 0, rearming: false, lastBeat: false,
       broken: 0, shards: [], brokeAt: -99, jumpedAt: -99,
@@ -5594,7 +5657,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     var hist = S.history || [];
     for (var i = Math.max(0, hist.length - 16); i < hist.length; i++)
       recent[hist[i].x + ',' + hist[i].y] = 1;
-    var first = p.seq < 2; /* 前两颗逐风/凝时, 刷得近一点 */
+    var first = p.seq === 0; /* 首颗刷得近一点, 种类照样随机 */
     var pool = evaluateBeanCandidates('').filter(function(c){
       return c.cls === 'safe' &&
         c.pathDist >= (first ? 3 : 4) && c.pathDist <= (first ? 6 : 8) &&
@@ -5658,7 +5721,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       return null;
     }
     p.collected++;
-    p.taught[k] = true; p.prevKind = k;
+    p.prevKind = k;
     /* V5.5 逐风领先追回排期: 发动逐风/凝时先冻结已追回量,
        技能结束 +0.6 秒停顿后才以 0.08/秒继续追回, 逐风期间
        和凝时冻结期间分身都不额外加速追赶。 */
@@ -5686,9 +5749,9 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     skillSoundLayers(k);
     burst(S.player.x, S.player.y, def.color, REDUCED ? 4 : 12, 3.0, 420);
     burst(S.player.x, S.player.y, '#FFFAFF', REDUCED ? 2 : 5, 2.2, 320);
-    pulseNote(['只有你加速 · 分身不加速', '分身变慢 · 红眼依旧致命',
+    pulseNote(['只有你加速 · 能撞碎石像', '分身变慢 · 红眼依旧致命',
       '石像尽碎 · 快走新路', '抓绿眼 +20 · 躲开石像',
-      '向外走 · 从另一边穿出'][k], 1.15);
+      '向外走穿越 · 穿越后无敌2.5秒'][k], 1.15);
     if (!REDUCED && !muteKick && !majorPulse())
       vibrate([25, 24, 14]); /* 双脉冲 */
     return def;
@@ -5741,6 +5804,8 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     if (t < p.infoUntil &&
         !(o.state === 'active' && o.kind === 3 && p.huntEnd - t < 0.85))
       return p.info;
+    if (gateInvuln())
+      return '穿越无敌中 · 剩 ' + (p.invulnUntil - t).toFixed(1) + '秒';
     if (o.state === 'wait' && p.ready)
       return SnowPulse.ORBS[o.kind].name + ' · ' + PULSE_TIPS[o.kind] +
         ' · ' + Math.max(1, Math.ceil((o.end - t * 1000) / 1000)) + '秒';
@@ -8614,6 +8679,9 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
             S.elapsed).toFixed(3),
           tags:S.pulse.tags || 0, caught:S.pulse.caught || 0,
           usedGates:S.pulse.usedGates || 0,
+          invulnLeft:+Math.max(0, (S.pulse.invulnUntil || 0) -
+            S.elapsed).toFixed(3),
+          smashed:S.pulse.smashed || 0,
           broken:S.pulse.broken || 0,
           skillFx:S.surge && S.surge.a.casts &&
             S.elapsed - S.surge.a.at < 0.72
@@ -9319,22 +9387,48 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         SnowPulse.ORBS.map(function(o){ return o.name; }).join('/') ===
           '逐风/凝时/破晓/反猎/折界' &&
         JSON.stringify(SKILL_WEIGHTS) === '[22,22,16,20,20]';
+      /* V5.6 全程随机: 从第一颗起五种都会出、不连刷同一种;
+         功能门控保留 (破晓需石像>=2, 凝时/反猎需分身在场) */
       fakeState(farRoute(60), {x:3, y:4});
       S.surge = EchoSurge.create();
-      out.skillFirstTwoOk = choosePower(S.pulse, 4) === 0 &&
-        (S.pulse.seq = 1, choosePower(S.pulse, 14) === 1);
-      S.pulse.seq = 2;
       S.statues = [makeClone({id:91, isStatue:true, active:true,
         finished:true, spawned:true, initX:0, initY:0}),
         makeClone({id:92, isStatue:true, active:true,
         finished:true, spawned:true, initX:1, initY:0})];
       S.clones = S.past.concat(S.statues);
-      out.skillTeachOrderOk = choosePower(S.pulse, 30) === 2;
-      S.pulse.taught[2] = true;
       S.past[0].active = true; S.past[0].spawned = true;
-      out.skillTeachHuntOk = choosePower(S.pulse, 30) === 3;
-      S.pulse.taught[3] = true;
-      out.skillTeachGateOk = choosePower(S.pulse, 30) === 4;
+      var realRandom = Math.random, seed56 = 123456789;
+      Math.random = function(){
+        seed56 = (seed56 * 1103515245 + 12345) % 2147483648;
+        return seed56 / 2147483648;
+      };
+      var seenKinds = {}, noRepeat56 = true, prevK56 = -1;
+      S.pulse.seq = 0; S.pulse.prevKind = -1;
+      for (var ri56 = 0; ri56 < 600; ri56++){
+        var k56 = choosePower(S.pulse, 30);
+        if (k56 === prevK56) noRepeat56 = false;
+        seenKinds[k56] = 1; prevK56 = k56; S.pulse.prevKind = k56;
+      }
+      out.skillRandomAllKindsOk =
+        Object.keys(seenKinds).length === 5;
+      out.skillRandomNoRepeatOk = noRepeat56;
+      S.statues = []; S.clones = S.past.slice();
+      S.pulse.prevKind = -1;
+      var gateShatter56 = true;
+      for (var gi56 = 0; gi56 < 300; gi56++){
+        var gk56 = choosePower(S.pulse, 30);
+        if (gk56 === 2) gateShatter56 = false;
+        S.pulse.prevKind = gk56;
+      }
+      S.past[0].active = false; S.pulse.prevKind = -1;
+      var gateGhost56 = true;
+      for (var gj56 = 0; gj56 < 300; gj56++){
+        var gk57 = choosePower(S.pulse, 30);
+        if (gk57 === 1 || gk57 === 3) gateGhost56 = false;
+        S.pulse.prevKind = gk57;
+      }
+      Math.random = realRandom;
+      out.skillGateOk = gateShatter56 && gateGhost56;
       /* 逐风: 步时 82ms, 3.2 秒结束 */
       fakeState(farRoute(60), {x:3, y:4});
       S.surge = EchoSurge.create();
@@ -9367,6 +9461,37 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         dashRepayAt(13.8) === 0 &&
         Math.abs(dashRepayAt(18.8) - 0.4) < 0.001 &&
         Math.abs(dashRepayAt(100) - S.dashLead) < 1e-9;
+      /* V5.6 逐风撞碎石像: 加速中撞上直接碎, 不死; 逐风结束后
+         再撞同一座石像照样致命 */
+      fakeState([{t:10, rt:10, x:3, y:4}], {x:3, y:4});
+      S.surge = EchoSurge.create();
+      S.elapsed = 10; S.player.lastMoveAt = 9.9;
+      var stSmash = makeClone({id:94, isStatue:true, active:true,
+        finished:true, spawned:true, initX:4, initY:4, graceUntil:0});
+      stSmash.x = 4; stSmash.y = 4;
+      S.statues = [stSmash]; S.clones = S.past.concat([stSmash]);
+      S.statueCount = 1;
+      S.pulse.orb.spawn(0, 3, 4, 9300, 7600);
+      var smashTake = !!takePulse() && speedActive();
+      move('right');
+      out.pulseDashSmashOk = smashTake && S.player.x === 4 &&
+        S.statues.length === 0 && S.statueCount === 0 &&
+        S.pulse.smashed === 1 && S.phase === 'playing';
+      fakeState([{t:10, rt:10, x:3, y:4}], {x:3, y:4});
+      S.surge = EchoSurge.create();
+      S.elapsed = 10; S.player.lastMoveAt = 9.9;
+      var stLate = makeClone({id:95, isStatue:true, active:true,
+        finished:true, spawned:true, initX:4, initY:4, graceUntil:0});
+      stLate.x = 4; stLate.y = 4;
+      S.statues = [stLate]; S.clones = S.past.concat([stLate]);
+      S.statueCount = 1;
+      S.pulse.orb.spawn(0, 3, 4, 9300, 7600);
+      takePulse();
+      S.elapsed = 13.3; S.player.lastMoveAt = 13.0;
+      move('right');
+      out.pulseDashExpiredStatueLethal = !speedActive() &&
+        S.phase === 'ended' && S.statues.length === 1;
+      if (posterTimer){ clearTimeout(posterTimer); posterTimer = null; }
       /* 凝时: 3 秒 x0.40, 滞后 1.8, 停顿 0.6 后 0.08/s 追回 */
       var histSlow = farRoute(80);
       fakeState(histSlow, {x:0, y:0});
@@ -9465,6 +9590,19 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       move('right');
       out.pulseGateSecond = S.player.x === 0 &&
         S.pulse.orb.o.uses === 0;
+      /* V5.6 穿越后无敌 2.5 秒: 与分身重叠不死, 过期后恢复致命 */
+      out.pulseGateInvulnSet =
+        Math.abs(S.pulse.invulnUntil - (40.4 + GATE_INVULN)) < 1e-9 &&
+        gateInvulnAt(42.8) && !gateInvulnAt(43.0);
+      S.past[0].x = 0; S.past[0].y = 4; S.past[0].graceUntil = 0;
+      S.elapsed = 41;
+      out.pulseGateInvulnSafe = checkCollision() === false &&
+        S.phase === 'playing';
+      S.elapsed = 43;
+      out.pulseGateInvulnExpires = checkCollision() === true &&
+        S.phase === 'ended';
+      if (posterTimer){ clearTimeout(posterTimer); posterTimer = null; }
+      S.phase = 'playing';
       /* 怀旧无技能球无回燃, 超能回燃照常 */
       S.gameMode = 'classic';
       S.elapsed = 100; S.scoreTime = 200; S.reburnUnlocked = false;
