@@ -68,7 +68,7 @@
     --pad-right: calc(var(--safe-right) + 8px);
     --top-h: 58px;
     --hint-h: 22px;
-    --dpad-h: clamp(122px, calc(var(--app-h, 100dvh) * 0.165), 138px);
+    --dpad-h: clamp(146px, calc(var(--app-h, 100dvh) * 0.19), 162px);
     --bottom-h: calc(var(--hint-h) + var(--dpad-h) + 8px);
     position:relative; z-index:1; margin:0 auto; width:min(100vw,560px); height:var(--app-h, 100dvh);
     display:flex; flex-direction:column;
@@ -331,15 +331,41 @@
   /* 紧凑两行方向键：上排中间=上，下排=左/下/右（下键填补原
      十字中心）。没有第三行，键区矮约三分之一，下排键底边距
      屏幕底至少 68px，软件导航栏盖不到。 */
+  /* V5.9 无死区方向盘: 整块底板都是触摸面。上排左右两格不再是
+     空位——按下/滑到任何位置(含底板外一圈)都按"离哪个键心最近"
+     判方向, 失手按偏也照样走。底板让整片区域一眼看出能按,
+     上排两角的淡点标出角落同样有效。 */
   .controls{
-    flex:none; height:var(--dpad-h); width:min(340px,94vw);
+    position:relative; touch-action:none;
+    flex:none; height:var(--dpad-h); width:min(384px,100%);
     display:grid; justify-content:center; align-content:stretch;
     grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr);
-    gap:6px; margin:4px 0 0;
+    gap:6px; margin:4px 0 0; padding:6px;
+    border-radius:18px; border:1px solid rgba(120,150,180,.30);
+    background:
+      radial-gradient(circle at 16.7% 25%, rgba(166,191,208,.20) 0 5px, transparent 6.5px),
+      radial-gradient(circle at 83.3% 25%, rgba(166,191,208,.20) 0 5px, transparent 6.5px),
+      linear-gradient(160deg, rgba(46,61,92,.52), rgba(19,28,49,.55));
+    box-shadow:inset 0 1px 0 rgba(197,222,236,.14), 0 4px 10px rgba(8,19,41,.35);
   }
+  /* 隐形扩边: 底板外一圈也接住拇指(上盖提示行、下探呼吸区、
+     左右到屏边), 仍在导航栏预留区之上; 结算/菜单/主菜单层
+     都在它上面, 不会误触。 */
+  .controls::before{content:""; position:absolute; z-index:0;
+    inset:-30px -18px -42px; border-radius:26px;}
+  /* 落指金环: 按在哪儿, 哪儿先亮一圈, 再看键帽变金确认方向 */
+  .touch-ring{position:absolute; z-index:3; width:56px; height:56px;
+    margin:-28px 0 0 -28px; border-radius:50%; pointer-events:none;
+    border:3px solid rgba(242,202,112,.95);
+    box-shadow:0 0 0 2px rgba(58,42,16,.35), inset 0 0 12px rgba(242,202,112,.45);
+    animation:touchRing .38s ease-out forwards;}
+  @keyframes touchRing{
+    from{transform:scale(.42); opacity:.95;}
+    to{transform:scale(1.18); opacity:0;}}
+  @media (prefers-reduced-motion: reduce){.touch-ring{animation:none; opacity:0;}}
   .dir-btn{
     position:relative; z-index:1;
-    width:calc(100% - 2px); height:100%; justify-self:center; align-self:center;
+    width:100%; height:100%; justify-self:center; align-self:center;
     border-radius:6px; border:2px solid var(--edge);
     background:#2E3D5C;
     color:var(--snow);
@@ -352,12 +378,10 @@
   .dir-btn[data-dir="left"]{grid-column:1; grid-row:2;}
   .dir-btn[data-dir="down"]{grid-column:2; grid-row:2; background:#1E2A44;}
   .dir-btn[data-dir="right"]{grid-column:3; grid-row:2;}
-  .dir-btn .arrow{font-size:28px; line-height:1; font-weight:900;
+  .dir-btn .arrow{font-size:31px; line-height:1; font-weight:900;
     text-shadow:2px 2px 0 var(--edge);}
-  .dir-btn .dlabel{font-size:13px; font-weight:900; color:#A6BFD0; text-shadow:2px 2px 0 var(--edge);}
-  /* hit area reaches 3px into the 6px grid gap on every side:
-     64-72px tall, neighbours never overlap, visuals unchanged */
-  .dir-btn::after{content:""; position:absolute; inset:-3px; border-radius:8px;}
+  .dir-btn .dlabel{font-size:14px; font-weight:900; color:#A6BFD0; text-shadow:2px 2px 0 var(--edge);}
+  /* 键间 6px 缝隙由底板接住并按最近键心判向, 缝里不再失灵 */
   .dir-btn.pressed, .dir-btn:active{
     transform:translateY(2px);
     background:#8A6BB0;
@@ -379,12 +403,12 @@
   @media (max-width:420px){
     .hud-card{padding:4px 5px; min-height:34px; gap:3px;}
     .hud-card .val{font-size:16.5px;}
-    .dir-btn .arrow{font-size:25px;}
+    .dir-btn .arrow{font-size:28px;}
     .start-hint{font-size:12.5px;}
     .hint{font-size:12.5px;}
   }
   @media (min-width:601px){
-    .controls{width:350px;}
+    .controls{width:392px;}
     .top-row{padding-left:0;}
     .subtitle{margin-left:0;}
     .board-wrap{width:min(470px,
@@ -392,7 +416,7 @@
   }
   /* 小屏（如 375×667）：先保棋盘与方向键，次要 HUD/字幕再缩小 */
   @media (max-height:700px){
-    .stage{--top-h:42px; --hint-h:20px; --dpad-h:122px;}
+    .stage{--top-h:42px; --hint-h:20px; --dpad-h:138px;}
     .goal{display:none;}
     .subtitle{display:none;}
     .preview-text{min-height:32px; font-size:13.5px; padding:4px 12px;}
@@ -991,7 +1015,7 @@
         <button id="modeBack" class="trail-btn" type="button">‹ 返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.8 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.9 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1085,7 +1109,7 @@
   <div class="bottom-zone">
     <div class="start-hint" id="idleChip">滑动或按方向键开始 · 一次一格</div>
     <div class="hint" id="hint">收集光果，逃过一个又一个过去</div>
-    <nav class="controls" id="controls" data-layout="center" aria-label="方向控制：上键在上排中间，左键、下键、右键在下排">
+    <nav class="controls" id="controls" data-layout="center" aria-label="方向控制：整片区域都能按，按到空白处按最近的方向走；上键在上排中间，左键、下键、右键在下排">
       <button class="dir-btn" type="button" data-dir="up" aria-label="向上"><span class="arrow" aria-hidden="true">↑</span><span class="dlabel">上</span></button>
       <button class="dir-btn" type="button" data-dir="left" aria-label="向左"><span class="arrow" aria-hidden="true">←</span><span class="dlabel">左</span></button>
       <button class="dir-btn" type="button" data-dir="down" aria-label="向下"><span class="arrow" aria-hidden="true">↓</span><span class="dlabel">下</span></button>
@@ -1117,7 +1141,7 @@
       <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
       <span id="helpFrost" hidden><b>冰火两重天（困难模式）</b>：没有技能球和回燃。棋盘以中性雪面为主，<b>最多 4 条冰/火弧带</b>在盘上缓慢漂移（开局 3 条，16 秒后第 4 条加入），覆盖约四分之一到四成，其余全是可走的走廊，出生格与第一颗光果不在弧带上。<b>地形只加分、不扣分、不致命</b>，路线由你规划：<b>同色接力</b>——连踩同一色弧带攒连锁（1.4 秒窗口，吃光果续窗），冰息连锁疾行（步时 130→102ms），火息连锁燃分并在 30 秒后回加分时间，连锁越高每步分越多；<b>异色蒸爆</b>——连锁攒到 2 以上踩上异色弧带，整条弧带被清掉（几秒后在别处重生）、连锁计分，并且一号沿旧路的到达被推迟、补回领先。连锁不够时踩异色只是换息重攒，不受罚。<b>紫线封路</b>：14 秒后周期性地，你的旧路一段会先亮紫色预警线，1.2 秒后临时封路 2.6 秒，封住的格子走不进去（撞上不占步时），提前改道；封路不会把你困死。<b>35 秒极夜回潮</b>：弧带漂移加速、变长，接力分数翻倍、蒸爆分数 ×1.5，封路更频繁。<b>分身不受弧带影响</b>；二至五号照原速复刻，<b>一号 8 秒后不再陪你停顿</b>：相邻脚印最长等待随时间收紧（440→360→315→290→265ms），严格沿你踩过的格子逐格前进。顶部「领先」是一号离你几步，预计约 1.18 秒内追上时变红。淡紫圆点只标最近一段待走格与每只分身下一步的格，可在菜单里关。慢慢走，它真的会追上来。</span>
       <span id="helpSkill"><b>技能球</b>：开局约4秒刷第一颗，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），<b>种类全程随机</b>——按基础权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，没有固定顺序；场上石像越多，破晓与逐风权重越高，清屏技不会等不到（破晓要场上至少2座石像、反猎和凝时要有分身在场才会刷，免得刷出用不上的球）。踩到自动发动并全屏特效——<b>逐风</b>3.2秒只有你步速×1.59（步时130→82ms），<b>分身回放不加速</b>、仍按原步速走这串路线，拉开的领先在逐风结束后由分身以1.08倍缓慢追回；<b>逐风期间撞上石像直接撞碎</b>，不用绕（分身碰到照样死）；<b>凝时</b>3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，至少4秒内不再落新石像（40秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，<b>每次穿越后2.5秒无敌</b>，分身和石像都碰不死你（无敌结束前别和分身重叠站着），出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
-      滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<br>
+      滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<b>方向盘整片都能按</b>——上排两角、键间缝隙、键外一圈按下去都会按最近的方向走，失手按偏不失灵；手指不用抬起，滑到别的方向就能转向。<br>
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
         <span class="item"><span class="ghost-dot"></span>过去的你 · 最多5个</span>
@@ -8600,7 +8624,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     lastKeyFeedbackAt = now;
     if (S && (S.phase === 'playing' || S.phase === 'idle')){
       tone(740, 0.045, 'sine', 0.014, 660);
-      vibrate(6);
+      vibrate(9);
     }
   }
   function stopRepeat(){
@@ -8634,58 +8658,112 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
      and death all land here so no key can ever stick. */
   function clearHold(){
     stopRepeat();
+    if (typeof fingerDir !== 'undefined') fingerDir = {};
     inputTracker.clear();
     updatePressedVisual();
     if (S){ S.pendingQueue = []; syncPending(); S.holdDue = Infinity; }
   }
-  function dirAtPoint(clientX, clientY){
+  /* V5.9 无死区判向: 整个方向盘(含上排两角、键间缝隙、底板外
+     一圈扩边)都是触摸面, 落点按"离哪个键心最近"判方向——
+     按偏、按到空位也照样走, 不再失灵。滑动转向带迟滞: 压在
+     分界线上不来回跳, 真滑进另一颗键才立刻切换; 拇指漂出
+     底板一截仍保持方向, 漂得太远才松开这一指。 */
+  var controlsEl = document.getElementById('controls');
+  var fingerDir = {}; /* pointerId -> 该指当前方向(迟滞用) */
+  var lastPadPointerAt = -1e9;
+  function dirAtPoint(clientX, clientY, prevDir){
+    var pad = controlsEl.getBoundingClientRect();
+    if (clientX < pad.left - 110 || clientX > pad.right + 110 ||
+        clientY < pad.top - 120 || clientY > pad.bottom + 120)
+      return null; /* 漂得太远: 这一指松开 */
+    var best = null, bestDist = Infinity, prevDist = Infinity;
     for (var i = 0; i < dirBtns.length; i++){
       var r = dirBtns[i].getBoundingClientRect();
-      /* 3px into the grid gap: 64-72px hit height, no overlap */
-      if (clientX >= r.left - 3 && clientX <= r.right + 3 &&
-          clientY >= r.top - 3 && clientY <= r.bottom + 3)
-        return dirBtns[i].getAttribute('data-dir');
+      var d = dirBtns[i].getAttribute('data-dir');
+      /* 真压进某颗键(扩 2px 吃缝): 无条件就是它 */
+      if (clientX >= r.left - 2 && clientX <= r.right + 2 &&
+          clientY >= r.top - 2 && clientY <= r.bottom + 2)
+        return d;
+      var dx = clientX - (r.left + r.right) / 2;
+      var dy = clientY - (r.top + r.bottom) / 2;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (d === prevDir) prevDist = dist;
+      if (dist < bestDist){ bestDist = dist; best = d; }
     }
-    return null;
+    /* 迟滞: 新方向只近一点点时不抢, 免得在角落分界线抖动 */
+    if (prevDir && best !== prevDir && prevDist - bestDist < 16)
+      return prevDir;
+    return best;
   }
-  dirBtns.forEach(function(btn){
-    var dir = btn.getAttribute('data-dir');
-    var lastPointerAt = -1e9;
-    btn.addEventListener('pointerdown', function(e){
-      lastPointerAt = performance.now();
-      e.preventDefault();
-      if (menuOpen) return; /* tap only closes the menu (document handler) */
-      /* Capture: sliding across keys (or off them) keeps reporting
-         coordinates here, and the release always lands here too. */
-      try{ btn.setPointerCapture(e.pointerId); }catch(err){}
-      inputTracker.down(e.pointerId, dir);
-      updatePressedVisual();
-    });
-    btn.addEventListener('pointermove', function(e){
-      if (!inputTracker.count()) return;
-      inputTracker.slide(e.pointerId, dirAtPoint(e.clientX, e.clientY));
+  function spawnTouchRing(clientX, clientY){
+    var pad = controlsEl.getBoundingClientRect();
+    var ring = document.createElement('span');
+    ring.className = 'touch-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    ring.style.left = (clientX - pad.left) + 'px';
+    ring.style.top = (clientY - pad.top) + 'px';
+    controlsEl.appendChild(ring);
+    var rings = controlsEl.querySelectorAll('.touch-ring');
+    if (rings.length > 6) rings[0].remove();
+    setTimeout(function(){ ring.remove(); }, 420);
+  }
+  function padBlocked(){
+    if (menuOpen) return true; /* tap only closes the menu */
+    if (overlay.classList.contains('show')) return true;
+    if (typeof foyer !== 'undefined' && foyer && !foyer.hidden)
+      return true;
+    return false;
+  }
+  controlsEl.addEventListener('pointerdown', function(e){
+    lastPadPointerAt = performance.now();
+    e.preventDefault();
+    if (padBlocked()) return;
+    var dir = dirAtPoint(e.clientX, e.clientY, null);
+    if (!dir) return;
+    /* Capture on the pad: sliding anywhere (corners, gaps, off the
+       plate) keeps reporting here, release always lands here. */
+    try{ controlsEl.setPointerCapture(e.pointerId); }catch(err){}
+    fingerDir[e.pointerId] = dir;
+    spawnTouchRing(e.clientX, e.clientY);
+    inputTracker.down(e.pointerId, dir);
+    updatePressedVisual();
+  });
+  controlsEl.addEventListener('pointermove', function(e){
+    if (!(e.pointerId in fingerDir)) return;
+    var prev = fingerDir[e.pointerId];
+    var dir = dirAtPoint(e.clientX, e.clientY, prev);
+    if (dir === prev) return;
+    fingerDir[e.pointerId] = dir;
+    if (dir) spawnTouchRing(e.clientX, e.clientY);
+    inputTracker.slide(e.pointerId, dir);
+    if (!inputTracker.current()) stopRepeat();
+    updatePressedVisual();
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(ev){
+    controlsEl.addEventListener(ev, function(e){
+      lastPadPointerAt = performance.now();
+      delete fingerDir[e.pointerId];
+      inputTracker.up(e.pointerId);
       if (!inputTracker.current()) stopRepeat();
       updatePressedVisual();
     });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(ev){
-      btn.addEventListener(ev, function(e){
-        lastPointerAt = performance.now();
-        inputTracker.up(e.pointerId);
-        if (!inputTracker.current()) stopRepeat();
-        updatePressedVisual();
-      });
-    });
+  });
+  controlsEl.addEventListener('contextmenu', function(e){
+    e.preventDefault(); });
+  dirBtns.forEach(function(btn){
+    var dir = btn.getAttribute('data-dir');
     btn.addEventListener('click', function(e){
       /* Keyboard activation, or a click with no pointer events behind it.
          A real tap already moved on pointerdown, so its click is ignored
          and releasing a long hold never adds an extra step. */
-      if (e.detail === 0 || performance.now() - lastPointerAt > 350) move(dir);
+      if (e.detail === 0 || performance.now() - lastPadPointerAt > 350)
+        move(dir);
     });
-    btn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   });
   /* Safety net if capture is unavailable: any release ends that finger. */
   ['pointerup', 'pointercancel'].forEach(function(ev){
     window.addEventListener(ev, function(e){
+      if (typeof fingerDir !== 'undefined') delete fingerDir[e.pointerId];
       inputTracker.up(e.pointerId);
       if (!inputTracker.current()) stopRepeat();
       updatePressedVisual();
@@ -8738,7 +8816,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
   canvas.addEventListener('pointermove', function(e){
     if (!swipe || e.pointerId !== swipe.id) return;
     var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 34) return;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
     move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
     keyFeedback();
     swipe = {id:e.pointerId, x:e.clientX, y:e.clientY};
