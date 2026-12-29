@@ -743,37 +743,92 @@
     #overlay{padding-bottom:calc(var(--pad-bottom) + 44px)}
     .front-teach{font-size:12.5px;margin-top:8px;line-height:1.5}
   }
-  /* V4.8: 开始游戏后先选模式。怀旧=无技能球无回燃，超能=V4.7全机制。 */
-  #modeMenu{width:min(84%,330px);margin:auto;display:grid;gap:clamp(8px,1.38vh,14px)}
-  #modeMenu .mode-title{margin:0 0 2px;color:#ffedbe;font-size:15px;font-weight:900;
-    letter-spacing:.34em;text-indent:.34em;text-shadow:0 2px 2px #0b1025}
-  .mode-btn{flex-direction:column;gap:3px;padding:10px 14px;
-    min-height:clamp(64px,10vh,84px);letter-spacing:.08em}
-  .mode-btn .mode-name{font-size:clamp(19px,2.6vh,24px);font-weight:900;line-height:1.15}
-  .mode-btn .mode-desc{font-size:12.5px;font-weight:700;line-height:1.45;
-    letter-spacing:.03em;opacity:.88}
-  .mode-btn.classic{background:#3d4a6b;box-shadow:inset 0 2px #a9bcd8,inset 0 -4px #232f4a}
-  .mode-btn.super{background:#ffda84;color:#342549;
-    box-shadow:inset 0 3px #fff0b2,inset 0 -5px #d5904c}
-  .mode-btn.super .mode-desc{color:#6b4a1f;opacity:1}
-  /* V5.0 冰火两重天: 左冰右火 */
+  /* V5.7 模式选择: 每种模式只留一句话, 左徽记+名称/标签+一句介绍。
+     怀旧=简单, 冰火=困难, 超能=爽快; 详细规则在玩法说明与技能图鉴里。 */
+  #modeMenu{width:min(88%,362px);margin:auto;display:grid;gap:clamp(9px,1.5vh,13px)}
+  #modeMenu .mode-title{display:flex;align-items:center;gap:14px;margin:0 2px 3px;
+    padding:7px 12px;color:#ffedbe;font-size:15px;font-weight:900;
+    letter-spacing:.42em;text-indent:.42em;white-space:nowrap;
+    background:linear-gradient(90deg,transparent,rgba(13,16,40,.78) 20% 80%,transparent);
+    text-shadow:0 2px 2px #0b1025,0 0 10px rgba(11,16,37,.9)}
+  #modeMenu .mode-title:before,#modeMenu .mode-title:after{content:"";flex:1;height:2px}
+  #modeMenu .mode-title:before{background:linear-gradient(90deg,transparent,#8d72b8)}
+  #modeMenu .mode-title:after{background:linear-gradient(90deg,#8d72b8,transparent)}
+  #modeMenu .mode-btn{justify-content:flex-start;text-align:left;gap:13px;
+    padding:12px 15px 12px 13px;min-height:clamp(70px,10.5vh,84px);letter-spacing:0;
+    font-family:inherit;cursor:pointer;animation:modeIn .34s steps(5) both;
+    transition:filter .12s ease}
+  #modeMenu .mode-btn:nth-of-type(2){animation-delay:.06s}
+  #modeMenu .mode-btn:nth-of-type(3){animation-delay:.12s}
+  @keyframes modeIn{from{opacity:0;transform:translateY(10px)}}
+  #modeMenu .mode-btn:hover{filter:brightness(1.08)}
+  #modeMenu .mode-btn:hover .mode-arrow{transform:translateX(3px)}
+  .mode-emblem{flex:none;width:48px;height:48px;display:grid;place-items:center;
+    clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px))}
+  .mode-emblem svg{width:28px;height:28px}
+  .mode-main{flex:1;min-width:0;display:grid;gap:4px}
+  .mode-head{display:flex;align-items:center;gap:9px}
+  .mode-btn .mode-name{font-size:clamp(20px,2.8vh,24px);font-weight:900;
+    line-height:1.1;letter-spacing:.06em}
+  .mode-tag{flex:none;padding:2px 8px 3px;font-size:11.5px;font-weight:900;
+    letter-spacing:.18em;text-indent:.18em;line-height:1.35;
+    clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+  .mode-btn .mode-desc{font-size:13px;font-weight:700;line-height:1.4;letter-spacing:.02em}
+  .mode-arrow{flex:none;font-size:26px;font-weight:900;line-height:1;opacity:.75;
+    transition:transform .12s ease}
+  /* 怀旧: 雪夜蓝灰, 安静纯粹 */
+  .mode-btn.classic{color:#eef2ff;background:linear-gradient(120deg,#4a5a82,#2f3c5e 72%);
+    box-shadow:inset 0 2px #b7c8e4,inset 0 -5px #1f2947}
+  .mode-btn.classic .mode-emblem{background:#26324f;color:#c9d9f5;
+    box-shadow:inset 0 2px #7e93bd,inset 0 -3px #141d33}
+  .mode-btn.classic .mode-tag{background:#c9d9f5;color:#2c3a5c}
+  .mode-btn.classic .mode-desc{color:#c3cfe8}
+  /* 冰火: 左冰右火, 中间收进深紫夜色让文字站得住 */
   .mode-btn.frostfire{color:#f4fbff;
-    background:linear-gradient(96deg,#2e6d8f 0%,#274b6e 42%,#5c3a4a 62%,#a34a24 100%);
-    box-shadow:inset 0 2px #bfe9f7,inset 0 -4px #1c2438}
-  .mode-btn.frostfire .mode-desc{color:#ffe9d2;opacity:1}
-  #modeMenu{gap:clamp(6px,1.1vh,10px)}
-  #modeMenu .mode-btn{min-height:clamp(58px,9vh,78px);padding:8px 14px}
+    background:linear-gradient(102deg,#2a7196 0%,#2c4470 44%,#4a3350 62%,#a34a24 100%);
+    box-shadow:inset 0 2px #c4ecf8,inset 0 -5px #1a2138}
+  .mode-btn.frostfire .mode-emblem{background:linear-gradient(100deg,#1d4e68 0 50%,#6e2f1c 50% 100%);
+    box-shadow:inset 0 2px #a8d8ea,inset 0 -3px #141a2e}
+  .mode-emblem svg .ice{fill:#c9f1ff}
+  .mode-emblem svg .fire{fill:#ffb37a}
+  .mode-btn.frostfire .mode-tag{background:#ffd9a0;color:#5c2c14}
+  .mode-btn.frostfire .mode-desc{color:#ffe4c8}
+  /* 超能: 金色主推, 技能爽感 */
+  .mode-btn.super{color:#342549;background:linear-gradient(120deg,#ffe6a3,#f7c25e 78%);
+    box-shadow:inset 0 3px #fff3c2,inset 0 -5px #c97f3d}
+  .mode-btn.super .mode-emblem{background:#3a2a55;color:#ffda84;
+    box-shadow:inset 0 2px #8d72b8,inset 0 -3px #1d1533}
+  .mode-btn.super .mode-tag{background:#342549;color:#ffda84}
+  .mode-btn.super .mode-desc{color:#6b4a1f}
+  @media(prefers-reduced-motion:reduce){
+    #modeMenu .mode-btn{animation:none}
+    .mode-arrow{transition:none}
+  }
   .fire-dot{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none;
     background:#e06a2c;border:2px solid var(--edge);box-shadow:inset 0 0 0 2px #ffd9a0}
   .ice-dot{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none;
     background:#9fd8ec;border:2px solid var(--edge);box-shadow:inset 0 0 0 2px #eaf9ff}
   .lb-tabs .lb-tab{font-size:14px;padding:6px 4px}
-  #modeBack{min-height:clamp(40px,6vh,52px);font-size:15px}
+  /* 返回退成安静的小按钮, 不与三种模式抢眼 */
+  #modeBack{justify-self:center;width:min(46%,158px);min-height:44px;margin-top:2px;
+    background:#1d2046d9;color:#b9bee0;font-size:14.5px;letter-spacing:.3em;text-indent:.3em;
+    box-shadow:inset 0 1px #5c5e96,inset 0 -3px #10122c;cursor:pointer;font-family:inherit}
+  #modeBack:hover{color:#eff0ff;filter:brightness(1.15)}
+  @media(max-width:365px){
+    #modeMenu .mode-btn{gap:10px;padding:10px 12px 10px 10px}
+    .mode-emblem{width:42px;height:42px}
+    .mode-emblem svg{width:24px;height:24px}
+    .mode-btn .mode-name{font-size:19px}
+    .mode-btn .mode-desc{font-size:12.5px}
+    .mode-arrow{font-size:22px}
+  }
   @media(max-height:600px){
-    .mode-btn{min-height:58px;padding:7px 12px}
-    .mode-btn .mode-name{font-size:18px}
-    .mode-btn .mode-desc{font-size:11.5px}
-    #modeBack{min-height:38px}
+    #modeMenu{gap:7px}
+    #modeMenu .mode-btn{min-height:62px;padding:8px 13px 8px 11px}
+    .mode-emblem{width:42px;height:42px}
+    .mode-btn .mode-name{font-size:19px}
+    .mode-btn .mode-desc{font-size:12px}
+    #modeBack{min-height:40px}
   }
   /* V4.9: 初次点击超能模式弹出技能球介绍窗，看过一次不再弹。 */
   #frostIntro{display:grid;place-items:center;position:absolute;inset:0;z-index:9;
@@ -892,21 +947,33 @@
       <div id="modeMenu" hidden role="group" aria-label="选择模式">
         <p class="mode-title">选择模式</p>
         <button id="modeClassic" class="trail-btn mode-btn classic" type="button">
-          <span class="mode-name">怀旧模式</span>
-          <span class="mode-desc">经典雪夜 · 没有技能球 · 没有回燃火焰<br>只靠走位躲开过去的自己 · 独立怀旧榜</span>
+          <span class="mode-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v3h3v15h-4v-3h-3v3h-4v-3H7v3H3V6h3zM8 9h3v4H8zM14 9h3v4h-3z" fill-rule="evenodd"/></svg></span>
+          <span class="mode-main">
+            <span class="mode-head"><span class="mode-name">怀旧模式</span><span class="mode-tag">简单</span></span>
+            <span class="mode-desc">没有技能，只靠走位躲开过去。</span>
+          </span>
+          <span class="mode-arrow" aria-hidden="true">›</span>
         </button>
         <button id="modeFrostfire" class="trail-btn mode-btn frostfire" type="button">
-          <span class="mode-name">冰火两重天</span>
-          <span class="mode-desc">过去不会等你：8秒后一号沿脚印追上来<br>冰火换步多0.24秒观察 · 火扣分冰积雪 · 独立冰火榜</span>
+          <span class="mode-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ice" d="M5 3h2v3H5zM5 18h2v3H5zM1 11h3v2H1zM8 11h3v2H8zM2 5h2v2H2zM8 5h2v2H8zM2 17h2v2H2zM8 17h2v2H8zM5 8h2v8H5z"/><path class="fire" d="M17 2h3v5h3v8h-2v5h-7v-5h-2v-6h3V6h2z"/></svg></span>
+          <span class="mode-main">
+            <span class="mode-head"><span class="mode-name">冰火两重天</span><span class="mode-tag">困难</span></span>
+            <span class="mode-desc">过去步步紧逼，冰火不容停留。</span>
+          </span>
+          <span class="mode-arrow" aria-hidden="true">›</span>
         </button>
         <button id="modeSuper" class="trail-btn mode-btn super" type="button">
-          <span class="mode-name">超能模式</span>
-          <span class="mode-desc">技能球全程随机 · 回燃火焰<br>逐风撞碎石像 · 破晓清场 · 反猎抓绿眼 · 折界穿边无敌</span>
+          <span class="mode-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12ZM12 6 6 12l6 6 6-6zM10 10h4v4h-4z" fill-rule="evenodd"/></svg></span>
+          <span class="mode-main">
+            <span class="mode-head"><span class="mode-name">超能模式</span><span class="mode-tag">爽快</span></span>
+            <span class="mode-desc">五种技能随机掉落，爽感拉满。</span>
+          </span>
+          <span class="mode-arrow" aria-hidden="true">›</span>
         </button>
-        <button id="modeBack" class="trail-btn" type="button">返回</button>
+        <button id="modeBack" class="trail-btn" type="button">‹ 返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.6 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.7 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
