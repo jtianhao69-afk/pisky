@@ -906,7 +906,7 @@
         <button id="modeBack" class="trail-btn" type="button">返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.4 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.5 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1030,7 +1030,7 @@
       <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
       <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
       <span id="helpFrost" hidden><b>冰火两重天</b>：棋盘随机铺满冰格与火格（各24格，普通格16格），出生格与第一颗光果在普通格，每 2×2 小块必有一冰一火一普通。<b>火格久站指数扣分</b>：开局站满0.85秒扣3分、之后每0.46秒翻倍（-6、-12，最高-24），中后期首次扣分提前到0.56/0.46秒、间隔0.39/0.36秒；扣分前0.24秒有预警，离开该格立刻重置，分数最低扣到0，不致命。<b>冰格久站积雪</b>：站超过约0.5秒（中后期0.36/0.31秒）开始积雪，雪越厚步速越慢（130ms→最高约190ms）；每成功移动一格甩掉25%积雪，踏上火格额外化掉35%，吃光果积雪全清。<b>0.38秒内冰火换步</b>（冰→火或火→冰），落脚格的扣分/积雪多给0.24秒观察时间，不拖慢分身。<b>分身不受冰火影响</b>；二至五号照原速复刻，<b>一号8秒后不再无限复刻你的停顿</b>：相邻脚印最长等待随时间收紧（440→360→315→290→265ms），仍严格沿你踩过的格子逐格前进，不瞬移不抄近路。顶部「领先」显示一号离你几步，预计约1.18秒内追上时变红。棋盘上<b>淡紫圆点</b>标在分身接下来要走的每一格中心（真实路线），大一点的点是某只分身下一步要落的格，可在菜单里关。慢慢走，它真的会追上来。</span>
-      <span id="helpSkill"><b>技能球</b>：开局约4秒第一颗逐风、约14秒第二颗凝时，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），踩到自动发动并全屏特效——<b>逐风</b>（首颗）3.2秒步速×1.59（步时130→82ms）；<b>凝时</b>（第二颗）3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，至少4秒内不再落新石像（场上至少2座才刷，48秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。之后按权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，破晓/反猎/折界首次出现会优先教学。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
+      <span id="helpSkill"><b>技能球</b>：开局约4秒第一颗逐风、约14秒第二颗凝时，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），踩到自动发动并全屏特效——<b>逐风</b>（首颗）3.2秒只有你步速×1.59（步时130→82ms），<b>分身回放不加速</b>、仍按原步速走这串路线，拉开的领先在逐风结束后由分身以1.08倍缓慢追回；<b>凝时</b>（第二颗）3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，至少4秒内不再落新石像（场上至少2座才刷，48秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。之后按权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，破晓/反猎/折界首次出现会优先教学。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
       滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<br>
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
@@ -1144,7 +1144,7 @@
    SnowPulse 只用火焰渲染/技能球本体/合成音色 (director 不用)。 */
   // 五种菱形球。编号与 EchoSurge.LIST、图鉴页签、音色一一对应。
   const SK=[
-    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'长按方向键，连续步时从 130 降到 82 毫秒。',tip:'加速拐过弯，分身随后也会复刻这串快步。'},
+    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'只有你加速：长按方向键，连续步时从 130 降到 82 毫秒。分身不跟着加速，仍按原步速复刻这串路线。',tip:'趁加速拉开距离、抢光果；拉开的领先之后会被分身缓慢追回，不会永久甩掉。'},
     {id:'slow',w:22,icon:'01110 10101 10111 10001 01110',time:'3 秒',body:'所有分身降到约四成速度，你可以照常移动。',tip:'趁机穿过交叉路。红眼依然致命，结束后分身沿旧路逐渐追上。'},
     {id:'shatter',w:16,icon:'01001 10010 11111 01001 10010',time:'瞬发',body:'击碎全场石像，至少 4 秒内不再落下新石像。',tip:'立即走刚刚打开的路。分身仍在追你，旧石像不会补回。'},
     {id:'hunt',w:20,icon:'10001 01110 10101 01110 10001',time:'3.6 秒',body:'反过来追绿眼分身，每个编号首次碰到得 20 分。',tip:'避开红眼石像。绿眼变成虚影后有 0.65 秒撤离，红眼亮起立即恢复致命。'},
@@ -1325,7 +1325,8 @@ var EchoSurge=(function(){
       if(!quiet&&t<a.dashEnd){
         const hist=s.history;
         for(let i=hist.length-1;i>0&&i>=hist.length-5;i--){
-          const b=hist[i],c=hist[i-1],fr=1-(t-b.t)/.37;
+          const b=hist[i],c=hist[i-1],
+            fr=1-(t-(b.rt!==undefined?b.rt:b.t))/.37;
           if(fr<=0)break;
           const dx=b.x-c.x,dy=b.y-c.y;
           if(Math.abs(dx)+Math.abs(dy)!==1)continue; /* 折界穿越不连线 */
@@ -2306,11 +2307,25 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     }
     return 1.0;
   }
+  /* V5.5 逐风只加速玩家: 逐风期间的每一步写进路线历史时按
+     正常步时 (130ms) 拉开时间戳 (见 move), 分身回放这串快步
+     仍是原步速, 不跟着加速。拉开的累计量 S.dashLead 让历史
+     时钟领先真实时钟, 分身因此多落后 dashLead 秒; 逐风结束
+     +0.6 秒停顿后, 与凝时同一节奏以 0.08/秒追回 (分身时钟
+     1.08 倍), 追回量折进 cloneDelay, 公平性预测同一时钟。 */
+  function dashRepayAt(t){
+    if (!S || !S.dashLead) return 0;
+    var repaid = S.dashRepaid || 0;
+    var from = S.dashRepayFrom;
+    if (from === undefined || from === null || t <= from) return repaid;
+    return Math.min(S.dashLead, repaid + 0.08 * (t - from));
+  }
   function cloneDelay(clone, t){
     var base = clone.baseDelay;
     /* same shrink for the whole ladder (spacing kept); #1 floored 1.5 */
     return Math.max(base - delayShrink(t), Math.min(1.5, base)) +
-      (S && S.surge ? S.surge.lag(t) : 0); /* 凝时滞后折进延迟 */
+      (S && S.surge ? S.surge.lag(t) : 0) /* 凝时滞后折进延迟 */
+      - dashRepayAt(t); /* 逐风领先的缓慢追回 */
   }
   /* replay speed is x1.00; only the post-70s delay shrink makes the
      route clock run a hair faster (1 + shrink slope) */
@@ -3684,6 +3699,9 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       reburnRushShown: false,
       reburnTrail: [{t:0, x:START.x, y:START.y}],
       skillBonus: 0, pulse: null,
+      /* V5.5 逐风领先账本: dashLead 历史时钟领先量, dashRepaid
+         已追回量 (截至 dashRepayFrom), 之后 0.08/秒继续追回 */
+      dashLead: 0, dashRepaid: 0, dashRepayFrom: Infinity,
       statueIdx: 0, nextStatueDue: STATUE_TIMES[0], statueDueBase: STATUE_TIMES[0],
       pendingStatue: false, statueCount: 0, statueSeq: 0, statueShedTotal: 0,
       weathering: null, weatherCount: 0, lastShedCell: '',
@@ -4462,10 +4480,13 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     return Math.min(x, y, COLS - 1 - x, ROWS - 1 - y);
   }
   function nearestCloneDelay(){
+    /* 有效延迟 = cloneDelay + dashLead: 历史时间戳被逐风拉开后,
+       玩家此刻的一步要等这么久才被分身复刻到 (V5.5) */
+    var lead = (S && S.dashLead) || 0;
     var best = Infinity;
     (S.past || []).forEach(function(c){
       if (c.active && !c.finished && !c.done){
-        var d = Math.max(0.13, S.elapsed - c.replayTime);
+        var d = Math.max(0.13, S.elapsed - c.replayTime + lead);
         if (ffPaced(c))
           d = Math.min(d, Math.max(0.13,
             S.chase.horizon(S.history, S.elapsed)));
@@ -4476,7 +4497,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     for (var i = 0; i < (S.past || []).length; i++){
       var c = S.past[i];
       if (!c.spawned && !c.done)
-        return cloneDelay(c, c.joinT);
+        return cloneDelay(c, c.joinT) + lead;
     }
     return DELAY;
   }
@@ -4596,8 +4617,9 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     }
     clones.forEach(function(c, ci){
       var delaySteps = Math.round(
-        (c.active ? Math.max(0.13, S.elapsed - c.replayTime)
-                  : cloneDelay(c, c.joinT)) / MOVE_CD);
+        ((c.active ? Math.max(0.13, S.elapsed - c.replayTime)
+                   : cloneDelay(c, c.joinT)) +
+         ((S && S.dashLead) || 0)) / MOVE_CD); /* V5.5 有效延迟 */
       if (ffPaced(c))
         delaySteps = Math.max(1,
           S.chase.lead(S.history, S.elapsed));
@@ -5262,8 +5284,10 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
      发动全屏特效由 EchoSurge 承载 (震屏/冲击波/整盘染色/
      分身受击环/技能名大字), HUD 倒计时与多层音效在宿主。
      Skills never write player history (折界穿越除外, 写 warp);
-     凝时只弯曲分身时钟, 出生/石像/公平性预测同一时钟。 */
-  var PULSE_TIPS = ['3.2秒步速×1.59 · 82ms一步',
+     凝时只弯曲分身时钟, 出生/石像/公平性预测同一时钟。
+     V5.5 逐风只加速玩家: 快步的历史时间戳按正常步时拉开,
+     分身回放不加速; 领先量 dashLead 之后缓慢追回。 */
+  var PULSE_TIPS = ['3.2秒只有你加速 · 分身回放不加速',
     '3秒分身速度×0.40 · 之后缓慢追回',
     '击碎全场石像 · 至少4秒不落新像',
     '3.6秒追绿眼分身 · 每只首次+20',
@@ -5635,6 +5659,13 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     }
     p.collected++;
     p.taught[k] = true; p.prevKind = k;
+    /* V5.5 逐风领先追回排期: 发动逐风/凝时先冻结已追回量,
+       技能结束 +0.6 秒停顿后才以 0.08/秒继续追回, 逐风期间
+       和凝时冻结期间分身都不额外加速追赶。 */
+    if (k === 0 || k === 1){
+      S.dashRepaid = dashRepayAt(t);
+      S.dashRepayFrom = t + (k === 0 ? 3.2 : 3) + 0.6;
+    }
     pulseCue(def.id); /* dash/slow/shatter/hunt/gate */
     if (k === 1) relocateLightIfCovered();
     if (k === 2) breakNight();
@@ -5655,7 +5686,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     skillSoundLayers(k);
     burst(S.player.x, S.player.y, def.color, REDUCED ? 4 : 12, 3.0, 420);
     burst(S.player.x, S.player.y, '#FFFAFF', REDUCED ? 2 : 5, 2.2, 320);
-    pulseNote(['长按连走 · 当心拐弯', '分身变慢 · 红眼依旧致命',
+    pulseNote(['只有你加速 · 分身不加速', '分身变慢 · 红眼依旧致命',
       '石像尽碎 · 快走新路', '抓绿眼 +20 · 躲开石像',
       '向外走 · 从另一边穿出'][k], 1.15);
     if (!REDUCED && !muteKick && !majorPulse())
@@ -5849,9 +5880,18 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     }
     p.px = p.x; p.py = p.y; p.x = nx; p.y = ny;
     /* Strictly increasing timestamps: the first move gets its own instant
-       after the t=0 start record instead of overwriting it. */
+       after the t=0 start record instead of overwriting it.
+       recT 是真实局内时刻 (步时门控/脚印/回燃都用它); 历史条目
+       的 t 是回放时钟: 逐风快步按正常步时拉开 (V5.5, 分身回放
+       不加速), 差额累计进 S.dashLead, 之后缓慢追回 (cloneDelay)。
+       条目另存 rt=真实时刻, 供特效/路线绘制按真实时间读。 */
     var lastRec = S.history[S.history.length - 1];
-    var recT = Math.max(S.elapsed, lastRec.t + 0.001);
+    var prevReal = (lastRec.rt !== undefined ? lastRec.rt : lastRec.t);
+    var recT = Math.max(S.elapsed, prevReal + 0.001);
+    if (speedActive())
+      S.dashLead = (S.dashLead || 0) +
+        Math.max(0, MOVE_CD - (recT - prevReal));
+    var histT = Math.max(recT + (S.dashLead || 0), lastRec.t + 0.001);
     p.lastMoveAt = recT;
     p.moveCount = (p.moveCount || 0) + 1;
     spawnSnowDust(nx, ny, dirName); /* footfall, capped */
@@ -5862,7 +5902,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         born:performance.now(), life:260, color:'#FFD76A', size:3});
     }
     S.historySeq = (S.historySeq || 0) + 1;
-    var stepRec = {t: recT, x: nx, y: ny, seq: S.historySeq};
+    var stepRec = {t: histT, rt: recT, x: nx, y: ny, seq: S.historySeq};
     if (warp) stepRec.warp = true;
     if (S.chase) S.chase.stamp(lastRec, stepRec);
     S.history.push(stepRec);
@@ -5947,9 +5987,15 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       score: score, mode: S.mode, gameMode: S.gameMode || gameMode,
       achieve: S.achieve || '',       newRecord: score > bestScore && bestScore > 0,
       newBestTime: survival > bestTime && bestTime > 0,
-      /* actual replay delay of the killer at the moment of contact */
+      /* actual replay delay of the killer at the moment of contact;
+         V5.5 历史时间戳被逐风拉开, 用条目 rt 还原真实秒数 */
       killerDelay: killer && !killer.isStatue
-        ? Math.max(0, survival - killer.replayTime) : null,
+        ? Math.max(0, survival - (function(){
+            var e = posAtReplay(cloneSource(killer),
+                                killer.replayTime);
+            var leadAt = e.t - (e.rt !== undefined ? e.rt : e.t);
+            return killer.replayTime - leadAt;
+          })()) : null,
       prevSurvival: lastSurvival
     };
     r.title = titleFor(r);
@@ -5960,7 +6006,11 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     var t0 = tail.length ? tail[0].t : 0;
     prevRoute = {
       history: tail.map(function(e){ return {t: e.t - t0, x: e.x, y: e.y, warp: !!e.warp}; }),
-      duration: Math.max(0.1, survival - t0), score: score
+      /* V5.5 拉开的时间戳可超过生存秒数, 路线时长按末条目算,
+         挑战模式分身走完整串路线且逐风段仍是原步速 */
+      duration: Math.max(0.1, survival - t0,
+        tail.length ? tail[tail.length - 1].t - t0 : 0),
+      score: score
     };
     if (score > bestScore) bestScore = score;
     if (survival > bestTime) bestTime = survival;
@@ -7000,7 +7050,10 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
           : 0;
         fpCells = [posAtReplay(S.history, fpFrom)];
         S.history.forEach(function(e){
-          if (e.t > fpFrom && e.t <= S.elapsed) fpCells.push(e);
+          /* V5.5: 逐风拉开的时间戳领先真实时钟 dashLead 秒 */
+          if (e.t > fpFrom &&
+              e.t <= S.elapsed + ((S && S.dashLead) || 0))
+            fpCells.push(e);
         });
       }
       var seenCell = {}, fpList = [];
@@ -8378,7 +8431,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
        intercept you; price it by recency */
     var recent = {};
     (S.history || []).forEach(function(e){
-      var age = S.elapsed - e.t;
+      var age = S.elapsed - (e.rt !== undefined ? e.rt : e.t);
       if (age < 0 || age > 7) return;
       var k2 = e.x + ',' + e.y;
       var c2 = age < 1 ? 2 : age < 3 ? 18 : age < 5 ? 12 : 6;
@@ -8554,6 +8607,8 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
           slowLeft:+Math.max(0, (S.surge && S.surge.a.kind === 1
             ? S.surge.a.until : 0) - S.elapsed).toFixed(3),
           cloneLag:+cloneLagAt(S.elapsed).toFixed(3),
+          dashLead:+(S.dashLead || 0).toFixed(3),
+          dashRepay:+dashRepayAt(S.elapsed).toFixed(3),
           stepCdMs:Math.round(playerStepCd() * 1000),
           huntLeft:+Math.max(0, (S.pulse.huntEnd || 0) -
             S.elapsed).toFixed(3),
@@ -9290,6 +9345,28 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       S.elapsed = 13.21;
       out.pulseWindEnds = !speedActive() &&
         Math.abs(playerStepCd() - MOVE_CD) < 1e-9;
+      /* V5.5 逐风只加速玩家: 快步 (82ms) 写进历史时按 130ms
+         拉开, 分身回放不加速; 领先量停顿后 0.08/秒追回 */
+      fakeState([{t:10, rt:10, x:3, y:4}], {x:3, y:4});
+      S.surge = EchoSurge.create();
+      S.elapsed = 10; S.player.lastMoveAt = 10;
+      S.pulse.orb.spawn(0, 3, 4, 9300, 7600);
+      var windTake2 = !!takePulse() && speedActive();
+      for (var wi = 1; wi <= 10; wi++){
+        S.elapsed = 10 + wi * 0.0821;
+        move(wi % 2 ? 'right' : 'left');
+      }
+      var windGapsOk = windTake2 && S.history.length === 11;
+      for (var wj = 1; wj < S.history.length; wj++){
+        var wGap = S.history[wj].t - S.history[wj - 1].t;
+        var wReal = S.history[wj].rt - S.history[wj - 1].rt;
+        if (wGap < MOVE_CD - 0.001 || wReal > 0.083) windGapsOk = false;
+      }
+      out.pulseWindClonePaceOk = windGapsOk &&
+        Math.abs(S.dashLead - 0.479) < 0.01 &&
+        dashRepayAt(13.8) === 0 &&
+        Math.abs(dashRepayAt(18.8) - 0.4) < 0.001 &&
+        Math.abs(dashRepayAt(100) - S.dashLead) < 1e-9;
       /* 凝时: 3 秒 x0.40, 滞后 1.8, 停顿 0.6 后 0.08/s 追回 */
       var histSlow = farRoute(80);
       fakeState(histSlow, {x:0, y:0});
