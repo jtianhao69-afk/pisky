@@ -5412,16 +5412,21 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     if (wasEmpty) pulseCue('heatBack');
     if (refund > 0) pulseCue('refund');
     if (!REDUCED && S.fx) addRing(bean.x, bean.y, '#4CB9B2', 0.54, 166, 1.8);
+    /* V5.12.1 连吃提示收小: 总分一行小字, 明细走副行小字,
+       不再一长串大字横贯棋盘 (绘制在最上层, 见 draw 末尾) */
+    var subParts = [];
+    if (tier.bonus > 0) subParts.push(tier.label + '+' + tier.bonus);
+    if (chainBonus > 0)
+      subParts.push('连锁×' + S.speedChain + '+' + chainBonus);
+    if (dashGrab > 0) subParts.push('逐风抢果+' + dashGrab);
+    if (refilled) subParts.push('加分续满');
+    if (snowCleared) subParts.push('连锁续上');
+    if (refund > 0) subParts.push('追回' + refund);
     S.floaters.push({x:bean.x, y:bean.y,
-      text:'+' + (value + speedGain) +
-        (tier.bonus > 0 ? ' · ' + tier.label + '+' + tier.bonus : '') +
-        (chainBonus > 0 ? ' · 连锁×' + S.speedChain + '+' + chainBonus : '') +
-        (dashGrab > 0 ? ' · 逐风抢果+' + dashGrab : '') +
-        (refilled ? ' · 加分续满' : '') +
-        (snowCleared ? ' · 连锁续上' : '') +
-        (refund > 0 ? ' · 追回' + refund : ''),
+      text:'+' + (value + speedGain),
+      sub: subParts.join(' · '),
       born:performance.now(),
-      scale: tier.bonus >= 30 ? 1.35 : speedGain > 0 ? 1.2 : 1.1,
+      scale: tier.bonus >= 30 ? 1.12 : speedGain > 0 ? 1.02 : 0.92,
       color: speedGain > 0 ? '#F2CA70' : '#4CB9B2'});
     vibrate(speedGain >= 30 ? [18, 30, 18] : 15);
     if (speedGain > 0){
@@ -8290,19 +8295,8 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       ctx.fillRect(Math.round(px - sz / 2), Math.round(py - sz / 2), sz, sz);
     });
     ctx.globalAlpha = 1;
-    /* floating +10 with hard offset shadow (冰火取消遮挡飘字) */
-    (isFrostfireMode() ? [] : S.floaters).forEach(function(f){
-      var age = (now - f.born) / 850;
-      ctx.globalAlpha = Math.ceil((1 - age) * 4) / 4;
-      ctx.font = '900 ' + Math.round(cell * 0.38 * (f.scale || 1)) + 'px sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      var fx2 = (f.x + 0.5) * cellW, fy2 = (f.y + 0.1 - age * 0.55) * cellH;
-      ctx.fillStyle = '#0B1120';
-      ctx.fillText(f.text, fx2 + 2, fy2 + 2);
-      ctx.fillStyle = f.color || '#4CB9B2';
-      ctx.fillText(f.text, fx2, fy2);
-    });
-    ctx.globalAlpha = 1;
+    /* 飘字不在这里画: 移到 draw 最末尾最上层 (V5.12.1),
+       光环/冲击/红框都盖不住加分提示 */
 
     /* budgeted FX: single rings, local cell flash */
     S.fx.forEach(function(f){
@@ -8354,6 +8348,61 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         ctx.fillRect(0, 0, 4, boardH); ctx.fillRect(boardW - 4, 0, 4, boardH);
       }
     }
+
+    /* V5.12.1 飘字最上层优先: 全棋盘最后画, 粒子/光环/冲击波/
+       贴身红框都在它下面。字号收小 (0.38→0.30 格), 长文案
+       自动缩进板宽, 连吃明细走副行小字, 底衬半透深色小牌
+       保证压在任何画面上都读得清 (冰火仍取消遮挡飘字)。 */
+    (isFrostfireMode() ? [] : S.floaters).forEach(function(f){
+      var age = (now - f.born) / 850;
+      if (age < 0 || age >= 1) return;
+      ctx.save();
+      ctx.globalAlpha = Math.ceil((1 - age) * 4) / 4;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var maxW = boardW * 0.8;
+      var fs = Math.max(11, Math.round(cell * 0.30 * (f.scale || 1)));
+      ctx.font = '900 ' + fs + 'px sans-serif';
+      var tw = ctx.measureText(f.text).width;
+      if (tw > maxW){
+        fs = Math.max(10, Math.floor(fs * maxW / tw));
+        ctx.font = '900 ' + fs + 'px sans-serif';
+        tw = ctx.measureText(f.text).width;
+      }
+      var subFs = 0, subW = 0;
+      if (f.sub){
+        subFs = Math.max(9, Math.round(cell * 0.19));
+        ctx.font = '700 ' + subFs + 'px sans-serif';
+        subW = ctx.measureText(f.sub).width;
+        if (subW > maxW){
+          subFs = Math.max(8, Math.floor(subFs * maxW / subW));
+          ctx.font = '700 ' + subFs + 'px sans-serif';
+          subW = ctx.measureText(f.sub).width;
+        }
+      }
+      var half = Math.max(tw, subW) / 2;
+      var fx2 = Math.max(half + 8,
+        Math.min(boardW - half - 8, (f.x + 0.5) * cellW));
+      var lineH = fs + (subFs ? subFs + 3 : 0);
+      var fy2 = (f.y + 0.1 - age * 0.55) * cellH;
+      fy2 = Math.max(lineH / 2 + 4,
+        Math.min(boardH - lineH / 2 - 4, fy2));
+      ctx.fillStyle = 'rgba(11,17,32,0.55)';
+      roundRect(fx2 - half - 6, fy2 - lineH / 2 - 3,
+        half * 2 + 12, lineH + 6, 6);
+      ctx.fill();
+      ctx.font = '900 ' + fs + 'px sans-serif';
+      var mainY = subFs ? fy2 - (subFs + 3) / 2 : fy2;
+      ctx.fillStyle = '#0B1120';
+      ctx.fillText(f.text, fx2 + 1.5, mainY + 1.5);
+      ctx.fillStyle = f.color || '#4CB9B2';
+      ctx.fillText(f.text, fx2, mainY);
+      if (subFs){
+        ctx.font = '700 ' + subFs + 'px sans-serif';
+        ctx.fillStyle = 'rgba(234,246,255,0.92)';
+        ctx.fillText(f.sub, fx2, fy2 + fs / 2 + 1.5);
+      }
+      ctx.restore();
+    });
     ctx.restore();
   }
   /* fixed dark blue-grey contact shadow on the exact cell */
