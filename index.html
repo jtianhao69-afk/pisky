@@ -1019,8 +1019,8 @@
         </button>
         <button id="modeBack" class="trail-btn" type="button">‹ 返回</button>
       </div>
-      <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.11 <b>✦</b> 开发人员：小李子</footer>
+      <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>快吃光果奖励更多，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
+      <footer>V5.12 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1141,8 +1141,9 @@
       <b id="helpModeLine">超能模式</b><span id="helpModeText">：技能球与回燃火焰都会出现，其余规则与怀旧模式相同。</span><br>
       <b>无尽模式</b>：不限时、不缩圈。过去的你会一个接一个加入，全部以原速复刻你的路线：<b>一号2.5秒后出发（延迟2.5秒）、二号12秒（延迟4.2秒）、三号26秒（延迟6.3秒）、四号45秒（延迟8.9秒）、五号70秒（延迟11.6秒）</b>，最多五个。出生前1秒，出生格有红环和编号牌预警；出生后0.5秒是虚影。70秒后整组延迟才缓慢缩短，一号最短压到1.5秒。<br>
       <b>石像</b>只有一号幽灵会蜕下，7/18/24/27秒先出现四座，之后周期新生，<b>碰到就死</b>；同屏上限随时间从4座涨到10座（超能模式有清屏技兜底，上限更高：5座涨到13座、落得也更勤）。蜕下前0.8秒它脚下有红色收缩环。每座石像活36–40秒后会风化：提前1.5秒出现冰裂纹预告，风化完成前仍碰不得。会把棋盘封死、或新造深死胡同的石像不会生成。<br>
-      <b>光果统一 +20，全程只有一颗</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后它改为全棋盘散布、边边很少刷</b>，绕着边边跑等不到它。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
-      <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
+      <b>光果基础 +20，全程只有一颗</b>，第一颗就在前方不远处，之后多刷在远端（偏向对角象限），逼你横穿棋盘、穿过自己的旧路线去拿；<b>五个分身全部加入后它改为全棋盘散布、边边很少刷</b>，绕着边边跑等不到它。超时没吃到它会迁移到新位置。<b>光果不会刷在必死位置</b>：刷出前会检查死胡同深度、撤离余量和分身轨迹，退不出来的位置不刷；已刷出的光果若因新石像或新分身变得必死，会提前迁走。越往后光果越可能刷在有风险但退得出来的位置。<br>
+      <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗基础 +20。<br>
+      <b>速吃奖励（鼓励加速）</b>：慢慢走照样有生存分和光果 +20，但<b>光果刷出后越快吃到、奖励越多</b>——光果外圈有一圈金环在缩小，金环消失前吃到就有奖励：按刷出时离你的路程算标准时间，<b>极快吃到 +30、快吃 +20、趁鲜吃到 +10</b>，金环没了就只有基础 +20（不扣分）。<b>连续快吃攒连锁</b>：连着拿到速吃奖励，每连一颗多 +5（封顶 +20），慢吃一颗连锁清零；<b>逐风加速中抢到光果再 +10</b>。一路快走、规划直路、逐风抢果，吃豆越快分涨得越快，排行榜上同等生存时间里快手排前面。<br>
       <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
       <span id="helpFrost" hidden><b>冰火两重天（困难模式）</b>：没有技能球和回燃。棋盘以中性雪面为主，<b>最多 4 条冰/火弧带</b>在盘上缓慢漂移（开局 3 条，16 秒后第 4 条加入），覆盖约四分之一到四成，其余全是可走的走廊，出生格与第一颗光果不在弧带上。<b>地形只加分、不扣分、不致命</b>，路线由你规划：<b>同色接力</b>——连踩同一色弧带攒连锁（1.4 秒窗口，吃光果续窗），冰息连锁疾行（步时 130→102ms），火息连锁燃分并在 30 秒后回加分时间，连锁越高每步分越多；<b>异色蒸爆</b>——连锁攒到 2 以上踩上异色弧带，整条弧带被清掉（几秒后在别处重生）、连锁计分，并且一号沿旧路的到达被推迟、补回领先。连锁不够时踩异色只是换息重攒，不受罚。<b>紫线封路</b>：14 秒后周期性地，你的旧路一段会先亮紫色预警线，1.2 秒后临时封路 2.6 秒，封住的格子走不进去（撞上不占步时），提前改道；封路不会把你困死。<b>35 秒极夜回潮</b>：弧带漂移加速、变长，接力分数翻倍、蒸爆分数 ×1.5，封路更频繁。<b>分身不受弧带影响</b>；二至五号照原速复刻，<b>一号 8 秒后不再陪你停顿</b>：相邻脚印最长等待随时间收紧（440→360→315→290→265ms），严格沿你踩过的格子逐格前进。顶部「领先」是一号离你几步，预计约 1.18 秒内追上时变红。淡紫圆点只标最近一段待走格与每只分身下一步的格，可在菜单里关。慢慢走，它真的会追上来。</span>
       <span id="helpSkill"><b>技能球</b>：开局约4秒刷第一颗，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），<b>种类全程随机</b>——按基础权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，没有固定顺序；场上石像越多，破晓与逐风权重越高，清屏技不会等不到（破晓要场上至少2座石像、反猎和凝时要有分身在场才会刷，免得刷出用不上的球）。踩到自动发动并全屏特效——<b>逐风</b>3.2秒只有你步速×1.59（步时130→82ms），<b>分身回放不加速</b>、仍按原步速走这串路线，拉开的领先在逐风结束后由分身以1.08倍缓慢追回；<b>逐风期间撞上石像直接撞碎</b>，不用绕（分身碰到照样死）——撞碎瞬间先被石像顶住一顿、碎块沿冲刺方向飞溅，紧接着一步窜出去，连撞越炸；<b>凝时</b>3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，碎裂波从你脚下逐座引爆、整屏震裂，碎得越多越沉，至少4秒内不再落新石像（40秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，<b>每次穿越后2.5秒无敌</b>，分身和石像都碰不死你（无敌结束前别和分身重叠站着），出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
@@ -1150,7 +1151,7 @@
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
         <span class="item"><span class="ghost-dot"></span>过去的你 · 最多5个</span>
-        <span class="item"><span class="dot"></span>光果 +20 · 全程一颗 · 续加分</span>
+        <span class="item"><span class="dot"></span>光果 +20 · 快吃有速吃奖励 · 续加分</span>
         <span class="item"><span class="statue-dot"></span>石像碰到就死 · 会风化 · 最多10座（超能13座）</span>
         <span class="item" id="legendReburn"><span class="flame-dot"></span>橙格回燃 · 开局就有 · 扣分不致命</span>
         <span class="item" id="legendSkill">◆ 菱形技能球 · 五种技能 · 踩到自动发动</span>
@@ -1259,7 +1260,7 @@
    SnowPulse 只用火焰渲染/技能球本体/合成音色 (director 不用)。 */
   // 五种菱形球。编号与 EchoSurge.LIST、图鉴页签、音色一一对应。
   const SK=[
-    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'只有你加速：长按方向键，连续步时从 130 降到 82 毫秒。分身不跟着加速，仍按原步速复刻这串路线。逐风期间撞上石像直接撞碎：先被顶住一顿，碎块前飞，紧接着一步窜出去。',tip:'趁加速拉开距离、抢光果、撞碎挡路的石像（金框标出可撞的），连撞越炸；分身碰到照样死，拉开的领先之后会被缓慢追回。'},
+    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'只有你加速：长按方向键，连续步时从 130 降到 82 毫秒。分身不跟着加速，仍按原步速复刻这串路线。逐风期间撞上石像直接撞碎：先被顶住一顿，碎块前飞，紧接着一步窜出去。',tip:'趁加速拉开距离、抢光果吃速吃奖励（逐风中抢到再 +10）、撞碎挡路的石像（金框标出可撞的），连撞越炸；分身碰到照样死，拉开的领先之后会被缓慢追回。'},
     {id:'slow',w:22,icon:'01110 10101 10111 10001 01110',time:'3 秒',body:'所有分身降到约四成速度，你可以照常移动。',tip:'趁机穿过交叉路。红眼依然致命，结束后分身沿旧路逐渐追上。'},
     {id:'shatter',w:16,icon:'01001 10010 11111 01001 10010',time:'瞬发',body:'击碎全场石像，碎裂波从你脚下逐座引爆、整屏震裂，碎得越多越沉。至少 4 秒内不再落下新石像。',tip:'立即走刚刚打开的路。分身仍在追你，旧石像不会补回。'},
     {id:'hunt',w:20,icon:'10001 01110 10101 01110 10001',time:'3.6 秒',body:'反过来追绿眼分身，每个编号首次碰到得 20 分。',tip:'避开红眼石像。绿眼变成虚影后有 0.65 秒撤离，红眼亮起立即恢复致命。'},
@@ -2908,7 +2909,8 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
   function liveScore(){
     if (!S) return 0;
     return Math.max(0, Math.floor(scoreSeconds()) * 10 +
-      (S.lights || 0) * 20 + (S.skillBonus || 0) -
+      (S.lights || 0) * 20 + (S.speedBonus || 0) +
+      (S.skillBonus || 0) -
       (S.reburnPenalty || 0) + (S.reburnRefund || 0) +
       (S.frostBonus || 0));
   }
@@ -2949,6 +2951,32 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
           born:performance.now(), scale:0.95, color:'#F2B6BC'});
       }
     }
+  }
+  /* ===== V5.12 速吃奖励: 鼓励加速吃豆 =====
+     Slow play still scores (survival +10/s, bean base +20); speed
+     pays extra. Each bean carries a par time from its spawn path
+     distance: par = dist * 0.26 + 0.8s (twice the 130ms step plus
+     reaction/turn slack, so detours around clones stay fair).
+     Eat at <=0.65 par: +30 疾风速吃; <=0.9 par: +20 速吃;
+     <=1.25 par: +10 趁鲜; slower: base only, never a penalty.
+     Consecutive bonus eats chain: +5 per chain step past the
+     first, capped +20; a slow eat (or letting the bean migrate
+     away uneaten) resets the chain. Eating during 逐风 adds a
+     flat +10, so dashing to the bean is worth more than dashing
+     away. The gold ring around the bean drains over 1.25 par. */
+  function beanParT(dist){
+    return Math.max(1, dist || 0) * 0.26 + 0.8;
+  }
+  function speedEatTier(bean){
+    if (!bean) return {bonus:0, label:'', ratio:Infinity};
+    var par = bean.parT || beanParT(Math.abs(bean.x - S.player.x) +
+      Math.abs(bean.y - S.player.y));
+    var age = Math.max(0, S.elapsed - (bean.bornT || 0));
+    var ratio = par > 0 ? age / par : Infinity;
+    if (ratio <= 0.65) return {bonus:30, label:'疾风速吃', ratio:ratio};
+    if (ratio <= 0.9) return {bonus:20, label:'速吃', ratio:ratio};
+    if (ratio <= 1.25) return {bonus:10, label:'趁鲜', ratio:ratio};
+    return {bonus:0, label:'', ratio:ratio};
   }
   var DIRS = { left:{x:-1,y:0}, right:{x:1,y:0}, up:{x:0,y:-1}, down:{x:0,y:1} };
   var START = {x:1, y:4};
@@ -3963,8 +3991,10 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
                 moveCount:0, turnAt:-1e9, turnFrom:'right', turnTo:'right',
                 turn180:false, collectAt:-1e9, deadAt:0 },
       light: { x:FIRST_LIGHT.x, y:FIRST_LIGHT.y, born:performance.now(),
-               bornT:0, cls:'safe', risk:false, pocketDepth:0, margin:2.5 },
-      beans: [], beanScore: 0, beanMigrations: 0, beanRetryAt: 0,
+               bornT:0, cls:'safe', risk:false, pocketDepth:0, margin:2.5,
+               parDist:4, parT:beanParT(4) },
+      beans: [], beanScore: 0, speedBonus: 0, speedChain: 0,
+      speedBestChain: 0, beanMigrations: 0, beanRetryAt: 0,
       beanSafeSpawns: 0, beanRiskSpawns: 0, beanDoomedMigrations: 0,
       milestoneShown: false, milestoneHintUntil: -9,
       spawnHintUntil: -9, spawnHintId: 0, lastCloneSpawnAt: -9,
@@ -5151,10 +5181,14 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     return null;
   }
   function makeBean(cell){
+    var parDist = cell.pathDist !== undefined ? cell.pathDist
+      : (cell.manhattan !== undefined ? cell.manhattan
+        : Math.abs(cell.x - S.player.x) + Math.abs(cell.y - S.player.y));
     return {x:cell.x, y:cell.y, bornT:S.elapsed,
             born:performance.now(), fadeBorn:performance.now(),
             cls:cell.cls || 'safe', risk:cell.cls === 'risk',
             pocketDepth:cell.depth || 0,
+            parDist:parDist, parT:beanParT(parDist),
             margin:(cell.margin === undefined ? 2.5 : cell.margin)};
   }
   function noteBeanSpawn(cell){
@@ -5216,6 +5250,12 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     bean.born = performance.now();
     bean.fadeBorn = performance.now(); /* fade in at the new cell */
     bean.bornT = S.elapsed;
+    bean.parDist = pick.pathDist !== undefined ? pick.pathDist
+      : Math.abs(pick.x - S.player.x) + Math.abs(pick.y - S.player.y);
+    bean.parT = beanParT(bean.parDist);
+    /* left uneaten until it ran away: the speed chain breaks.
+       A doomed-bean rescue migration is not the player's fault. */
+    if (reason !== 'doomed') S.speedChain = 0;
     S.beanMigrations = (S.beanMigrations || 0) + 1;
     S.lightRelocations = (S.lightRelocations || 0) + 1;
     if (reason === 'doomed')
@@ -5312,8 +5352,24 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
   function collectLight(bean){
     bean = bean || S.light;
     var value = BEAN_VALUE;
+    /* V5.12 速吃奖励: tier by eat speed vs spawn par, chain for
+       consecutive fast eats, +10 for grabbing it mid-逐风 */
+    var tier = speedEatTier(bean);
+    var chainBonus = 0, dashGrab = 0;
+    if (tier.bonus > 0){
+      S.speedChain = (S.speedChain || 0) + 1;
+      S.speedBestChain = Math.max(S.speedBestChain || 0, S.speedChain);
+      chainBonus = Math.min(20, (S.speedChain - 1) * 5);
+    } else {
+      S.speedChain = 0;
+    }
+    if (typeof speedActive === 'function' && speedActive())
+      dashGrab = 10;
+    var speedGain = tier.bonus + chainBonus + dashGrab;
+    S.speedBonus = (S.speedBonus || 0) + speedGain;
+    S.lastSpeedGain = speedGain;
     S.lights++;
-    S.beanScore = (S.beanScore || 0) + value;
+    S.beanScore = (S.beanScore || 0) + value + speedGain;
     var ACHIEVE = {3:'光果收藏家', 6:'光果猎手', 9:'光果大师'};
     if (ACHIEVE[S.lights]) S.achieve = ACHIEVE[S.lights];
     S.player.happyUntil = performance.now() + 600;
@@ -5324,6 +5380,16 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       (nextStatueAt() - S.elapsed >= 0 && nextStatueAt() - S.elapsed < STATUE_WARN);
     burst(bean.x, bean.y, '#4CB9B2', shedMoment ? 2 : 3, 2.2, 170);
     if (!shedMoment) burst(bean.x, bean.y, '#D7B66A', 1, 1.8, 170);
+    /* fast eat reads bigger: gold shards scale with the tier */
+    if (speedGain > 0 && !shedMoment){
+      burst(bean.x, bean.y, '#F2CA70',
+        tier.bonus >= 30 ? 7 : tier.bonus >= 20 ? 5 : 3, 2.6, 240);
+      if (!REDUCED && S.fx)
+        addRing(bean.x, bean.y, '#F2CA70', 0.72, 260, 2.4);
+      popCard(scoreCard);
+      teachOnce('speedEat',
+        '速吃奖励 +' + speedGain + ' · 金环消失前吃光果越快越多，连吃有连锁');
+    }
     /* warmth: after 30s a bean is also the scoring clock -- refill
        to the current cap (8s early, 5s late) */
     var refilled = false;
@@ -5347,12 +5413,23 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     if (refund > 0) pulseCue('refund');
     if (!REDUCED && S.fx) addRing(bean.x, bean.y, '#4CB9B2', 0.54, 166, 1.8);
     S.floaters.push({x:bean.x, y:bean.y,
-      text:'+' + value +
+      text:'+' + (value + speedGain) +
+        (tier.bonus > 0 ? ' · ' + tier.label + '+' + tier.bonus : '') +
+        (chainBonus > 0 ? ' · 连锁×' + S.speedChain + '+' + chainBonus : '') +
+        (dashGrab > 0 ? ' · 逐风抢果+' + dashGrab : '') +
         (refilled ? ' · 加分续满' : '') +
         (snowCleared ? ' · 连锁续上' : '') +
         (refund > 0 ? ' · 追回' + refund : ''),
-      born:performance.now(), scale:1.1, color:'#4CB9B2'});
-    vibrate(15);
+      born:performance.now(),
+      scale: tier.bonus >= 30 ? 1.35 : speedGain > 0 ? 1.2 : 1.1,
+      color: speedGain > 0 ? '#F2CA70' : '#4CB9B2'});
+    vibrate(speedGain >= 30 ? [18, 30, 18] : 15);
+    if (speedGain > 0){
+      var duckK = S.elapsed < (S.duckUntil || -9) ? 0.45 : 1;
+      tone(1046.5, 0.09, 'sine', 0.03 * duckK);
+      if (tier.bonus >= 20) tone(1568, 0.12, 'sine', 0.032 * duckK, 0, 0.055);
+      if (tier.bonus >= 30) tone(2093, 0.16, 'sine', 0.034 * duckK, 0, 0.115);
+    }
     sfx.collect(S.lights,
       S.elapsed < (S.duckUntil || -9) ? 0.45 : 1);
     S.beans = (S.beans || []).filter(function(b){ return b !== bean; });
@@ -6529,6 +6606,11 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         ctx.bestTime.toFixed(1) + ' 秒';
     if (ctx.prevSurvival > 0 && t > ctx.prevSurvival + 0.05)
       return '比上一局多活了 ' + (t - ctx.prevSurvival).toFixed(1) + ' 秒';
+    if ((r.speedBonus || 0) >= 60)
+      return '速吃奖励 +' + r.speedBonus + ' 分' +
+        ((r.speedBestChain || 0) >= 3
+          ? ' · 最高连锁×' + r.speedBestChain : '') +
+        '，快手吃豆把分拉开了';
     if (t < MILESTONE_TIME && MILESTONE_TIME - t <= 10)
       return '差 ' + (MILESTONE_TIME - t).toFixed(1) + ' 秒就逃过 30 秒';
     for (var i = 0; i < TITLE_STEPS.length; i++){
@@ -6556,6 +6638,8 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       survival: survival, lights: S.lights,
       clones: spawnedCloneCount(), statues: S.statues.length,
       beanScore: S.beanScore || (S.lights || 0) * 20,
+      speedBonus: S.speedBonus || 0,
+      speedBestChain: S.speedBestChain || 0,
       scoreTime: scoreSeconds(),
       warmthLeft: Math.max(0, S.warmth || 0),
       score: score, mode: S.mode, gameMode: S.gameMode || gameMode,
@@ -8521,6 +8605,24 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     var unit=cell/24*[.35,.6,.85,1][Math.min(3,Math.floor(a*4))];
     seedSprite42(ctx,cx,cy,unit,!REDUCED && a===1 && !silk42.budget.strong && now%1850<260);
     ctx.restore();
+    /* V5.12 速吃金环: drains over 1.25 par; gold while the +30
+       window lasts, teal after -- rush before it closes */
+    if (S.phase === 'playing' && l.parT){
+      var sAge = S.elapsed - (l.bornT || 0);
+      var sFrac = 1 - sAge / (l.parT * 1.25);
+      if (sFrac > 0){
+        ctx.save();
+        ctx.globalAlpha = 0.35 + sFrac * 0.55;
+        ctx.strokeStyle = sAge <= l.parT * 0.65 ? '#F2CA70' : '#4CB9B2';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * 0.38, -Math.PI / 2,
+          -Math.PI / 2 + sFrac * Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     /* scoring about to stop (or stopped): the one bean pulses a gold
        ring so the eye is pulled to the only way to restart scoring */
     if (S.phase === 'playing' && S.elapsed >= WARMTH_START &&
@@ -9523,11 +9625,15 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
                   age:+(S.elapsed - b.bornT).toFixed(3),
                   dist:Math.abs(b.x - S.player.x) +
                        Math.abs(b.y - S.player.y),
+                  parT:+(b.parT || 0).toFixed(3),
                   cls:b.cls || 'safe', risk:!!b.risk,
                   pocketDepth:b.pocketDepth || 0,
                   margin:+(b.margin === undefined ? 2.5
                     : b.margin).toFixed(3)}; }),
         beanScore: S.beanScore || (S.lights || 0) * 20,
+        speedBonus: S.speedBonus || 0,
+        speedChain: S.speedChain || 0,
+        speedBestChain: S.speedBestChain || 0,
         beanMigrations: S.beanMigrations || 0,
         beanDoomedMigrations: S.beanDoomedMigrations || 0,
         beanSafeSpawns: S.beanSafeSpawns || 0,
@@ -10244,6 +10350,42 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       accrueScore(50, 5);
       out.warmthIdleDoubleDrain = Math.abs(S.warmth) < 1e-9 &&
         Math.abs(S.scoreTime - 43) < 1e-9;
+      /* --- V5.12 速吃奖励: par from spawn distance, tiers
+         +30/+20/+10/0, chain +5/step cap 20, slow eat resets,
+         逐风 grab +10; slow play keeps base +20, no penalty --- */
+      out.speedParOk = Math.abs(beanParT(8) - 2.88) < 1e-9 &&
+        Math.abs(beanParT(4) - 1.84) < 1e-9;
+      fakeState(farRoute(40), {x:0, y:0});
+      S.elapsed = 10; S.scoreTime = 10;
+      S.beans = [{x:7, y:0, bornT:9, born:0, parDist:8,
+                  parT:beanParT(8)}]; S.light = S.beans[0];
+      collectLight(S.beans[0]); /* age 1s / par 2.88 -> +30 */
+      out.speedTier30 = S.speedBonus === 30 && S.speedChain === 1 &&
+        S.beanScore === 50;
+      S.beans = [{x:7, y:0, bornT:S.elapsed - 2, born:0, parDist:8,
+                  parT:beanParT(8)}]; S.light = S.beans[0];
+      collectLight(S.beans[0]); /* ratio .69 -> +20, chain2 +5 */
+      out.speedChainBonus = S.speedBonus === 55 && S.speedChain === 2 &&
+        S.speedBestChain === 2;
+      S.beans = [{x:7, y:0, bornT:S.elapsed - 3.2, born:0, parDist:8,
+                  parT:beanParT(8)}]; S.light = S.beans[0];
+      collectLight(S.beans[0]); /* ratio 1.11 -> +10, chain3 +10 */
+      out.speedTier10 = S.speedBonus === 75 && S.speedChain === 3;
+      var scoreBeforeSlow = liveScore();
+      S.beans = [{x:7, y:0, bornT:S.elapsed - 10, born:0, parDist:8,
+                  parT:beanParT(8)}]; S.light = S.beans[0];
+      collectLight(S.beans[0]); /* slow: base +20 only, chain resets */
+      out.speedSlowBaseOnly = S.speedBonus === 75 && S.speedChain === 0 &&
+        liveScore() === scoreBeforeSlow + 20;
+      /* 逐风中抢果 +10 on top of the tier */
+      S.surge = {a:{dashEnd:S.elapsed + 2},
+        lag:function(){ return 0; }};
+      S.beans = [{x:7, y:0, bornT:S.elapsed - 1, born:0, parDist:8,
+                  parT:beanParT(8)}]; S.light = S.beans[0];
+      collectLight(S.beans[0]);
+      out.speedDashGrab = S.speedBonus === 75 + 30 + 10 &&
+        S.speedChain === 1;
+      S.surge = null;
       /* --- 回燃: 超能开局就有(V4.8,不等1500), repeat warns
          ahead, warn is free, burning charges entry-only (10 early,
          30+ once the score is up, cap 60), bean refunds half --- */
