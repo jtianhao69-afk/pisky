@@ -189,6 +189,10 @@
   .flash.red{background:rgba(230,84,102,.08); box-shadow:inset 0 0 0 4px rgba(230,84,102,.6);}
   .flash.gold{background:rgba(242,202,112,.06); box-shadow:inset 0 0 0 4px rgba(242,202,112,.5);}
   .flash.orange{background:rgba(242,140,60,.07); box-shadow:inset 0 0 0 4px rgba(242,140,60,.55);}
+  /* V5.11 石像碎裂全屏闪边: 逐风撞碎金白爆闪 / 破晓清屏粉白震裂,
+     内阴影加厚到整屏, 与画布裂纹/踢屏同一帧触发 */
+  .flash.smash{background:rgba(255,226,130,.14); box-shadow:inset 0 0 0 6px rgba(255,226,130,.85), inset 0 0 64px rgba(248,185,66,.55);}
+  .flash.shatter{background:rgba(255,196,237,.13); box-shadow:inset 0 0 0 6px rgba(255,196,237,.85), inset 0 0 72px rgba(186,110,169,.55);}
   .flash.go{animation:flashGo .5s steps(5) forwards;}
   @keyframes flashGo{0%{opacity:1;}100%{opacity:0;}}
   .banner{
@@ -1016,7 +1020,7 @@
         <button id="modeBack" class="trail-btn" type="button">‹ 返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.10 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.11 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1141,7 +1145,7 @@
       <b>计分</b>：前30秒生存每秒自动 +10；<b>30秒后看顶部「加分」倒计时——吃一颗光果续满（8秒，后期递减至5秒），倒计时归零不死，但分数立刻暂停（分数卡会变红写「停加分」），再吃光果才恢复加分</b>；停着不动倒计时流失加倍，慢慢绕边走分涨不了。光果每颗 +20。<br>
       <span id="helpReburn"><b>回燃（开局就有）</b>：重复走旧路线时，前方旧脚印会先橙色预警1.2秒再燃起4秒。<b>抢在点燃前穿过不扣分，改道绕开也不扣；踩进燃烧的橙格扣分（早期10分起、分数越高扣得越多、最高60），不死不减速</b>（红色才致命，橙色只扣分）。扣掉的分，下一颗光果能追回一半。</span>
       <span id="helpFrost" hidden><b>冰火两重天（困难模式）</b>：没有技能球和回燃。棋盘以中性雪面为主，<b>最多 4 条冰/火弧带</b>在盘上缓慢漂移（开局 3 条，16 秒后第 4 条加入），覆盖约四分之一到四成，其余全是可走的走廊，出生格与第一颗光果不在弧带上。<b>地形只加分、不扣分、不致命</b>，路线由你规划：<b>同色接力</b>——连踩同一色弧带攒连锁（1.4 秒窗口，吃光果续窗），冰息连锁疾行（步时 130→102ms），火息连锁燃分并在 30 秒后回加分时间，连锁越高每步分越多；<b>异色蒸爆</b>——连锁攒到 2 以上踩上异色弧带，整条弧带被清掉（几秒后在别处重生）、连锁计分，并且一号沿旧路的到达被推迟、补回领先。连锁不够时踩异色只是换息重攒，不受罚。<b>紫线封路</b>：14 秒后周期性地，你的旧路一段会先亮紫色预警线，1.2 秒后临时封路 2.6 秒，封住的格子走不进去（撞上不占步时），提前改道；封路不会把你困死。<b>35 秒极夜回潮</b>：弧带漂移加速、变长，接力分数翻倍、蒸爆分数 ×1.5，封路更频繁。<b>分身不受弧带影响</b>；二至五号照原速复刻，<b>一号 8 秒后不再陪你停顿</b>：相邻脚印最长等待随时间收紧（440→360→315→290→265ms），严格沿你踩过的格子逐格前进。顶部「领先」是一号离你几步，预计约 1.18 秒内追上时变红。淡紫圆点只标最近一段待走格与每只分身下一步的格，可在菜单里关。慢慢走，它真的会追上来。</span>
-      <span id="helpSkill"><b>技能球</b>：开局约4秒刷第一颗，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），<b>种类全程随机</b>——按基础权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，没有固定顺序；场上石像越多，破晓与逐风权重越高，清屏技不会等不到（破晓要场上至少2座石像、反猎和凝时要有分身在场才会刷，免得刷出用不上的球）。踩到自动发动并全屏特效——<b>逐风</b>3.2秒只有你步速×1.59（步时130→82ms），<b>分身回放不加速</b>、仍按原步速走这串路线，拉开的领先在逐风结束后由分身以1.08倍缓慢追回；<b>逐风期间撞上石像直接撞碎</b>，不用绕（分身碰到照样死）；<b>凝时</b>3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，至少4秒内不再落新石像（40秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，<b>每次穿越后2.5秒无敌</b>，分身和石像都碰不死你（无敌结束前别和分身重叠站着），出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
+      <span id="helpSkill"><b>技能球</b>：开局约4秒刷第一颗，之后约每12.5秒一颗（同屏最多一颗，不拿不扣分，存在约7.6秒），<b>种类全程随机</b>——按基础权重逐风22/凝时22/破晓16/反猎20/折界20抽取，不连刷同一种，没有固定顺序；场上石像越多，破晓与逐风权重越高，清屏技不会等不到（破晓要场上至少2座石像、反猎和凝时要有分身在场才会刷，免得刷出用不上的球）。踩到自动发动并全屏特效——<b>逐风</b>3.2秒只有你步速×1.59（步时130→82ms），<b>分身回放不加速</b>、仍按原步速走这串路线，拉开的领先在逐风结束后由分身以1.08倍缓慢追回；<b>逐风期间撞上石像直接撞碎</b>，不用绕（分身碰到照样死）——撞碎瞬间先被石像顶住一顿、碎块沿冲刺方向飞溅，紧接着一步窜出去，连撞越炸；<b>凝时</b>3秒所有分身速度×0.40，停顿0.6秒后分身以1.08倍缓慢追回滞后，不会永久拉开；<b>破晓</b>瞬发击碎全场石像，碎裂波从你脚下逐座引爆、整屏震裂，碎得越多越沉，至少4秒内不再落新石像（40秒冷却）；<b>反猎</b>3.6秒反过来追绿眼分身，每个编号首次碰到+20，结束时虚影0.65秒撤离后恢复红眼致命，红眼石像全程致命（25秒冷却）；<b>折界</b>6秒内向棋盘外走从正对面穿出、最多2次，<b>每次穿越后2.5秒无敌</b>，分身和石像都碰不死你（无敌结束前别和分身重叠站着），出口被占不消耗，分身会复刻穿越、紫箭头提前标出口。技能生效中顶部条与右上卡显示剩余秒数，菜单「技能介绍」随时可看图鉴与演示。</span><br>
       滑动棋盘或按方向键移动，一次一格；键盘方向键或 WASD 也能移动。<b>方向盘整片都能按</b>——上排两角、键间缝隙、键外一圈按下去都会按最近的方向走，失手按偏不失灵；手指不用抬起，滑到别的方向就能转向。<br>
       <div class="legend" aria-hidden="true">
         <span class="item"><span class="me-dot"></span>现在的你</span>
@@ -1255,9 +1259,9 @@
    SnowPulse 只用火焰渲染/技能球本体/合成音色 (director 不用)。 */
   // 五种菱形球。编号与 EchoSurge.LIST、图鉴页签、音色一一对应。
   const SK=[
-    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'只有你加速：长按方向键，连续步时从 130 降到 82 毫秒。分身不跟着加速，仍按原步速复刻这串路线。逐风期间撞上石像直接撞碎，不用绕。',tip:'趁加速拉开距离、抢光果、撞碎挡路的石像（金框标出可撞的）；分身碰到照样死，拉开的领先之后会被缓慢追回。'},
+    {id:'dash',w:22,icon:'10100 01010 00101 01010 10100',time:'3.2 秒',body:'只有你加速：长按方向键，连续步时从 130 降到 82 毫秒。分身不跟着加速，仍按原步速复刻这串路线。逐风期间撞上石像直接撞碎：先被顶住一顿，碎块前飞，紧接着一步窜出去。',tip:'趁加速拉开距离、抢光果、撞碎挡路的石像（金框标出可撞的），连撞越炸；分身碰到照样死，拉开的领先之后会被缓慢追回。'},
     {id:'slow',w:22,icon:'01110 10101 10111 10001 01110',time:'3 秒',body:'所有分身降到约四成速度，你可以照常移动。',tip:'趁机穿过交叉路。红眼依然致命，结束后分身沿旧路逐渐追上。'},
-    {id:'shatter',w:16,icon:'01001 10010 11111 01001 10010',time:'瞬发',body:'击碎全场石像，至少 4 秒内不再落下新石像。',tip:'立即走刚刚打开的路。分身仍在追你，旧石像不会补回。'},
+    {id:'shatter',w:16,icon:'01001 10010 11111 01001 10010',time:'瞬发',body:'击碎全场石像，碎裂波从你脚下逐座引爆、整屏震裂，碎得越多越沉。至少 4 秒内不再落下新石像。',tip:'立即走刚刚打开的路。分身仍在追你，旧石像不会补回。'},
     {id:'hunt',w:20,icon:'10001 01110 10101 01110 10001',time:'3.6 秒',body:'反过来追绿眼分身，每个编号首次碰到得 20 分。',tip:'避开红眼石像。绿眼变成虚影后有 0.65 秒撤离，红眼亮起立即恢复致命。'},
     {id:'gate',w:20,icon:'11011 10001 10101 10001 11011',time:'6 秒 · 2 次',body:'向棋盘外走，从正对面的边缘穿出，最多两次。每次穿越后 2.5 秒无敌，分身和石像都碰不死你。',tip:'出口被占时不消耗。分身会复刻穿越，紫箭头会提前标出它的出口；无敌结束前别和分身重叠站着。'}
   ];
@@ -1975,20 +1979,25 @@ var SnowPulse = (function () {
     orbIn:['技能球出现','实体可拾取',0,800,['s',1046,1397,117,.042,0,7]],
     dash:['逐风','加速',2,220,['s',183,56,181,.225,0,3],['n',420,6100,340,.182,5,24],['t',388,1920,215,.095,22,6],['s',1270,1940,156,.06,126,4]],
     slow:['凝时','减速',2,220,['s',232,63,277,.205,0,4],['n',5200,340,362,.166,0,15],['s',1770,623,344,.097,8,4],['s',2188,834,369,.06,44,3],['t',424,237,147,.063,230,2]],
-    /* 石像碎裂分层 (V5.8 加厚): 裂纹瞬态→主体碎裂→低频冲击→
-       碎块弹跳颗粒→晶片泛音→余震尾韵, 参考知名游戏的碎裂/
-       破坏音效叠法; 清屏时宿主按石像数压低音高、抬高音量。 */
+    /* 石像碎裂分层 (V5.11 再加厚到够炸): 裂纹瞬态→主体崩碎→
+       次低频坠落+胸腔重锤→碎块三段弹跳→金属泛音→余震尾韵;
+       撞碎另加一道上扫风噪 (冲刺穿石), 破晓清屏时宿主按石像
+       数压低音高、抬高音量, 连撞时宿主抬音高。优先级 2 会
+       切掉低优先级声部, 天然形成闪避 (ducking)。 */
     shatter:['破晓','石像炸裂',2,290,
-      ['n',5200,1900,42,.16,0,1],['n',2600,320,240,.24,4,2],
-      ['s',168,40,380,.30,0,3],['n',1500,500,120,.14,38,2],
-      ['n',1100,380,100,.11,86,2],['n',820,300,90,.09,142,2],
-      ['n',620,240,80,.07,208,2],['t',2640,3520,150,.055,18,3],
-      ['t',3960,4400,110,.032,64,3],['n',190,85,420,.10,10,8]],
-    smash:['撞碎','逐风撞碎石像',2,150,
-      ['n',4600,1700,36,.15,0,1],['n',2200,360,170,.22,3,2],
-      ['s',190,52,260,.27,0,2],['n',1300,460,90,.12,34,2],
-      ['n',900,340,80,.09,78,2],['t',2350,3130,120,.05,14,3],
-      ['n',210,95,300,.08,8,6]],
+      ['n',6500,2200,38,.20,0,1],['n',2400,260,300,.30,3,2],
+      ['s',190,34,520,.40,0,3],['s',96,48,300,.22,6,4],
+      ['n',1500,420,160,.18,30,2],['n',1100,360,120,.13,95,2],
+      ['n',840,300,110,.10,165,2],['n',620,230,100,.08,245,2],
+      ['t',2637,3520,180,.06,16,3],['t',3951,4699,130,.035,70,3],
+      ['n',170,70,560,.14,12,9],['t',5274,6272,90,.022,120,4]],
+    smash:['撞碎','逐风撞碎石像',2,110,
+      ['n',5800,1900,34,.19,0,1],['n',2100,300,210,.29,2,2],
+      ['s',210,38,340,.38,0,2],['s',110,52,220,.20,4,3],
+      ['n',1350,430,110,.15,36,2],['n',920,320,95,.11,92,2],
+      ['n',640,240,85,.08,158,2],['n',480,3400,190,.13,42,16],
+      ['t',2489,3322,130,.05,12,3],['n',190,82,380,.11,8,7],
+      ['n',3200,1400,50,.07,205,2]],
     hunt:['反猎','反向追捕',2,290,['s',288,63,211,.18,0,4],['n',620,3920,206,.106,0,10],['t',298,986,178,.108,24,4],['s',977,1467,162,.086,112,3]],
     gate:['折界','边界接通',2,290,['n',500,3640,241,.125,0,8],['s',818,194,248,.121,11,3],['s',516,1820,245,.108,90,6]],
     warp:['穿边','穿越瞬间',1,120,['s',1100,310,122,.12,0,2],['s',467,1244,152,.097,66,4]],
@@ -2782,6 +2791,12 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     return (S && S.terrain) ? S.terrain.kindAt(x, y) : 0;
   }
   function playerStepCd(){
+    /* V5.11 撞碎冲刺步: 撞碎后先被石像顶住一顿 (stepGateUntil),
+       紧接着一步步时压到 48ms 窜出去, 两步总时长与正常逐风
+       两步基本持平, 阻力感不偷玩家的命。 */
+    if (S && S.surgeStep && S.elapsed < (S.surgeStepUntil || 0) &&
+        typeof speedActive === 'function' && speedActive())
+      return 0.048;
     var base = (typeof speedActive === 'function' && speedActive())
       ? SPEED_CD : MOVE_CD;
     /* 冰息连锁疾行: extra 为负 (130→102ms), 下限兜底 */
@@ -3658,6 +3673,10 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
   var boardW = 320, boardH = 411, dpr = 1;
   var cellW = 46, cellH = 46; /* cells stretch with the screen; bodies stay round via the unit cell */
   var shake = 0, lastFrame = performance.now();
+  /* V5.11 石像碎裂冲击系统: 逐风撞碎/破晓清屏共用一份冲击状态,
+     顿帧、方向踢屏、缩放拳、裂纹、速度线、边缘闪光、碎块飞溅
+     与音效全部由它联动, 强度随连撞数/清屏石像数放大。 */
+  var impactFx = null, impactFreezeUntil = 0;
   var posterTimer = null, bannerTimer = null, winTimer = null;
   var deathLockUntil = 0, deathLockTimer = null, nickPromptTimer = null;
   var soundOn = true, audioCtx = null;
@@ -5624,9 +5643,95 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         return i;
     return 0;
   }
+  /* ---- V5.11 碎裂冲击: 碎块/火花/顿帧/闪边/震动/音效联动 ---- */
+  function spawnDebris(gx, gy, dx, dy, count, colors, delayMs, spread){
+    if (!S || !S.particles) return;
+    /* 先清掉氛围粒子给碎块腾预算, 碎裂这一帧它最重要 */
+    S.particles = S.particles.filter(function(z){
+      return z.kind !== 'smoke' && z.kind !== 'dust' &&
+             z.kind !== 'wind'; });
+    var baseA = (dx || dy) ? Math.atan2(dy, dx) : 0;
+    for (var i = 0; i < count; i++){
+      if (S.particles.length >= 30) return;
+      var a = (dx || dy)
+        ? baseA + (Math.random() - 0.5) * (spread || 2.0)
+        : Math.random() * Math.PI * 2;
+      var v = 2.6 + Math.random() * 4.4;
+      S.particles.push({
+        kind: 'debris', x: gx + 0.5, y: gy + 0.42,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.2,
+        floorY: gy + 0.92, rot: Math.random() * 3.14,
+        vr: (Math.random() - 0.5) * 22,
+        born: performance.now() + (delayMs || 0) +
+          Math.random() * 30,
+        life: 560 + Math.random() * 380,
+        color: colors[i % colors.length],
+        size: 3 + Math.random() * 4.5
+      });
+    }
+  }
+  function spawnSparks(gx, gy, dx, dy, count, color){
+    if (!S || !S.particles) return;
+    var baseA = (dx || dy) ? Math.atan2(dy, dx) : 0;
+    for (var i = 0; i < count; i++){
+      if (S.particles.length >= 30) return;
+      var a = (dx || dy)
+        ? baseA + (Math.random() - 0.5) * 1.5
+        : Math.random() * Math.PI * 2;
+      var v = 5 + Math.random() * 5;
+      S.particles.push({
+        kind: 'spark', x: gx + 0.5, y: gy + 0.45,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1,
+        born: performance.now(), life: 200 + Math.random() * 160,
+        color: color, size: 2.5
+      });
+    }
+  }
+  /* 宿主侧叠层: 次低频重锤 + 石屑噪声 + (撞碎) 释放上扫,
+     与 SnowPulse 的碎裂声部同帧叠加, 轻柔档减半。 */
+  function impactSound(kind, power){
+    if (!soundOn || !audioCtx) return;
+    var g = (REDUCED || muteKick) ? 0.45 : 1;
+    var k = Math.min(1.35, 0.85 + power * 0.22) * g;
+    tone(64, 0.42, 'sine', 0.20 * k, 31);
+    noiseBurst(0.16, 0.15 * k);
+    if (kind === 'smash'){
+      /* 顶住→穿石: 音高在顿帧释放后上扫, 冲刺感 */
+      tone(440, 0.20, 'triangle', 0.05 * k, 1180, 0.055);
+      tone(880, 0.14, 'sine', 0.03 * k, 1760, 0.07);
+    } else {
+      tone(523.25, 0.5, 'triangle', 0.045 * k, null, 0.10);
+      tone(1046.5, 0.55, 'sine', 0.04 * k, null, 0.16);
+      noiseBurst(0.34, 0.08 * k);
+    }
+  }
+  function triggerImpact(kind, gx, gy, dx, dy, power, cells){
+    var gentle = REDUCED || muteKick;
+    impactFx = {kind: kind, x: gx, y: gy, dx: dx || 0, dy: dy || 0,
+      power: power, at: performance.now(),
+      seed: (gx * 31 + gy * 57 + Math.floor(S.elapsed * 10)) | 0,
+      cells: cells || [{x: gx, y: gy}]};
+    /* 顿帧: 全局时钟短停, 分身与玩家一起停, 公平; 碎块走
+       墙钟继续飞, 世界冻住而碎片炸开。连撞/清屏越多停得越久。 */
+    var freezeMs = REDUCED ? 0 : muteKick ? 22
+      : kind === 'smash' ? Math.min(92, 46 + power * 16)
+      : Math.min(128, 52 + power * 30);
+    impactFreezeUntil = performance.now() + freezeMs;
+    if (!REDUCED)
+      shake = Math.max(shake, (kind === 'smash' ? 6.5 : 6) +
+        power * 2.6);
+    doFlash(kind === 'smash' ? 'smash' : 'shatter');
+    if (!gentle)
+      vibrate(kind === 'smash'
+        ? [26, 16, 44 + Math.min(50, power * 22)]
+        : [38, 26, 66 + Math.min(60, power * 24)]);
+    else vibrate(18);
+    impactSound(kind, power);
+  }
   function breakNight(){
     var p = S.pulse, t = S.elapsed;
     p.shards = S.statues.map(function(c){ return {x: c.x, y: c.y}; });
+    p.shardKind = 'shatter'; p.shardDir = null;
     p.brokeAt = t; p.clearReady = t + 40; /* 石像更密, 清屏冷却 48→40 */
     p.broken = (p.broken || 0) + p.shards.length;
     S.statues.forEach(function(c){
@@ -5645,36 +5750,75 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     S.particles = S.particles.filter(function(z){
       return z.kind !== 'chip'; });
     relocateLightIfCovered();
+    /* V5.11 破晓全屏联动: 以玩家为震源, 碎裂波按距离逐座引爆
+       (碎块延迟与距离成正比), 顿帧/踢屏/裂纹/闪边强度随
+       碎掉的石像数放大, 碎得越多炸得越沉。 */
+    var n = p.shards.length;
+    if (n > 0){
+      var power = Math.min(2.3, 0.75 + n * 0.22);
+      p.shards.forEach(function(c){
+        var dist = Math.hypot(c.x - S.player.x, c.y - S.player.y);
+        spawnDebris(c.x, c.y, 0, 0, REDUCED ? 2 : 5,
+          ['#C9D4E2', '#93A9BC', '#FFC4ED', '#5B7191'],
+          dist * 30, 0);
+        spawnSparks(c.x, c.y, 0, 0, REDUCED ? 1 : 3, '#FFD9F4');
+      });
+      triggerImpact('shatter', S.player.x, S.player.y, 0, 0,
+        power, p.shards.slice());
+    }
   }
-  /* V5.6 逐风撞碎单座石像: 移出石像/分身表, 复用破晓碎片特效
-     (shards/brokeAt), 不给分, 不暂停落像 (那是破晓的活)。 */
+  /* V5.6 逐风撞碎单座石像: 移出石像/分身表, 不给分, 不暂停
+     落像 (那是破晓的活)。V5.11 冲撞手感: 撞上先被石像顶住
+     (顿帧+玩家渲染压在石面+下一步门控拉长到 124ms), 碎块
+     沿冲刺方向锥形飞溅, 随后一步 48ms 窜出 (playerStepCd),
+     屏幕先反冲再前涌, 连撞强度/音高/飘字一起递升。 */
   function smashStatue(c){
     var p = ensurePulse(), t = S.elapsed;
+    var dx = c.x - S.player.px, dy = c.y - S.player.py;
+    if (!dx && !dy){
+      var fd = DIRS[S.player.face] || DIRS.right;
+      dx = fd.x; dy = fd.y;
+    }
+    var dirName = dx > 0 ? 'right' : dx < 0 ? 'left'
+      : dy > 0 ? 'down' : 'up';
     c.active = false; c.done = true; c.weatherUntil = 0;
     S.statues = S.statues.filter(function(st){ return st !== c; });
     S.clones = S.clones.filter(function(q){ return q !== c; });
     S.statueCount = S.statues.length;
     if (S.weathering === c) S.weathering = null;
+    var chain = 0;
     if (p){
       p.shards = [{x: c.x, y: c.y}]; p.brokeAt = t;
+      p.shardKind = 'smash'; p.shardDir = {x: dx, y: dy};
       p.broken = (p.broken || 0) + 1;
       p.smashed = (p.smashed || 0) + 1;
-    }
-    burst(c.x, c.y, '#C9D4E2', REDUCED ? 4 : 10, 2.6, 380);
-    burst(c.x, c.y, '#FFE282', REDUCED ? 2 : 5, 2.0, 300);
-    if (!REDUCED && S.fx) addRing(c.x, c.y, '#FFE282', 0.62, 260, 3);
-    if (!REDUCED) shake = Math.max(shake, 2);
-    S.floaters.push({x: c.x, y: Math.max(0, c.y - 1),
-      text: '撞碎！', born: performance.now(), scale: 1.0,
-      color: '#FFE282'});
-    /* 连撞音高递升 (1 秒内连碎), 越撞越爽 */
-    if (p){
-      p.smashChain = (t - (p.lastSmashAt || -9) < 1)
+      /* 连撞 (1.2 秒内再碎) 强度递升, 越撞越炸 */
+      chain = (t - (p.lastSmashAt || -9) < 1.2)
         ? (p.smashChain || 0) + 1 : 0;
-      p.lastSmashAt = t;
-      pulseCue('smash', 1, 1 + Math.min(5, p.smashChain) * 0.07);
-    } else pulseCue('smash');
-    vibrate(35);
+      p.smashChain = chain; p.lastSmashAt = t;
+    }
+    var power = Math.min(2.1, 1 + chain * 0.28);
+    /* 阻力: 下一步要等 124ms 才放行 (逐风步时 82ms), 长按与
+       排队走同一道门; 放行那一步之后紧跟 48ms 冲刺步。 */
+    S.stepGateUntil = t + 0.124;
+    S.smashResist = true; S.smashDirName = dirName;
+    S.surgeStep = false;
+    if (S.holdDue !== undefined)
+      S.holdDue = Math.max(S.holdDue === Infinity ? 0 : S.holdDue,
+        S.stepGateUntil);
+    S.commitAt = Math.max(S.commitAt || 0, S.stepGateUntil);
+    spawnDebris(c.x, c.y, dx, dy, REDUCED ? 5 : 15,
+      ['#C9D4E2', '#93A9BC', '#FFE282', '#5B7191'], 0, 1.9);
+    spawnSparks(c.x, c.y, dx, dy, REDUCED ? 3 : 9, '#FFF3C4');
+    burst(c.x, c.y, '#E8EEF4', REDUCED ? 3 : 7, 1.7, 460);
+    if (!REDUCED && S.fx) addRing(c.x, c.y, '#FFE282', 0.85, 300, 3.5);
+    S.floaters.push({x: c.x, y: Math.max(0, c.y - 1),
+      text: chain > 0 ? '连撞 ×' + (chain + 1) + '！' : '撞碎！',
+      born: performance.now(), scale: 1.05 + Math.min(0.5, chain * 0.14),
+      color: '#FFE282'});
+    triggerImpact('smash', c.x, c.y, dx, dy, power);
+    /* 连撞音高递升, 与屏幕强度同一条曲线 */
+    pulseCue('smash', 1, 1 + Math.min(5, chain) * 0.07);
   }
   function hunting(c, t){
     return !!(S && S.pulse && t < S.pulse.huntEnd && c.active &&
@@ -5807,7 +5951,9 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     }
     /* V5.6 逐风中石像金框: 一眼看出能撞碎 */
     if (speedActive()){
-      g.strokeStyle = 'rgba(255,226,130,.85)'; g.lineWidth = 2.5;
+      g.strokeStyle = 'rgba(255,226,130,' +
+        (0.65 + 0.3 * Math.sin(t * 14)).toFixed(3) + ')';
+      g.lineWidth = 2.5;
       S.statues.forEach(function(st){
         g.strokeRect(st.x * w + 2.5, st.y * h + 2.5, w - 5, h - 5);
       });
@@ -5835,38 +5981,50 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     if (!p || S.phase !== 'playing' || !fx) return;
     var age = t - (p.brokeAt === undefined ? -99 : p.brokeAt);
     g.save();
-    if (age >= 0 && age < 0.72){
+    /* V5.11 碎片分色分势: 逐风撞碎金色碎片沿冲刺方向前飞,
+       破晓粉色碎片以玩家为心按距离波次引爆 (延迟 30ms/格,
+       与碎块/裂纹同一波次)。 */
+    var smashShard = p.shardKind === 'smash';
+    if (age >= 0 && age < 0.92){
       (p.shards || []).forEach(function(c){
         var x = (c.x + 0.5) * w, y = (c.y + 0.5) * h;
         var r = Math.max(0,
-          (age - 0.012 * Math.hypot(c.x - fx.a.x, c.y - fx.a.y)) / 0.59);
+          (age - (smashShard ? 0
+            : 0.03 * Math.hypot(c.x - S.player.x,
+                                c.y - S.player.y))) / 0.72);
         if (r >= 1) return;
-        g.globalAlpha = 0.86 * (1 - r);
+        g.globalAlpha = 0.92 * (1 - r);
         if (!muteKick && !majorPulse()){
           var face = winterHead43(2), k = z * 0.025 * (1 - 0.65 * r);
-          for (var j = 0; j < 4; j++){
-            var dir = j % 2 ? 1 : -1, row = j >> 1;
+          var sd = smashShard && p.shardDir ? p.shardDir : {x:0,y:0};
+          for (var j = 0; j < (smashShard ? 6 : 4); j++){
+            var dir = j % 2 ? 1 : -1, row = (j >> 1) % 2;
             var lift = 0.36 + 0.065 * ((c.x * 7 + c.y + j) % 4);
             g.save();
-            g.translate(x + dir * z * (0.135 + r * (0.20 + row * 0.11)),
+            g.translate(x + dir * z * (0.135 + r * (0.20 + row * 0.11)) +
+                sd.x * z * r * (0.55 + 0.13 * j),
               y + z * ((row - 0.5) * 0.23 -
-                lift * Math.sin(Math.PI * r) + r * r * 0.26));
-            g.rotate(dir * r * (1.05 + 0.82 * row));
+                lift * Math.sin(Math.PI * r) + r * r * 0.26) +
+                sd.y * z * r * (0.55 + 0.13 * j));
+            g.rotate(dir * r * (1.05 + 0.82 * row) *
+              (smashShard ? 1.5 : 1));
             g.drawImage(face, (j % 2) * 32, 24 * row, 32, 24,
               -k * 8, -k * 6, 16 * k, 12 * k);
-            g.fillStyle = row ? '#ffe6f9' : '#e0d2ff';
+            g.fillStyle = smashShard
+              ? (row ? '#fff3c4' : '#ffe282')
+              : (row ? '#ffe6f9' : '#e0d2ff');
             g.fillRect(-k * 6, -k * 4.5, k * 10, k * 1.75);
             g.restore();
           }
         }
-        g.fillStyle = '#dbcafc';
+        g.fillStyle = smashShard ? '#f2ca70' : '#dbcafc';
         g.fillRect(x - z * 0.26, y + z * 0.26, w * 0.52, z * 0.04);
         var flash = Math.max(0, 1 - r * 2.6);
         g.globalAlpha = flash * 0.95;
         g.fillStyle = '#fff8fd';
         g.fillRect(x - z * 0.035, y - z * 0.32, z * 0.07, z * 0.55);
         g.fillRect(x - z * 0.23, y - z * 0.1, z * 0.46, z * 0.06);
-        g.fillStyle = '#ffc4ed';
+        g.fillStyle = smashShard ? '#ffe282' : '#ffc4ed';
         g.fillRect(x - z * 0.14, y - z * 0.18, z * 0.28, z * 0.20);
       });
     }
@@ -5983,7 +6141,10 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       : kind === 3 ? [739.99, 987.77, 1318.51]
       : [880, 659.25, 1174.66];
     notes.forEach(function(f, i){
-      piano(f, 0.32, 0.05 * g, 0.03 + i * (kind === 0 ? 0.045 : 0.07));
+      /* 破晓先让爆炸声部独占, 琴声延后压低, 不稀释碎裂冲击 */
+      piano(f, 0.32, (kind === 2 ? 0.028 : 0.05) * g,
+        (kind === 2 ? 0.16 : 0.03) +
+        i * (kind === 0 ? 0.045 : 0.07));
     });
     if (kind === 1 && !REDUCED){
       tone(2093, 0.07, 'square', 0.02, null, 0.32);
@@ -6230,6 +6391,12 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       queueDir(dirName);
       return;
     }
+    /* V5.11 撞碎阻力门: 被石像顶住的 124ms 内输入只排队不执行,
+       顿挫之后排队的那一步自然成为冲刺步的起跳。 */
+    if (S.elapsed < (S.stepGateUntil || 0) - 1e-9){
+      queueDir(dirName);
+      return;
+    }
     if (!fromQueue) clearQueue();
     if (p.face !== dirName){
       p.scarfSwing = dirName === 'left' ? 1 : dirName === 'right' ? -1 :
@@ -6269,6 +6436,16 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       p.bumpAt = S.elapsed; p.bumpDir = dirName;
       S.holdDue = S.elapsed + playerStepCd();
       return;
+    }
+    /* V5.11 冲刺步账本: 本步若是 48ms 冲刺步则消费; 本步若是
+       撞碎顶住后放行的第一步且方向不变, 武装下一步冲刺。 */
+    if (S.surgeStep) S.surgeStep = false;
+    if (S.smashResist){
+      S.smashResist = false;
+      if (dirName === S.smashDirName && speedActive()){
+        S.surgeStep = true;
+        S.surgeStepUntil = S.elapsed + 0.65;
+      }
     }
     p.px = p.x; p.py = p.y; p.x = nx; p.y = ny;
     /* Strictly increasing timestamps: the first move gets its own instant
@@ -7187,8 +7364,10 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     }
     if (S.phase === 'playing' && !isPaused() && !inResumeBuffer(now)){
       /* accumulated clock, single-frame dt clamped: backgrounding or a
-         long frame can never jump time forward */
-      stepPlaying(dt);
+         long frame can never jump time forward.
+         V5.11 碎裂顿帧: 撞碎/破晓瞬间局内时钟短停 (分身玩家一起
+         停, 不偷命), 碎块与裂纹走墙钟继续炸, 释放后恢复。 */
+      stepPlaying(now < impactFreezeUntil ? 0 : dt);
       if (S.phase === 'playing' && !REDUCED && now - S.lastHeart > 720){
         var nearD = 99;
         S.clones.forEach(function(c){
@@ -7200,8 +7379,15 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
           if (now - S.lastEcho > 1700){ S.lastEcho = now; sfx.cloneEcho(); } }
       }
     }
-    /* smooth render positions */
+    /* smooth render positions. V5.11 撞碎阻力/冲刺渲染: 顿帧内
+       玩家身体压在石面上几乎不动 (kp 压到一成), 释放后 200ms
+       内加速追赶落点, 顶住→窜出的位移曲线; 分身同步微冻。 */
     var kp = Math.min(1, dt * 16), kc = Math.min(1, dt * 13);
+    if (impactFx && impactFx.kind === 'smash'){
+      var iAge = now - impactFx.at;
+      if (now < impactFreezeUntil){ kp *= 0.10; kc *= 0.25; }
+      else if (iAge < 300) kp = Math.min(1, dt * 30);
+    } else if (now < impactFreezeUntil) kc *= 0.25;
     var p = S.player;
     p.rx += (p.x - p.rx) * kp; p.ry += (p.y - p.ry) * kp;
     if (Math.abs(p.x - p.rx) < 0.005) p.rx = p.x;
@@ -7386,6 +7572,141 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     ctx.fill(); ctx.stroke();
     ctx.restore();
   }
+  /* V5.11 碎裂全屏联动层: 爆闪核心 + 冲击波环 + 放射裂纹 +
+     (撞碎) 前涌速度线 + 技能色边缘脉冲。全部由 impactFx 驱动,
+     与顿帧/踢屏/音效同源, 强度随连撞/清屏数放大。 */
+  function impactRand(seed, i){
+    var n = Math.sin(seed * 127.1 + i * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+  function drawImpactFx(now, cell){
+    if (!impactFx || S.phase !== 'playing') return;
+    var age = now - impactFx.at;
+    if (age < 0 || age > 620) return;
+    var smash = impactFx.kind === 'smash';
+    var power = impactFx.power;
+    var ink = smash ? '#FFE282' : '#FFC4ED';
+    var cx = (impactFx.x + 0.5) * cellW;
+    var cy = (impactFx.y + 0.5) * cellH;
+    var gentle = REDUCED || muteKick;
+    ctx.save();
+    ctx.lineCap = 'square'; ctx.lineJoin = 'miter';
+    /* 爆闪核心: 前 130ms 白热, 快速衰减 */
+    if (age < 150){
+      var fk = 1 - age / 150;
+      ctx.globalAlpha = fk * (gentle ? 0.35 : 0.75);
+      ctx.fillStyle = '#FFFDF4';
+      var fr = cell * (0.34 + (1 - fk) * 0.85) * (0.8 + power * 0.25);
+      ctx.beginPath(); ctx.arc(cx, cy, fr, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = fk * 0.9;
+      ctx.fillStyle = ink;
+      ctx.fillRect(cx - fr * 1.5, cy - 2, fr * 3, 4);
+      ctx.fillRect(cx - 2, cy - fr * 1.5, 4, fr * 3);
+    }
+    /* 冲击波环: 扩到 3 格外, 线宽收细 */
+    if (!gentle && age < 430){
+      var rk = age / 430, ease = 1 - Math.pow(1 - rk, 3);
+      ctx.globalAlpha = (1 - rk) * 0.85;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = Math.max(1.5, cell * 0.10 * (1 - rk) * power);
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell * (0.4 + ease * (2.2 + power * 0.7)),
+        0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = (1 - rk) * 0.5;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(1, cell * 0.04 * (1 - rk));
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell * (0.3 + ease * (1.7 + power * 0.55)),
+        0, Math.PI * 2);
+      ctx.stroke();
+    }
+    /* 放射裂纹: 撞碎向前半球偏置 (石面被顶裂的方向), 破晓
+       每座石像各有一组小裂纹按距离波次亮起。 */
+    var crackA = Math.max(0, 1 - age / 520);
+    if (crackA > 0 && !REDUCED){
+      var origins = smash ? [{x: impactFx.x, y: impactFx.y, d: 0}]
+        : impactFx.cells.map(function(c){
+            return {x: c.x, y: c.y,
+              d: Math.hypot(c.x - impactFx.x, c.y - impactFx.y) * 30};
+          });
+      origins.forEach(function(o, oi){
+        var oAge = age - o.d;
+        if (oAge < 0) return;
+        var grow = Math.min(1, oAge / 110);
+        var ox = (o.x + 0.5) * cellW, oy = (o.y + 0.5) * cellH;
+        var lines = smash ? 9 : 6;
+        for (var i = 0; i < lines; i++){
+          var r1 = impactRand(impactFx.seed + oi * 17, i);
+          var r2 = impactRand(impactFx.seed + oi * 29, i + 40);
+          var ang = smash
+            ? Math.atan2(impactFx.dy, impactFx.dx) +
+              (r1 - 0.5) * 3.6
+            : r1 * Math.PI * 2;
+          var len = cell * grow * (smash
+            ? 1.1 + r2 * 2.3 * power * 0.75
+            : 0.7 + r2 * 1.15);
+          var mx = ox + Math.cos(ang) * len * 0.55 +
+            (r2 - 0.5) * cell * 0.3;
+          var my = oy + Math.sin(ang) * len * 0.55 +
+            (r1 - 0.5) * cell * 0.3;
+          var ex = ox + Math.cos(ang) * len;
+          var ey = oy + Math.sin(ang) * len;
+          ctx.globalAlpha = crackA * 0.55;
+          ctx.strokeStyle = '#101A30';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath(); ctx.moveTo(ox, oy);
+          ctx.lineTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.globalAlpha = crackA * 0.95;
+          ctx.strokeStyle = i % 3 ? '#F4FAFF' : ink;
+          ctx.lineWidth = 1.7;
+          ctx.beginPath(); ctx.moveTo(ox, oy);
+          ctx.lineTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+        }
+      });
+    }
+    /* 撞碎速度线: 沿冲刺方向贯穿整屏前涌, 冲刺感拉满 */
+    if (smash && !gentle && age > 30 && age < 360){
+      var sk = (age - 30) / 330;
+      var dx = impactFx.dx, dy = impactFx.dy;
+      ctx.strokeStyle = '#FFEFC0';
+      for (var i = 0; i < 16; i++){
+        var r3 = impactRand(impactFx.seed, i + 90);
+        var r4 = impactRand(impactFx.seed, i + 130);
+        var off = (r3 - 0.5) * (dx ? boardH : boardW) * 1.05;
+        var along = ((r4 + sk * 1.15) % 1 - 0.5) *
+          (dx ? boardW : boardH) * 1.25;
+        var lx = boardW / 2 + dx * along - dy * off;
+        var ly = boardH / 2 + dy * along + dx * off;
+        var llen = cell * (0.7 + r3 * 1.5) * (1 - sk * 0.4);
+        ctx.globalAlpha = Math.sin(Math.PI * sk) *
+          (0.16 + r4 * 0.4) * Math.min(1.4, power);
+        ctx.lineWidth = 1.6 + r3 * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(lx - dx * llen, ly - dy * llen);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+      }
+    }
+    /* 边缘脉冲: 整屏边框技能色呼吸一记, 撞碎时迎冲方向更厚 */
+    var ek = Math.max(0, 1 - age / 480);
+    if (ek > 0){
+      var th = (3 + power * 4.5) * ek * (gentle ? 0.5 : 1);
+      ctx.globalAlpha = ek * 0.8;
+      ctx.fillStyle = ink;
+      var boost = smash ? 1.9 : 1;
+      ctx.fillRect(0, 0, boardW,
+        th * (smash && impactFx.dy < 0 ? boost : 1));
+      ctx.fillRect(0, boardH - th * (smash && impactFx.dy > 0 ? boost : 1),
+        boardW, th * (smash && impactFx.dy > 0 ? boost : 1));
+      ctx.fillRect(0, 0,
+        th * (smash && impactFx.dx < 0 ? boost : 1), boardH);
+      ctx.fillRect(boardW - th * (smash && impactFx.dx > 0 ? boost : 1),
+        0, th * (smash && impactFx.dx > 0 ? boost : 1), boardH);
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
   // V4.2 • All new memory belongs to the renderer. Reset by player identity.
   var silk42;
   function draw(now){
@@ -7400,6 +7721,27 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     ctx.clearRect(0, 0, boardW, boardH);
     if (shake > 0 && !isFrostfireMode()) /* V5.1: 冰火取消震屏 */
       ctx.translate(Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake));
+    /* V5.11 碎裂踢屏+缩放拳: 撞碎时屏幕先被顶得反冲, 顿帧释放
+       后向前涌 (阻力→冲刺), 同时以撞击点为心微缩放; 破晓是
+       以玩家为心的径向震荡。轻柔档减弱, 减少动态关闭。 */
+    if (impactFx && !REDUCED && S.phase === 'playing'){
+      var iAge2 = now - impactFx.at;
+      if (iAge2 >= 0 && iAge2 < 340){
+        var amp = (muteKick ? 0.4 : 1) * impactFx.power;
+        var kickK = iAge2 < 62
+          ? -Math.sin(iAge2 / 62 * Math.PI * 0.5)
+          : Math.sin(Math.min(1, (iAge2 - 62) / 150) * Math.PI) *
+            (1 - Math.max(0, iAge2 - 212) / 128);
+        var zoom = 1 + 0.030 * amp *
+          Math.sin(Math.min(1, iAge2 / 300) * Math.PI);
+        var icx = (impactFx.x + 0.5) * cellW;
+        var icy = (impactFx.y + 0.5) * cellH;
+        ctx.translate(icx, icy);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-icx + impactFx.dx * kickK * 7 * amp,
+          -icy + impactFx.dy * kickK * 7 * amp);
+      }
+    }
 
     ctx.save();
     roundRect(0, 0, boardW, boardH, 6); ctx.clip();
@@ -7808,6 +8150,39 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
 
     /* square particles, alpha/size in discrete steps (colour-ramp feel) */
     if(S.phase!=='ended') S.particles.forEach(function(pt){
+      if (now < pt.born) return; /* 破晓波次延迟引爆的碎块 */
+      /* V5.11 碎块: 旋转石片带重力, 落地定格淡出; 火花: 沿
+         速度方向拉长的光痕。顿帧内世界冻住, 它们继续飞。 */
+      if (pt.kind === 'debris' || pt.kind === 'spark'){
+        var dAge = (now - pt.born) / 1000;
+        var dpx = (pt.x + pt.vx * dAge) * cellW;
+        var dpy = (pt.y + pt.vy * dAge +
+          (pt.kind === 'debris' ? 6.5 : 1.6) * dAge * dAge) * cellH;
+        var dLife = Math.max(0, 1 - (now - pt.born) / pt.life);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, dLife * 1.6);
+        ctx.fillStyle = pt.color;
+        if (pt.kind === 'spark'){
+          ctx.strokeStyle = pt.color;
+          ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(dpx - pt.vx * cellW * 0.045,
+            dpy - pt.vy * cellH * 0.045);
+          ctx.lineTo(dpx, dpy); ctx.stroke();
+        } else {
+          if (pt.floorY !== undefined)
+            dpy = Math.min(dpy, pt.floorY * cellH);
+          ctx.translate(dpx, dpy);
+          ctx.rotate(pt.rot + pt.vr * dAge);
+          ctx.fillRect(-pt.size * 0.85, -pt.size * 0.38,
+            pt.size * 1.7, pt.size * 0.76);
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.fillRect(-pt.size * 0.85, -pt.size * 0.38,
+            pt.size * 1.7, 1.6);
+        }
+        ctx.restore();
+        return;
+      }
       if((pt.kind==='smoke'||pt.kind==='dust') &&
          (isFrostfireMode()||REDUCED||silk42.budget.strong||silk42.budget.medium>=2))return;
       var age = (now - pt.born) / 1000;
@@ -7880,6 +8255,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       }
     });
 
+    drawImpactFx(now, cell);
     /* proximity: one steady thin red inset only when it is adjacent */
     if (S.phase === 'playing'){
       var nearest = 99;
@@ -8456,6 +8832,20 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       if(!still && p.bumpDir && S.elapsed-p.bumpAt<.16){
         var bump=DIRS[p.bumpDir], push=3*Math.sin(Math.PI*(S.elapsed-p.bumpAt)/.16);
         cx+=push*bump.x;cy+=push*bump.y;
+      }
+      /* V5.11 撞碎身体曲线: 先被石像顶退一截 (阻力), 顿帧释放
+         后向前窜过落点再收回 (冲刺), 与踢屏/速度线同相位。 */
+      if(!still && !demo && impactFx && impactFx.kind==='smash' &&
+         !REDUCED){
+        var sAge=now-impactFx.at;
+        if(sAge>=0 && sAge<340){
+          var sK=sAge<62 ? -Math.sin(sAge/62*Math.PI*0.5)
+            : Math.sin(Math.min(1,(sAge-62)/150)*Math.PI)*
+              (1-Math.max(0,sAge-212)/128);
+          var sAmp=cell*0.17*Math.min(1.6,impactFx.power)*
+            (muteKick?0.45:1);
+          cx+=impactFx.dx*sK*sAmp; cy+=impactFx.dy*sK*sAmp;
+        }
       }
     }
     var danger=near<=2?2:near<=3?1:0;
@@ -9953,8 +10343,8 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         wMany[2] === 16 + 14 && wMany[0] === 22 + 5;
       S.statues = []; S.clones = S.past.slice();
       /* 碎裂音效分层: 破晓/撞碎都有多层声部含低频冲击 */
-      out.shatterCueOk = SnowPulse.CUES.shatter.length >= 12 &&
-        !!SnowPulse.CUES.smash && SnowPulse.CUES.smash.length >= 10;
+      out.shatterCueOk = SnowPulse.CUES.shatter.length >= 16 &&
+        !!SnowPulse.CUES.smash && SnowPulse.CUES.smash.length >= 15;
       /* 逐风: 步时 82ms, 3.2 秒结束 */
       fakeState(farRoute(60), {x:3, y:4});
       S.surge = EchoSurge.create();
@@ -10009,6 +10399,19 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       out.pulseDashSmashOk = smashTake && S.player.x === 4 &&
         S.statues.length === 0 && S.statueCount === 0 &&
         S.pulse.smashed === 1 && S.phase === 'playing';
+      /* V5.11 撞碎冲击联动: 冲击状态/碎块/阻力门/冲刺步 */
+      out.smashImpactOk = !!impactFx && impactFx.kind === 'smash' &&
+        impactFx.dx === 1 && impactFx.power >= 1 &&
+        S.particles.some(function(z){ return z.kind === 'debris'; }) &&
+        Math.abs(S.stepGateUntil - 10.124) < 1e-9 &&
+        S.smashResist === true;
+      S.elapsed = 10.05; move('right');
+      out.smashResistGateOk = S.player.x === 4 &&
+        (S.pendingQueue || []).length === 1;
+      S.elapsed = 10.13; move('right');
+      out.smashSurgeStepOk = S.player.x === 5 &&
+        S.surgeStep === true &&
+        Math.abs(playerStepCd() - 0.048) < 1e-9;
       fakeState([{t:10, rt:10, x:3, y:4}], {x:3, y:4});
       S.surge = EchoSurge.create();
       S.elapsed = 10; S.player.lastMoveAt = 9.9;
@@ -10066,6 +10469,11 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
         S.statues.length === 0 && S.statueCount === 0 &&
         S.noShedBefore === 44 && S.nextStatueDue >= 44 &&
         S.pulse.clearReady === 88 && S.pulse.broken === 3;
+      /* V5.11 破晓冲击联动: 强度随石像数, 裂纹源覆盖每座石像 */
+      out.shatterImpactOk = !!impactFx &&
+        impactFx.kind === 'shatter' && impactFx.cells.length === 3 &&
+        impactFx.power > 1.3 &&
+        S.particles.some(function(z){ return z.kind === 'debris'; });
       S.elapsed = 42; processStatuesDue();
       out.pulseShatterNoShed = S.statues.length === 0;
       /* 反猎: 绿眼不致命 + 每编号首次 +20 + 结束虚影 0.65 */
