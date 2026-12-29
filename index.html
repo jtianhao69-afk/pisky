@@ -996,7 +996,8 @@
           </span>
           <span class="mode-arrow" aria-hidden="true">›</span>
         </button>
-        <button id="modeFrostfire" class="trail-btn mode-btn frostfire" type="button">
+        <!-- 冰火模式暂不上线 (V5.10): 入口隐藏, 代码保留待大改后恢复 -->
+        <button id="modeFrostfire" class="trail-btn mode-btn frostfire" type="button" hidden aria-hidden="true" tabindex="-1">
           <span class="mode-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ice" d="M5 3h2v3H5zM5 18h2v3H5zM1 11h3v2H1zM8 11h3v2H8zM2 5h2v2H2zM8 5h2v2H8zM2 17h2v2H2zM8 17h2v2H8zM5 8h2v8H5z"/><path class="fire" d="M17 2h3v5h3v8h-2v5h-7v-5h-2v-6h3V6h2z"/></svg></span>
           <span class="mode-main">
             <span class="mode-head"><span class="mode-name">冰火两重天</span><span class="mode-tag">困难</span></span>
@@ -1015,7 +1016,7 @@
         <button id="modeBack" class="trail-btn" type="button">‹ 返回</button>
       </div>
       <p class="front-teach" id="frontTeach">滑动棋盘或按方向键移动 · 一次一格<br>吃光果得分，躲开过去的自己<br>30秒后吃光果续加分，归零停加分</p>
-      <footer>V5.9 <b>✦</b> 开发人员：小李子</footer>
+      <footer>V5.10 <b>✦</b> 开发人员：小李子</footer>
     </div>
     <div id="trailPass" aria-hidden="true">
       <div class="trail-steps"><i></i><i></i><i></i><i></i><i></i></div>
@@ -1208,7 +1209,7 @@
       <h2 id="lbLayerTitle">雪夜荣誉榜 · 前十</h2>
       <div class="lb-tabs" role="tablist" aria-label="排行榜模式">
         <button class="lb-tab" id="lbTabClassic" type="button" role="tab" aria-selected="false">怀旧榜</button>
-        <button class="lb-tab" id="lbTabFrostfire" type="button" role="tab" aria-selected="false">冰火榜</button>
+        <button class="lb-tab" id="lbTabFrostfire" type="button" role="tab" aria-selected="false" hidden aria-hidden="true" tabindex="-1">冰火榜</button>
         <button class="lb-tab" id="lbTabSuper" type="button" role="tab" aria-selected="true">超能榜</button>
       </div>
       <div class="lb"><div id="menuLbList"><div class="lb-status">加载中…</div></div></div>
@@ -3490,7 +3491,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       nickSaveBtn.textContent = '就用这个';
     }else{
       nickTitle.textContent = '换个名字';
-      nickHint.innerHTML = '原名字在怀旧榜、冰火榜和超能榜的最高分与排名，<br>都会转到新名字下，榜上只显示新名字。';
+      nickHint.innerHTML = '原名字在怀旧榜和超能榜的最高分与排名，<br>都会转到新名字下，榜上只显示新名字。';
       nickSaveBtn.textContent = '改名并继承排名';
     }
     if(!foyer.hidden)foyer.setAttribute('inert','');
@@ -3546,8 +3547,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
       if (result && result.scores){
         if (result.scores.classic !== undefined)
           parts.push('怀旧榜 ' + result.scores.classic + ' 分');
-        if (result.scores.frostfire !== undefined)
-          parts.push('冰火榜 ' + result.scores.frostfire + ' 分');
+        /* 冰火暂不上线: 分数迁移照常保留, 结果里不展示冰火榜 */
         if (result.scores.super !== undefined)
           parts.push('超能榜 ' + result.scores.super + ' 分');
       }
@@ -3584,6 +3584,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
   openCloudBoard44.token=0;
   var lbBoardMode = 'super';
   function loadCloudBoard44(mode){
+    if (mode === 'frostfire') mode = 'super'; /* 冰火暂不上线 */
     lbBoardMode = lbMode(mode);
     var myToken = ++openCloudBoard44.token;
     var list = document.getElementById('menuLbList');
@@ -3903,6 +3904,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
     };
   }
   function reset(mode){
+    if (gameMode === 'frostfire') gameMode = 'super'; /* 冰火暂不上线 */
     if (posterTimer){ clearTimeout(posterTimer); posterTimer = null; }
     if (winTimer){ clearTimeout(winTimer); winTimer = null; }
     if (deathLockTimer){ clearTimeout(deathLockTimer); deathLockTimer = null; }
@@ -10651,8 +10653,7 @@ if(typeof module==='object'&&module.exports)module.exports=Frostfire;
   }
   function showModeMenu44(){
     mainNav.hidden=true; frontTeach.hidden=true; modeMenu.hidden=false;
-    document.getElementById(gameMode==='classic'?'modeClassic'
-      :gameMode==='frostfire'?'modeFrostfire':'modeSuper')
+    document.getElementById(gameMode==='classic'?'modeClassic':'modeSuper')
       .focus({preventScroll:true});
   }
   function showHall44(){
